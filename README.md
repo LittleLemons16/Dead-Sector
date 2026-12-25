@@ -1,6 +1,6 @@
 # Dead Sector
 
-A top-down zombie shooter that runs in the browser on phone, PC and controller. All art is drawn in code and all sound is synthesized, so there are no asset files and no build step.
+A top-down zombie shooter that runs in the browser on phone, PC and controller. All art is drawn in code and all sound is synthesized, so there is no build step, and the only picture files are the app icons.
 
 ## What is in it
 
@@ -9,7 +9,9 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
-- Nine kinds of infected that flank, break walls and wake up to noise.
+- Eleven kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
+- Endless waves with surprises: lights out, only runners, double credits and more.
+- Goals that pay credits and crates, a guide to every infected, and your records.
 - Normal, Hard and Nightmare. The harder ones add random twists such as blackout or acid rain.
 - No real-money purchases, no timers. Crates open instantly.
 
@@ -19,10 +21,11 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 |---|---|---|---|
 | Move | Left thumb | WASD | Left stick |
 | Aim and fire | Right thumb, push further to fire | Mouse, left button | Right stick, right trigger |
-| Ability | Red button | Space | A |
+| Abilities | The two buttons next to the right thumb | Space, Shift | A, B |
 | Grenade | Grenade button | G or right button | RB |
 | Turret | Turret button | T | LB |
 | Swap, reload | Tap the gun, tap the ammo | Q, R | Y, X |
+| Squad: hold or follow | Squad button | X | D-pad right |
 | Pause | Pause button | Esc | Start |
 
 ## Running it
@@ -30,6 +33,8 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 Serve the folder with any static file server and open `index.html`, for example `python3 -m http.server`. It needs a browser with WebGL 2.
 
 ## Saving and accounts
+
+Settings has a left-handed layout, button size, vibration, brightness, aim line and more. On the website, the browser can install the game to the home screen, and it then also works offline.
 
 The game saves by itself after every change, and every few seconds during a mission. If a mission is cut short, the loot is kept. With an account, the save also goes online so it can be played on any device.
 
@@ -53,3 +58,4 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/cloud.js`, `src/config.js`, `firestore.rules` | Accounts and the online save |
 | `src/ui.js`, `src/icons.js`, `src/input.js` | Menus, HUD, icons, controls |
 | `src/audio.js`, `src/fx.js` | Sound, music, particles |
+| `app.webmanifest`, `sw.js`, `icon-*.png` | Home screen install and offline play |
