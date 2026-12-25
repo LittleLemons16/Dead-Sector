@@ -4,7 +4,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 
 ## What is in it
 
-- Three soldiers (assault, medic, heavy), each with their own skill tree and two abilities. The two you don't play come along as AI squadmates.
+- Three soldiers (assault, medic, heavy), each with their own skill tree and two abilities. Play solo, or bring the other two as AI squadmates.
 - 12 missions over three maps: hold out, escort, purge nests, escape and three boss fights. Plus a daily mission and endless waves with perks.
 - 18 guns in six rarity tiers, with 15 special effects that can roll on them, plus armour, grenades, turrets, upgrades and rerolls.
 - Nine kinds of infected that flank, break walls and wake up to noise.
@@ -16,7 +16,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 | | Touch | Keyboard and mouse | Controller |
 |---|---|---|---|
 | Move | Left thumb | WASD | Left stick |
-| Aim and fire | Right thumb, or let go for auto-aim | Mouse, left button | Right stick, right trigger |
+| Aim and fire | Right thumb, push further to fire | Mouse, left button | Right stick, right trigger |
 | Ability | Red button | Space | A |
 | Grenade | Grenade button | G or right button | RB |
 | Turret | Turret button | T | LB |
