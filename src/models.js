@@ -41,6 +41,7 @@ const PAL = [ // skin, shirt, pants, shoes, hair
 
 // One infected in one pose. t: walk phase 0..1 | attack 0..1. Returns a mesh facing +x.
 export const ZTYPES = {
+  burner: { variants: 1, cell: 128, ext: 33, cx: 6 }, carrier: { variants: 1, cell: 128, ext: 38, cx: 2 },
   shambler: { variants: 4, cell: 128, ext: 33, cx: 7 }, runner: { variants: 2, cell: 128, ext: 33, cx: 6 }, crawler: { variants: 1, cell: 128, ext: 30, cx: 5 }, spitter: { variants: 1, cell: 128, ext: 33, cx: 6 }, bloater: { variants: 1, cell: 160, ext: 38, cx: 4 },
   screamer: { variants: 1, cell: 128, ext: 33, cx: 6 }, riot: { variants: 1, cell: 128, ext: 33, cx: 7 }, stalker: { variants: 1, cell: 160, ext: 42, cx: 8 }, brute: { variants: 1, cell: 224, ext: 56, cx: 10 },
   foreman: { variants: 1, cell: 320, ext: 92, cx: 22 }, choir: { variants: 1, cell: 288, ext: 72, cx: 4 }, antler: { variants: 1, cell: 320, ext: 88, cx: 14 },
@@ -71,6 +72,16 @@ export function zombie(type, v, mode, t) {
     const sk = 0xa08f86; leg(m, 1, w, 8, 6, 5, 0x3d3a42, 0x2b2626, 15, 2); leg(m, -1, w + PI, 8, 6, 5, 0x3d3a42, 0x2b2626, 15, 2); m.style(SKIN, .5).ell(2, 0, 23, 19 + A, 20 + A, 16, sk, 20); m.style(CLOTH, .1).ell(-3, 0, 21, 17, 18.5, 14, 0x6b6656, 16);
     m.style(PLAIN, .9); for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 4 + 12 * Math.sqrt(i / 13); m.ell(3 + cos(a) * r, sin(a) * r, 37 - r * r * .045, 2.4 + (i % 3) * .9, 2.4 + (i % 3) * .8, 2, i % 3 ? 0xc7b04a : 0x7c2a22, 9); } m.style(PLAIN, .7); for (let i = 0; i < 4; i++) m.cap([10, -9 + i * 6, 35], [17, -11 + i * 7, 27], .7, .4, 0x5a1a2a, 5);
     for (const s of [-1, 1]) arm(m, [3, s * 17, 29], [10, s * 24, 24], [20 + s * sw * 2 + A * 4, s * 18, 21], 4.6, sk, sk, 1, 1, 2.8); head(m, 13, 0, 38, sw * .1, { skin: sk, bald: 1, maw: 1, s: .95 });
+  } else if (type === 'burner') { // burnt black, still glowing in the cracks
+    const sk = 0x2b2321, hot = 0xff8424, z = 28 + bob; leg(m, 1, w, 5, 11, 3.2, 0x2d2826, 0x171313); leg(m, -1, w + PI, 5, 11, 3.2, 0x2d2826, 0x171313); m.style(CLOTH, .1).ell(0, 0, z - 4, 6.6, 9.6, 10, 0x3b2a20, 12); m.style(SKIN, .3).ell(3, 0, z + 1, 6.6, 12.6, 6, sk, 14);
+    m.style(PLAIN, .95); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 9.5 * Math.sqrt((i + .5) / 11), x = 2 + cos(a) * r * .62, y = sin(a) * r * 1.1, q = z + 6.6 - r * r * .035; m.cap([x, y, q], [x + cos(a * 1.7) * 3.4, y + sin(a * 1.7) * 3.4, q - .3], .85, .4, i % 3 ? hot : 0xffc04a, 5); }
+    for (let i = 0; i < 7; i++) { const y = -8 + i * 2.6, q = z - 9 + (i * 5) % 11; m.cap([8.6 - y * y * .05, y, q], [8.9 - y * y * .05, y + (i % 2 ? 2.6 : -2), q + 4], .8, .35, i % 3 ? hot : 0xffc04a, 5); }
+    for (const s of [-1, 1]) { const k = s * sw * 6, g = A * 9, el = [10 + g * .4, s * 16, z - 2], ha = [19 + k + g, s * (11 - A * 5), z - 3 + A * 4]; arm(m, [3, s * 12, z + 1], el, ha, 2.9, sk, sk, 1); m.style(PLAIN, .95).cap([el[0] - 3, el[1], el[2] + 2.8], [el[0] + 4, el[1] - s * 2, el[2] + 2.6], .8, .4, hot, 5); } head(m, 10, sw * 1.1, z + 8, sw * .14, { skin: sk, bald: 1, maw: 1, eye: 0xffb040, tilt: .05 });
+  } else if (type === 'carrier') { // bent under a sac with things moving in it
+    const sk = 0x9c8f84, sac = 0xa8656a; leg(m, 1, w, 8, 6.5, 4.8, 0x4a463f, 0x2b2626, 16, 2); leg(m, -1, w + PI, 8, 6.5, 4.8, 0x4a463f, 0x2b2626, 16, 2); m.style(CLOTH, .1).ell(1, 0, 20, 10, 13, 11, 0x5c5748, 14); m.style(SKIN, .4).ell(6, 0, 24, 9, 14, 8, sk, 14);
+    m.style(PLAIN, .8).ell(-9, 0, 28, 17, 18 + sin(w * 2) * .7, 13, sac, 20); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 14 * Math.sqrt((i + .5) / 9); m.cap([-9 + cos(a) * r, sin(a) * r, 41 - r * r * .04], [-9 + cos(a + .5) * r * 1.15, sin(a + .5) * r * 1.15, 39.5 - r * r * .045], .9, .5, 0x5e2230, 5); }
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 1.2, r = 9; m.style(SKIN, .3).ell(-9 + cos(a) * r, sin(a) * r, 38 + sin(w + i * 2) * 1.4, 4.6, 4.2, 4, 0xb9968c, 10); m.style(PLAIN).ell(-9 + cos(a) * (r + 2.6), sin(a) * (r + 2.6), 40 + sin(w + i * 2) * 1.4, 1.5, 1.5, 1.2, 0x2a0a0c, 7); }
+    for (const s of [-1, 1]) arm(m, [7, s * 13, 24], [14, s * 19, 19], [22 + s * sw * 4 + A * 8, s * (14 - A * 5), 14 + A * 6], 3.8, sk, sk, 1, 1, 2.6); head(m, 17, 0, 25, sw * .12, { skin: sk, bald: 1, maw: 1, tilt: -.1 });
   } else if (type === 'screamer') {
     const sk = 0xb9b2ab; leg(m, 1, w, 4, 9, 2.4, 0x8c877c, 0x9b958c); leg(m, -1, w + PI, 4, 9, 2.4, 0x8c877c, 0x9b958c); m.style(CLOTH, .1).ell(-2, 0, 22, 8, 10, 11, 0x9a9484, 12); for (let i = 0; i < 7; i++) m.cap([-3, -8 + i * 2.7, 20], [-9 - i % 3 * 3 - sw * 2, -10 + i * 3.4, 8], 2, .8, shade(0x9a9484, .8 + i % 2 * .2), 6);
     m.style(SKIN, .3).ell(1, 0, 29, 5.6, 10.5, 5, sk, 12); ribs(m, -1, 0, 33); for (const s of [-1, 1]) arm(m, [1, s * 10.5, 29], [4 - A * 5, s * (17 + A * 5), 24 + A * 8], [13 - A * 9, s * (13 + A * 14), 19 + A * 14], 2.2, sk, sk, 1, 1, 2.3);
@@ -107,7 +118,7 @@ export function zombie(type, v, mode, t) {
 }
 // Fallen bodies, limbs spread flat.
 function corpse(type, v, t) {
-  const m = new Mesh(), alt = t > .5, big = { brute: 1.7, foreman: 2.7, antler: 2.2, bloater: 1.25 }[type] || 1, P = PAL[v % 4], C = { runner: v ? [0x9c8a78, 0x6b1f1c, 0x2b2f38] : [0x8f9382, 0x47513c, 0x5a5340], spitter: [0x7d9455, 0x59583f, 0x4d4a3a], bloater: [0xa08f86, 0x6b6656, 0x3d3a42], screamer: [0xb9b2ab, 0x9a9484, 0x8c877c], riot: [0x7e846c, 0x23272f, 0x1d2027], stalker: [0x3a3542, 0x3a3542, 0x3a3542], brute: [0x8f7a6d, 0x3f4240, 0x34353b], foreman: [0x7d6a60, 0xa85a18, 0x3a3830], antler: [0x4a3c33, 0x4a3c33, 0x3a2e27], crawler: [0x8a7f72, 0x4f4438, 0x4f4438] }[type] || [P.skin, P.top, P.pants];
+  const m = new Mesh(), alt = t > .5, big = { carrier: 1.3, brute: 1.7, foreman: 2.7, antler: 2.2, bloater: 1.25 }[type] || 1, P = PAL[v % 4], C = { runner: v ? [0x9c8a78, 0x6b1f1c, 0x2b2f38] : [0x8f9382, 0x47513c, 0x5a5340], spitter: [0x7d9455, 0x59583f, 0x4d4a3a], bloater: [0xa08f86, 0x6b6656, 0x3d3a42], burner: [0x2b2321, 0x3b2a20, 0x2d2826], carrier: [0x9c8f84, 0xa8656a, 0x4a463f], screamer: [0xb9b2ab, 0x9a9484, 0x8c877c], riot: [0x7e846c, 0x23272f, 0x1d2027], stalker: [0x3a3542, 0x3a3542, 0x3a3542], brute: [0x8f7a6d, 0x3f4240, 0x34353b], foreman: [0x7d6a60, 0xa85a18, 0x3a3830], antler: [0x4a3c33, 0x4a3c33, 0x3a2e27], crawler: [0x8a7f72, 0x4f4438, 0x4f4438] }[type] || [P.skin, P.top, P.pants];
   const [sk, top, pt] = C, a = alt ? -.5 : .4; m.push(M4.s(big));
   if (type === 'choir') { m.pop(); m.style(PLAIN, .9); for (let i = 0; i < 22; i++) { const q = i * 2.4, r = 46 * Math.sqrt(i / 22); m.ell(cos(q) * r, sin(q) * r, 3, 9 - r * .1, 8 - r * .08, 5, i % 3 ? 0x5c1a22 : 0x967478, 10); } return m; }
   m.style(PLAIN, .9).ell(-1, 0, 1.2, 12, 11, 1.6, 0x3a0505, 12);

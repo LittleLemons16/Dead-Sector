@@ -20,7 +20,7 @@ export class Atlas {
     ['#cfcabb', '#5fae57', '#4a8fd6', '#a45fe0', '#f0962e', '#e2352a'].forEach((c, i) => { this.s['loot' + i] = this.cell(this.base, 64, 15, thing('loot', parseInt(c.slice(1), 16)), [0, 1, 0, 0]); }); yield;
     this.s.nest = this.cell(this.big, 224, 50, nest(), [.3, 1, 1, 2]); this.bakeZ(this.big, 'brute'); yield;
     for (const k of ['sentry', 'flame', 'tesla', 'frost', 'marks', 'mortar', 'medic', 'venom', 'gatling']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
-    this.s.rover = this.cell(this.big, 128, 40, thing('rover'), [0, 1, 0, 0]); this.s.dome = this.cell(this.big, 64, 15, thing('dome'), [0, 1, 0, 0]); this.s.rock = this.cell(this.big, 64, 20, thing('rock'), [0, 1, 0, 0]); this.s.spike = this.cell(this.big, 96, 26, thing('spike'), [0, 1, 0, 0]); yield; this.bigMark = [this.big.x, this.big.y, this.big.h];
+    this.s.rover = this.cell(this.big, 128, 40, thing('rover'), [0, 1, 0, 0]); this.s.dome = this.cell(this.big, 64, 15, thing('dome'), [0, 1, 0, 0]); this.s.rock = this.cell(this.big, 64, 20, thing('rock'), [0, 1, 0, 0]); this.s.spike = this.cell(this.big, 96, 26, thing('spike'), [0, 1, 0, 0]); yield; for (const k of ['burner', 'carrier']) { this.bakeZ(this.big, k); yield; } this.bigMark = [this.big.x, this.big.y, this.big.h];
   }
   bakeZ(sh, k) {
     const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] };

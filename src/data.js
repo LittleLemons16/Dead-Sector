@@ -111,11 +111,26 @@ export const ZED = {
   screamer: { n: 'Screamer', hp: 88, dmg: 6, spd: 84, r: 12, xp: 30, cr: 14, w: .9, atk: 270, at: 1.5, min: 5, sp: 1 },
   riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 6, sp: 1 },
   stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 178, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 7, sp: 1 },
+  burner: { n: 'Burner', hp: 78, dmg: 15, spd: 108, r: 13, xp: 22, cr: 11, w: 1, atk: 30, at: .55, min: 9, sp: 1 },
+  carrier: { n: 'Carrier', hp: 270, dmg: 22, spd: 60, r: 19, xp: 36, cr: 16, w: 2.6, atk: 38, at: .7, min: 12, sp: 1 },
   brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1 },
   foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
   antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
   choir: { n: 'The Choir', hp: 24000, dmg: 34, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
 };
+// Marked infected: an ordinary one with a trait, a coloured ring and better loot
+export const MARKS = {
+  swift: { n: 'Swift', d: 'Runs half again as fast.', c: [.35, 1.5, 1.9], hp: 1.4, spd: 1.5 }, thick: { n: 'Thick', d: 'Takes three times as much to put down.', c: [1.8, 1.25, .35], hp: 3.2, spd: .94 },
+  mending: { n: 'Mending', d: 'Heals itself and every infected near it.', c: [.45, 1.7, .6], hp: 2, spd: 1 }, volatile: { n: 'Volatile', d: 'Bursts a moment after it dies. Step back.', c: [1.9, .32, .2], hp: 1.6, spd: 1.08 },
+};
+// What each infected does and how to beat it, for the Infected page
+export const ABOUT = {
+  shambler: 'Slow, but never alone. Do not let a crowd close around you.', runner: 'Fast and weak. Shoot these before the slow ones.', crawler: 'Low and quick, and comes in pairs.', spitter: 'Spits acid from far away. Keep moving, then go for it.', bloater: 'Bursts into gas when it dies. Pop it inside a crowd, far from you.',
+  screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front. Get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
+  brute: 'Lines up, then charges. Step aside and it hits the wall and stops.', foreman: 'Charges, slams the ground and throws rubble. Walls daze it.', antler: 'Leaps at you and calls in a whiteout. Move when the ring appears.', choir: 'Its ward drops when the cantors die. Then hit it with everything.',
+};
+// Some endless waves are different: [id, name, how many come, compared with normal]
+export const EVENTS = [['rush', 'Only runners', .8], ['tide', 'A crawler tide', .55], ['dark', 'The lights are out', 1], ['marks', 'Marked ones', .9], ['pay', 'Double credits', 1], ['heavy', 'Two brutes', .7]];
 export const TWISTS = {
   blackout: { n: 'Blackout', d: 'Every light is dead. Flashlights only.', r: .25 }, bloodmoon: { n: 'Blood Moon', d: 'Far more special infected. Better loot.', r: .4 }, volatile: { n: 'Volatile', d: 'Infected explode when they die.', r: .3 },
   frenzy: { n: 'Frenzy', d: 'Infected are 30% faster but weaker.', r: .3 }, fog: { n: 'Dead Fog', d: 'You can barely see past your barrel.', r: .2 }, armored: { n: 'Hard Shell', d: 'Infected take 30% less damage and are worth more.', r: .35 },
