@@ -48,7 +48,7 @@ export function load() { let s = null; try { s = parseSave(localStorage.getItem(
 // When the page is hosted on claude.ai, keep a private copy of the save online so phone and PC share it.
 export async function linkCloud(onNewer) {
   try { const c = globalThis.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; const ref = db.doc('data/users/' + id + '/save'), snap = await ref.get();
-    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; cloud = ref; cloudState = 'on'; if (snap.exists) { const d = snap.data(), s = d && parseSave(d.s); if (s && d.t > save.t) { save = s; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage can be blocked */ } onNewer(); } else if (save.t > (d ? d.t : 0)) store(); } else if (save.t) store(); onCloud.f && onCloud.f(); } catch (e) { cloudState = 'off'; }
+    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; cloud = ref; cloudState = 'on'; if (snap.exists) { const d = snap.data(), s = d && parseSave(d.s); if (s && (d.t > (save.t || 0) || (!save.st.runs && s.st.runs))) { save = s; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage can be blocked */ } onNewer(); } else if ((save.t || 0) > (d ? d.t : 0)) store(); } else if (save.t) store(); onCloud.f && onCloud.f(); } catch (e) { cloudState = 'off'; }
 }
 export const man = () => save.men[save.cls || 'assault'], item = (id) => id && save.bag.find((i) => i.id === id) || null;
 export const equipped = (id) => Object.values(save.men).some((m) => Object.values(m.eq).includes(id));
