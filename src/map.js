@@ -6,6 +6,7 @@ import { RAYS } from './gl.js';
 
 export const T = 40, C = 20;
 export const MOVE = 1, WALL = 2, SHOT = 4, LOW = 8;
+const RAD = 13; // body radius used for paths
 const N8 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
 
 // materials: [ground a, b, c, d, wall, wall top, metal, wood, second wall]
@@ -113,22 +114,32 @@ export class GameMap {
   free(x, y, r = 14) { for (let j = Math.floor((y - r) / C); j <= Math.floor((y + r) / C); j++) for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) if (i < 0 || j < 0 || i >= this.cw || j >= this.ch || this.f[j * this.cw + i] & MOVE) return false; return true; }
   nearFree(x, y, r = 14) { if (this.free(x, y, r)) return [x, y]; for (let k = 1; k < 12; k++) for (let a = 0; a < 12; a++) { const px = x + Math.cos(a * .5236) * k * 14, py = y + Math.sin(a * .5236) * k * 14; if (this.free(px, py, r)) return [px, py]; } return [x, y]; }
 
+  // ---- where a body fits. For every cell: a standing spot, and which of the 8 neighbours can be walked to from there.
+  // nav treats breakable things as solid; navB pretends they are gone.
+  fit(px, py, B) {
+    const { cw, ch, f, own } = this; let x = px, y = py; for (let it = 0; it < 5; it++) { let bd = RAD * RAD - .5, bx = 0, by = 0, ov = false; const ci = Math.floor(x / C), cj = Math.floor(y / C); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (i >= 0 && j >= 0 && i < cw && j < ch) { const c = j * cw + i; if (!(f[c] & MOVE) || (B && own[c] >= 0)) continue; } const dx = x - clamp(x, i * C, i * C + C), dy = y - clamp(y, j * C, j * C + C), d = dx * dx + dy * dy; if (d < bd) { bd = d; bx = dx; by = dy; ov = true; } } if (!ov) { this.fx = x; this.fy = y; return Math.abs(x - px) < 8 && Math.abs(y - py) < 8; } const l = Math.sqrt(bd); if (l < .01) return false; x += bx / l * (RAD - l); y += by / l * (RAD - l); } return false;
+  }
+  buildNav(x0 = 0, y0 = 0, x1 = this.cw - 1, y1 = this.ch - 1) {
+    const { cw, ch, f, own, nC } = this; if (!this.nav) { this.nav = [new Uint8Array(nC), new Uint8Array(nC)]; this.nx0 = [new Float32Array(nC), new Float32Array(nC)]; this.ny0 = [new Float32Array(nC), new Float32Array(nC)]; this.ok = [new Uint8Array(nC), new Uint8Array(nC)]; } x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(cw - 1, x1); y1 = Math.min(ch - 1, y1);
+    for (let B = 0; B < 2; B++) { const N = this.nav[B], X = this.nx0[B], Y = this.ny0[B], K = this.ok[B]; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const c = j * cw + i, px = (i + .5) * C, py = (j + .5) * C; N[c] = 0; X[c] = px; Y[c] = py; K[c] = 0; if (f[c] & MOVE && !(B && own[c] >= 0)) continue; if (this.fit(px, py, B)) { X[c] = this.fx; Y[c] = this.fy; K[c] = 1; } }
+      for (let j = Math.max(0, y0 - 1); j <= Math.min(ch - 1, y1 + 1); j++) for (let i = Math.max(0, x0 - 1); i <= Math.min(cw - 1, x1 + 1); i++) { const c = j * cw + i; let m = 0; for (let n = 0; n < 8; n++) { const a = i + N8[n][0], b = j + N8[n][1]; if (a < 0 || b < 0 || a >= cw || b >= ch) continue; const q = b * cw + a; if (!K[q]) continue; if (!K[c]) { m |= 1 << n; continue; } const dx = X[q] - X[c], dy = Y[q] - Y[c]; if (this.fit(X[c] + dx * .33, Y[c] + dy * .33, B) && this.fit(X[c] + dx * .67, Y[c] + dy * .67, B)) m |= 1 << n; } N[c] = m; } }
+  }
   // ---- flow fields (Dial's bucket queue). seeds: [x,y,cost]; extra: per-cell added cost; brk: cost of breaking through
   field(out, seeds, extra, brk = 60, max = 60000) {
-    const { cw, ch, f, own } = this; out.fill(65535); const B = this._b || (this._b = Array.from({ length: 256 }, () => [])); for (const b of B) b.length = 0; let left = 0;
+    const { cw, own } = this, N = this.nav[brk ? 1 : 0]; out.fill(65535); out.B = brk ? 1 : 0; const B = this._b || (this._b = Array.from({ length: 256 }, () => [])); for (const b of B) b.length = 0; let left = 0;
     for (const [x, y, c] of seeds) { const k = this.cell(x, y); if (k < 0) continue; if (c < out[k]) { out[k] = c; B[c & 255].push(k); left++; } }
-    for (let d = 0; left > 0 && d < max; d++) { const b = B[d & 255]; for (let q = 0; q < b.length; q++) { const k = b[q]; left--; if (out[k] !== d) continue; const x = k % cw, y = (k / cw) | 0;
-      for (let n = 0; n < 8; n++) { const [dx, dy, w] = N8[n], i = x + dx, j = y + dy; if (i < 0 || j < 0 || i >= cw || j >= ch) continue; const m = j * cw + i; let c = d + w; if (f[m] & MOVE) { if (own[m] < 0 || !brk) continue; c += brk; } if (n > 3 && (f[y * cw + i] & MOVE || f[j * cw + x] & MOVE)) continue; if (extra) c += extra[m]; if (c < out[m] && c - d < 256) { out[m] = c; B[c & 255].push(m); left++; } } } b.length = 0; }
+    for (let d = 0; left > 0 && d < max; d++) { const b = B[d & 255]; for (let q = 0; q < b.length; q++) { const k = b[q]; left--; if (out[k] !== d) continue; const nb = N[k];
+      for (let n = 0; n < 8; n++) { if (!(nb & 1 << n)) continue; const m = k + N8[n][0] + N8[n][1] * cw; let c = d + N8[n][2]; if (brk && own[m] >= 0) c += brk; if (extra) c += extra[m]; if (c < out[m] && c - d < 256) { out[m] = c; B[c & 255].push(m); left++; } } } b.length = 0; }
     return out;
   }
   // Steer downhill on a field. Writes a unit vector to this.vx, this.vy; false when there is no path.
   steer(F, x, y) {
-    const { cw, ch } = this, i = Math.floor(x / C), j = Math.floor(y / C); if (i < 0 || j < 0 || i >= cw || j >= ch) return false; const k = j * cw + i; let best = F[k], bi = -1; if (best === 65535) best = 65536;
-    for (let n = 0; n < 8; n++) { const a = i + N8[n][0], b = j + N8[n][1]; if (a < 0 || b < 0 || a >= cw || b >= ch) continue; const m = b * cw + a; if (n > 3 && (this.f[j * cw + a] & MOVE || this.f[b * cw + i] & MOVE)) continue; if (F[m] < best) { best = F[m]; bi = m; } }
-    if (bi < 0) { this.vx = this.vy = 0; return F[k] !== 65535; } const tx = (bi % cw + .5) * C - x, ty = (((bi / cw) | 0) + .5) * C - y, l = Math.hypot(tx, ty) || 1; this.vx = tx / l; this.vy = ty / l; return true;
+    const { cw, ch } = this, B = F.B ? 1 : 0, i = Math.floor(x / C), j = Math.floor(y / C); this.next = -1; if (i < 0 || j < 0 || i >= cw || j >= ch) return false; const k = j * cw + i, N = this.nav[B][k]; let best = F[k] === 65535 ? 65536 : F[k], bi = -1;
+    for (let n = 0; n < 8; n++) if (N & 1 << n) { const m = k + N8[n][0] + N8[n][1] * cw; if (F[m] < best) { best = F[m]; bi = m; } }
+    if (bi < 0) { this.vx = this.vy = 0; return F[k] !== 65535; } this.next = bi; const tx = this.nx0[B][bi] - x, ty = this.ny0[B][bi] - y, l = Math.hypot(tx, ty) || 1; this.vx = tx / l; this.vy = ty / l; return true;
   }
   // Remove a broken thing from the world.
-  smash(th) { th.dead = true; for (let j = th.cy; j < th.cy + th.h; j++) for (let i = th.cx; i < th.cx + th.w; i++) { const c = j * this.cw + i; if (this.own[c] === th.id) { this.own[c] = -1; this.f[c] = 0; } } for (const l of this.lows) if (l.id === th.id) l.dead = true; for (const l of this.lights) if (l.id === th.id) l.off = true; if (PROPS[th.kind].wall || PROPS[th.kind].hi) this.buildSegs(); else this.version++; }
+  smash(th) { th.dead = true; for (let j = th.cy; j < th.cy + th.h; j++) for (let i = th.cx; i < th.cx + th.w; i++) { const c = j * this.cw + i; if (this.own[c] === th.id) { this.own[c] = -1; this.f[c] = 0; } } for (const l of this.lows) if (l.id === th.id) l.dead = true; for (const l of this.lights) if (l.id === th.id) l.off = true; if (PROPS[th.kind].wall || PROPS[th.kind].hi) this.buildSegs(); else this.version++; if (this.nav) this.buildNav(th.cx - 2, th.cy - 2, th.cx + th.w + 1, th.cy + th.h + 1); }
 }
 
 // ================================================================ layouts
@@ -150,7 +161,7 @@ function streets(m) {
   const R = m.stat; m.paint = () => { R.style(L_MET, .1); const inter = (x, y) => vs.some((v) => x >= v - 1 && x < v + RW + 1) && hs.some((h) => y >= h - 1 && y < h + RW + 1);
     for (const v of vs) for (let y = 3; y < tH - 3; y += 2) if (!inter(v + 1, y) && !inter(v + 1, y + 1)) R.box((v + 3) * T, (y + .5) * T, .2, 4, 38, .3, 0x5c5226, 0); for (const h of hs) for (let x = 3; x < tw - 3; x += 2) if (!inter(x, h + 1) && !inter(x + 1, h + 1)) R.box((x + .5) * T, (h + 3) * T, .2, 38, 4, .3, 0x5c5226, 0);
     for (const v of vs) for (const h of hs) for (let k = 0; k < 7; k++) { const o = (k + .5) * T * RW / 7; for (const yy of [h - .5, h + RW + .5]) R.box(v * T + o, yy * T, .2, 17, 36, .3, 0x5a5850, 0); for (const xx of [v - .5, v + RW + .5]) R.box(xx * T, h * T + o, .2, 36, 17, .3, 0x5a5850, 0); }
-    for (const [x, y, w, h, k] of m.lots) if (k === 'lot') for (let i = 0; i <= w; i += 2) for (const yy of [y + 1.2, y + h - 1.2]) R.box((x + i) * T, yy * T, .2, 3, 90, .3, 0x5a5850, 0); for (const v of vs) for (let y = 6; y < tH; y += 14) { R.style(L_MET, .5).cyl([(v + 1.5) * T, y * T, 0], [(v + 1.5) * T, y * T, .8], 14, 14, 0x55585c, 18); m.vents.push([(v + 1.5) * T, y * T]); R.style(L_MET, .1); } };
+    for (const [x, y, w, h, k] of m.lots) if (k === 'lot') for (let i = 0; i <= w; i += 2) for (const yy of [y + 1.2, y + h - 1.2]) R.box((x + i) * T, yy * T, .2, 3, 90, .3, 0x5a5850, 0); for (const v of vs) for (let y = 6; y < tH; y += 14) { R.style(L_MET, .06).cyl([(v + 1.5) * T, y * T, 0], [(v + 1.5) * T, y * T, .6], 14, 14, 0x2a2826, 18); R.cyl([(v + 1.5) * T, y * T, .5], [(v + 1.5) * T, y * T, 1], 11.5, 11.5, 0x1b1a19, 18); for (let k = -2; k <= 2; k++) R.box((v + 1.5) * T, y * T + k * 4.4, 1.1, 2 * Math.sqrt(110 - k * k * 19.4), 1.6, .5, 0x34312e, 0); m.vents.push([(v + 1.5) * T, y * T]); R.style(L_MET, .1); } };
   m.dress = () => {
     for (const v of vs) for (const h of hs) { const q = r.int(0, 3), [a, b, k] = [[v - 1, h - 1, 0], [v + RW, h - 1, 1], [v + RW, h + RW, 2], [v - 1, h + RW, 3]][q]; m.put('lamp', a * 2 + (q === 1 || q === 2 ? 0 : 1), b * 2 + (q > 1 ? 0 : 1), k); }
     for (const v of vs) for (let y = 5; y < tH - 5; y += r.int(9, 12)) { const L = r.chance(.5); m.put('lamp', L ? v * 2 - 1 : (v + RW) * 2, y * 2, L ? 0 : 2); } for (const h of hs) for (let x = 7; x < tw - 5; x += r.int(10, 14)) { const L = r.chance(.5); m.put('lamp', x * 2, L ? h * 2 - 1 : (h + RW) * 2, L ? 1 : 3); }
@@ -210,7 +221,7 @@ export function makeMap(theme, seed, need = 5, wide = false) {
     m.finishTiles(); for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) if (m.t[m.ti(x, y)] === 2) { m.t[m.ti(x, y)] = 0; const rs = m.res[m.ti(x, y)]; m.res[m.ti(x, y)] = 0; m.put('weak', x * 2, y * 2, m.isF(x - 1, y) && m.isF(x + 1, y) ? 1 : 0, { lab: theme === 'lab', H: m.wh[m.ti(x, y)] - 2, force: 1 }); m.res[m.ti(x, y)] = rs; m.t[m.ti(x, y)] = 4; }
     m.dress(); for (let i = 0; i < m.t.length; i++) if (m.t[i] === 4) m.t[i] = 0;
     // everything important must be reachable on foot
-    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.sites = sites.map(W); m.route = route.map(W); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
+    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
     m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
   }
   throw new Error('map');
