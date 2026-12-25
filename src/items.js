@@ -1,0 +1,66 @@
+// Items, loot rolls, saving, and working out a soldier's final stats.
+import { GUNS, FX, AFX, ARMOR, GSTAT, ASTAT, RAR, TREES, G, HG, CLASSES, CRATES, xpFor, MAXLVL } from './data.js';
+import { pick, rand, weighted, clamp } from './util.js';
+
+const KEY = 'dead-sector-save-1';
+let uid = Date.now();
+export const newId = () => 'i' + (uid++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
+const round1 = (v) => Math.round(v * 10) / 10;
+
+export function rollRarity(luck = 0, min = 0) { const w = RAR.map((r, i) => i < min ? 0 : r.w * Math.pow(1 + luck * .5, i)); return weighted([0, 1, 2, 3, 4, 5], (i) => w[i]); }
+const rollStats = (tab, n, skip = []) => { const keys = Object.keys(tab).filter((k) => !skip.includes(k)), out = {}; for (let i = 0; i < n && keys.length; i++) { const k = keys.splice((Math.random() * keys.length) | 0, 1)[0], [, a, b] = tab[k]; out[k] = b - a < 1 ? round1(rand(a, b)) : Math.round(rand(a, b)); } return out; };
+export const fxCount = (r) => r < 2 ? 0 : r < 4 ? 1 : r === 4 ? 2 : 3;
+export function rollFx(n, tab, ban = []) { const k = Object.keys(tab).filter((x) => !ban.includes(x)), out = []; while (out.length < n && k.length) { const id = k.splice((Math.random() * k.length) | 0, 1)[0]; out.push([id, round1(rand(.85, 1.2))]); } return out; }
+export function makeGun(lvl, rar, id) { const pool = Object.keys(GUNS).filter((k) => GUNS[k].lvl <= lvl + 1); id = id || weighted(pool, (k) => (GUNS[k].side ? .6 : 1) * (1 + GUNS[k].lvl * .05)); return { id: newId(), t: 'gun', g: id, l: lvl, r: rar, s: rollStats(GSTAT, RAR[rar].st), fx: rollFx(fxCount(rar), FX), up: 0 }; }
+export function makeArmor(lvl, rar, slot) { slot = slot || pick(Object.keys(ARMOR)); return { id: newId(), t: slot, l: lvl, r: rar, s: rollStats(ASTAT, 1 + RAR[rar].st), fx: rar >= 3 ? rollFx(rar - 2, AFX) : [], up: 0 }; }
+export const makeItem = (lvl, luck = 0, min = 0) => { const r = rollRarity(luck, min), l = clamp(lvl + ((Math.random() * 3) | 0) - 1, 1, MAXLVL); return Math.random() < .6 ? makeGun(l, r) : makeArmor(l, r); };
+export function openCrate(kind, lvl, luck = 0) { const c = CRATES[kind], out = []; for (let i = 0; i < c.n2; i++) out.push(makeItem(lvl, c.luck + luck, i === 0 ? c.min : 0)); return out; }
+
+export const itemName = (it) => it.t === 'gun' ? GUNS[it.g].n : ARMOR[it.t].n[clamp(it.l / 12 | 0, 0, 3)];
+export const upMul = (it) => 1 + it.up * .07;
+export function gunStats(it, S = {}) { // the numbers a gun really fires with
+  const g = GUNS[it.g], s = it.s || {}, p = (k) => (s[k] || 0) + (S[k] || 0);
+  return { g, id: it.g, item: it, dmg: g.dmg * G(it.l) * RAR[it.r].m * upMul(it) * (1 + (s.dmg || 0) / 100) * (1 + (S.dmg || 0) / 100), rof: g.rof * (1 + p('rof') / 100), mag: Math.max(1, Math.round(g.mag * (1 + p('mag') / 100))), rel: g.rel / (1 + p('rel') / 100), crit: (g.crit || 0) + .05 + p('crit') / 100, critd: 1.8 + p('critd') / 100, rng: g.rng * (1 + (s.rng || 0) / 100), pierce: (g.pierce || 0) + (s.pierce || 0), spr: g.spr / (1 + (s.acc || 0) / 100), fx: Object.fromEntries(it.fx.map(([k, m]) => [k, FX[k].v * m])) };
+}
+export const dps = (it) => { const w = gunStats(it), g = w.g, shots = (g.burst || 1) * (g.pel || 1), cyc = w.mag / (w.rof * (g.burst || 1)) + w.rel; return w.dmg * shots * (w.mag / (g.burst || 1)) / cyc * (1 + w.crit * (w.critd - 1)) * (1 + Math.min(w.pierce, 3) * .12) * (g.blast ? 1.4 : 1) * (1 + it.fx.length * .12); };
+export const armorStats = (it) => { const A = ARMOR[it.t], k = RAR[it.r].m * upMul(it); return { hp: A.hp * 100 * HG(it.l) * k, arm: A.arm * k + (it.s.arm || 0) }; };
+export const power = (it) => Math.round(it.t === 'gun' ? dps(it) * (GUNS[it.g].side ? 1.25 : 1) : (armorStats(it).hp * 1.5 + armorStats(it).arm * 4 * HG(it.l)) * (1 + Object.keys(it.s).length * .08 + it.fx.length * .12));
+export const scrapFor = (it) => Math.round((4 + it.l * 1.4) * [1, 1.8, 3.4, 7, 15, 32][it.r] * (1 + it.up * .35)), sellFor = (it) => Math.round((18 + it.l * 9) * [1, 1.7, 3, 6, 13, 28][it.r]);
+export const upCost = (it) => ({ s: Math.round((7 + it.l * 1.5) * Math.pow(1.42, it.up) * (1 + it.r * .25)), c: Math.round((40 + it.l * 16) * Math.pow(1.4, it.up)) });
+export const rerollCost = (it) => ({ s: Math.round((24 + it.l * 3.2) * (1 + it.r * .4)), c: Math.round(140 + it.l * 40) });
+export const MAXUP = 10;
+
+// ---------------------------------------------------------------- the save
+export const SLOTS = ['a', 'b', 'side', 'helmet', 'vest', 'gloves', 'boots'];
+function newSoldier(cls) { const mk = (g) => { const i = makeGun(1, 0, g); return i; }; const a = mk(CLASSES[cls].start), side = mk('stub'); return { cls, lvl: 1, xp: 0, sk: {}, eq: { a: a.id, b: null, side: side.id, helmet: null, vest: null, gloves: null, boots: null }, nade: 'frag', tur: 'sentry', _new: [a, side] }; }
+export function newSave() {
+  const s = { v: 1, t: 0, cr: 400, sc: 30, cls: null, men: {}, bag: [], done: {}, daily: null, best: {}, crates: { field: 1, military: 0, black: 0 }, shop: null, seen: {}, st: { kills: 0, runs: 0, time: 0, boss: 0 }, set: { vol: .8, mus: .5, q: 'auto', bright: 1, shake: 1, gore: 1, nums: 1, aim: 1, auto: 1, fps: 0, left: 0, btn: 1 } };
+  for (const c of Object.keys(CLASSES)) { const m = newSoldier(c); s.bag.push(...m._new); delete m._new; s.men[c] = m; } return s;
+}
+export let save = newSave(); export const setSave = (s) => { save = s; };
+const valid = (s) => s && s.v === 1 && s.men && Array.isArray(s.bag);
+const heal = (s) => { const d = newSave(); s.set = { ...d.set, ...s.set }; s.st = { ...d.st, ...s.st }; s.crates = { ...d.crates, ...s.crates }; for (const k of ['done', 'best', 'seen']) s[k] = s[k] || {}; s.bag = s.bag.filter((i) => i && (i.t === 'gun' ? GUNS[i.g] : ARMOR[i.t])); for (const i of s.bag) { i.s = i.s || {}; i.fx = (i.fx || []).filter(([k]) => FX[k] || AFX[k]); } const have = new Set(s.bag.map((i) => i.id)); for (const c of Object.keys(CLASSES)) { const m = s.men[c] || (s.men[c] = newSoldier(c)); if (m._new) { s.bag.push(...m._new); m._new.forEach((i) => have.add(i.id)); delete m._new; } for (const k of SLOTS) if (m.eq[k] && !have.has(m.eq[k])) m.eq[k] = null; for (const [k, g] of [['a', CLASSES[c].start], ['side', 'stub']]) if (!m.eq[k]) { const i = makeGun(1, 0, g); s.bag.push(i); m.eq[k] = i.id; } } return s; };
+export const parseSave = (txt) => { try { const s = JSON.parse(txt); return valid(s) ? heal(s) : null; } catch (e) { return null; } };
+let cloud = null, timer = 0; export let cloudState = 'off'; export const onCloud = { f: null };
+export function store() { save.t = Date.now(); const txt = JSON.stringify(save); try { localStorage.setItem(KEY, txt); } catch (e) { /* storage can be blocked */ } if (cloud) { clearTimeout(timer); timer = setTimeout(pushCloud, 1500); } }
+async function pushCloud() { try { await cloud.set({ t: save.t, s: JSON.stringify(save) }); cloudState = 'on'; } catch (e) { cloudState = 'error'; } onCloud.f && onCloud.f(); }
+export function load() { let s = null; try { s = parseSave(localStorage.getItem(KEY)); } catch (e) { /* storage can be blocked */ } if (s) save = s; return !!s; }
+// When the page is hosted on claude.ai, keep a private copy of the save online so phone and PC share it.
+export async function linkCloud(onNewer) {
+  try { const c = globalThis.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; const ref = db.doc('data/users/' + id + '/save'), snap = await ref.get();
+    if (snap.metadata && snap.metadata.fromCache && !snap.exists) return; cloud = ref; cloudState = 'on'; if (snap.exists) { const d = snap.data(), s = d && parseSave(d.s); if (s && d.t > save.t) { save = s; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage can be blocked */ } onNewer(); } else if (save.t > (d ? d.t : 0)) store(); } else if (save.t) store(); onCloud.f && onCloud.f(); } catch (e) { cloudState = 'off'; }
+}
+export const man = () => save.men[save.cls || 'assault'], item = (id) => id && save.bag.find((i) => i.id === id) || null;
+export const equipped = (id) => Object.values(save.men).some((m) => Object.values(m.eq).includes(id));
+export const eqItems = (m) => { const o = {}; for (const k of SLOTS) o[k] = item(m.eq[k]); return o; };
+export const points = (m) => m.lvl - 1 + Math.floor(m.lvl / 5) - Object.values(m.sk).reduce((a, b) => a + b, 0);
+export const branchPts = (m, b) => TREES[m.cls][b][1].reduce((a, n) => a + (m.sk[n[0]] || 0), 0);
+export const nodeReq = (i) => [0, 2, 4, 7, 12][i];
+export function addXp(m, n) { let ups = 0; m.xp += Math.round(n); while (m.lvl < MAXLVL && m.xp >= xpFor(m.lvl)) { m.xp -= xpFor(m.lvl); m.lvl++; ups++; } if (m.lvl >= MAXLVL) m.xp = 0; return ups; }
+
+// Every bonus added up: skills, armour rolls, and temporary perks.
+export function soldierStats(m, extra = []) {
+  const S = {}, add = (o, k = 1) => { for (const q in o) S[q] = (S[q] || 0) + o[q] * k; }; for (const [, nodes] of TREES[m.cls]) for (const n of nodes) if (m.sk[n[0]]) add(n[4], m.sk[n[0]]);
+  let hpFlat = 0; const E = eqItems(m); S.afx = {}; for (const k of ['helmet', 'vest', 'gloves', 'boots']) { const it = E[k]; if (!it) continue; const a = armorStats(it); hpFlat += a.hp; S.arm = (S.arm || 0) + a.arm; for (const q in it.s) if (q !== 'arm') S[q] = (S[q] || 0) + it.s[q]; for (const [f, v] of it.fx) S.afx[f] = (S.afx[f] || 0) + AFX[f].v * v; }
+  for (const e of extra) add(e); if (S.afx.crew) S.squad = (S.squad || 0) + S.afx.crew; const C = CLASSES[m.cls]; S.maxHp = (100 * HG(m.lvl) * C.hp + hpFlat) * (1 + (S.hp || 0) / 100); S.speed = 150 * C.spd * (1 + (S.spd || 0) / 100); S.dr = 1 - (S.arm || 0) / ((S.arm || 0) + 70); return S;
+}

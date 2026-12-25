@@ -1,0 +1,133 @@
+// All game content and numbers live here.
+export const VERSION = '1.0';
+export const MAXLVL = 50;
+export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
+export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
+export const xpFor = (l) => Math.round(260 * Math.pow(l, 1.55));
+
+export const RAR = [
+  { n: 'Standard', c: '#cfcabb', m: 1, st: 0, w: 60 }, { n: 'Tuned', c: '#5fae57', m: 1.12, st: 1, w: 27 }, { n: 'Rare', c: '#4a8fd6', m: 1.25, st: 2, w: 13 },
+  { n: 'Epic', c: '#a45fe0', m: 1.42, st: 3, w: 4.6 }, { n: 'Legendary', c: '#f0962e', m: 1.62, st: 3, w: 1.2 }, { n: 'Relic', c: '#e2352a', m: 1.85, st: 4, w: .22 },
+];
+// dmg per bullet at level 1, rof shots per second
+export const GUNS = {
+  stub: { n: 'P9 Stub', cls: 'Pistol', lvl: 1, dmg: 15, rof: 4.4, mag: 15, rel: 1.15, spr: .035, rng: 460, noise: 330, snd: 'pistol', side: 1 },
+  kestrel: { n: 'Kestrel .44', cls: 'Pistol', lvl: 5, dmg: 58, rof: 1.75, mag: 6, rel: 1.8, spr: .02, rng: 560, pierce: 1, noise: 470, snd: 'magnum', side: 1, kb: 60, rec: 5 },
+  wasp: { n: 'Wasp SMG', cls: 'SMG', lvl: 1, dmg: 10, rof: 13, mag: 34, rel: 1.4, spr: .085, rng: 400, noise: 360, snd: 'smg' },
+  rattler: { n: 'Rattler Drum', cls: 'SMG', lvl: 6, dmg: 12, rof: 11.5, mag: 64, rel: 2.2, spr: .1, rng: 410, noise: 390, snd: 'smg' },
+  vanguard: { n: 'Vanguard AR', cls: 'Rifle', lvl: 1, dmg: 18, rof: 8.6, mag: 30, rel: 1.75, spr: .045, rng: 560, noise: 470, snd: 'rifle' },
+  marrow: { n: 'Marrow Burst', cls: 'Rifle', lvl: 8, dmg: 23, rof: 2.7, burst: 3, mag: 36, rel: 1.85, spr: .028, rng: 600, noise: 470, snd: 'rifle' },
+  halberd: { n: 'Halberd BR', cls: 'Rifle', lvl: 13, dmg: 42, rof: 4.5, mag: 20, rel: 2, spr: .025, rng: 680, pierce: 1, noise: 520, snd: 'heavy', rec: 3 },
+  breacher: { n: 'Breacher 12', cls: 'Shotgun', lvl: 2, dmg: 13, pel: 9, rof: 1.3, mag: 7, rel: 2.1, spr: .17, rng: 300, noise: 540, snd: 'shotgun', kb: 120, rec: 6, shell: 1 },
+  twinjack: { n: 'Twinjack', cls: 'Shotgun', lvl: 7, dmg: 17, pel: 13, rof: 2.4, mag: 2, rel: 1.25, spr: .24, rng: 250, noise: 580, snd: 'shotgun', kb: 170, rec: 9, shell: 1 },
+  stormgate: { n: 'Stormgate', cls: 'Shotgun', lvl: 16, dmg: 9, pel: 7, rof: 3.5, mag: 22, rel: 2.7, spr: .19, rng: 290, noise: 560, snd: 'shotgun', kb: 60, rec: 4, shell: 1 },
+  longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 205, rof: .95, mag: 6, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
+  ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 430, rof: .62, mag: 4, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
+  mule: { n: 'Mule MG', cls: 'Machine gun', lvl: 4, dmg: 16, rof: 10, mag: 110, rel: 3.5, spr: .065, rng: 600, noise: 560, snd: 'lmg', slow: .10, pierce: 1 },
+  gravedigger: { n: 'Gravedigger', cls: 'Machine gun', lvl: 18, dmg: 12, rof: 21, mag: 260, rel: 4.4, spr: .09, rng: 560, noise: 620, snd: 'mini', slow: .22, spin: .7, pierce: 1 },
+  cinder: { n: 'Cinder', cls: 'Special', lvl: 10, dmg: 10, rof: 17, mag: 130, rel: 2.8, spr: .14, rng: 235, noise: 300, snd: 'flame', kind: 'flame', pierce: 99 },
+  arc: { n: 'Arc Lance', cls: 'Special', lvl: 14, dmg: 20, rof: 8, mag: 70, rel: 2.4, spr: .1, rng: 330, noise: 280, snd: 'arc', kind: 'arc' },
+  thumper: { n: 'Thumper', cls: 'Special', lvl: 12, dmg: 120, rof: 1.35, mag: 6, rel: 2.9, spr: .03, rng: 520, noise: 640, snd: 'thump', kind: 'nade', blast: 88, rec: 6 },
+  sunspike: { n: 'Sunspike', cls: 'Special', lvl: 20, dmg: 62, rof: 3.7, mag: 26, rel: 2.5, spr: .02, rng: 640, noise: 380, snd: 'plasma', kind: 'plasma', blast: 46 },
+};
+// Special effects that Rare and better guns roll. v = strength at normal roll.
+export const FX = {
+  chain: { n: 'Arcwire', d: 'Hits have a {v}% chance to arc lightning to 3 nearby infected', v: 18, c: '#8fe6ff' },
+  boom: { n: 'Corpse Charge', d: 'Kills have a {v}% chance to explode the body', v: 38, c: '#ffb02e' },
+  burn: { n: 'Hellfeed', d: 'Hits set infected on fire for {v}% of the damage', v: 55, c: '#ff7a2e' },
+  frost: { n: 'Cold Bore', d: 'Hits chill. After enough hits the target freezes ({v}% per hit)', v: 14, c: '#9fd8ff' },
+  leech: { n: 'Bloodline', d: 'Kills heal {v}% of your health', v: 1.6, c: '#ff5a5a' },
+  rico: { n: 'Skipper', d: 'Bullets have a {v}% chance to bounce to another target', v: 42, c: '#ffe08a' },
+  twin: { n: 'Double Tap', d: '{v}% chance to fire an extra round for free', v: 26, c: '#ffd27a' },
+  exec: { n: 'Last Rites', d: '+{v}% damage to infected below a third of their health', v: 60, c: '#d64a4a' },
+  venom: { n: 'Rot', d: 'Hits poison for {v}% damage over 4 seconds, and it spreads on death', v: 60, c: '#a4d84a' },
+  frenzy: { n: 'Warm Barrel', d: 'Each kill adds {v}% fire rate for 4 seconds, up to 8 times', v: 5, c: '#ff9a4a' },
+  lucky: { n: 'Free Round', d: '{v}% chance that a shot uses no ammo', v: 28, c: '#cfe08a' },
+  ram: { n: 'Battering', d: 'Heavy knockback, and a {v}% chance to stun', v: 16, c: '#c9c4b0' },
+  quiet: { n: 'Hushed', d: 'Makes far less noise. +{v}% damage to infected that have not noticed you', v: 90, c: '#8fa3b0' },
+  echo: { n: 'Echo', d: 'Every 7th shot hits for +{v}% damage and pierces', v: 220, c: '#c79aff' },
+  bounty: { n: 'Scavenger', d: 'Kills drop {v}% more credits and scrap', v: 45, c: '#e8d27a' },
+};
+export const AFX = { // armour effects (Epic and better)
+  thorns: { n: 'Barbed Plate', d: 'Infected that hit you take {v}% of your gun damage', v: 220 }, wind: { n: 'Second Wind', d: 'Once per mission, get back up by yourself with {v}% health', v: 45 }, shock: { n: 'Dead Man Coil', d: 'Being hit has a {v}% chance to shock everything near you', v: 22 }, haste: { n: 'Hot Boots', d: 'Kills give +{v}% speed for 2 seconds', v: 14 },
+  medic: { n: 'Field Kit', d: 'Med packs heal {v}% more and drop more often', v: 60 }, cool: { n: 'Quick Cycle', d: 'Kills take {v} seconds off your abilities', v: .18 }, crew: { n: 'Command Link', d: 'Squadmates deal {v}% more damage', v: 30 }, iron: { n: 'Bone Deep', d: 'Below 35% health you take {v}% less damage', v: 32 },
+};
+export const ARMOR = { helmet: { n: ['Scout Cap', 'Patrol Helmet', 'Breach Helm', 'Warden Helm'], hp: .10, arm: 3 }, vest: { n: ['Work Vest', 'Plate Carrier', 'Riot Plate', 'Bastion Rig'], hp: .20, arm: 6 }, gloves: { n: ['Grip Gloves', 'Tac Gloves', 'Hard Knuckles', 'Servo Grips'], hp: .06, arm: 2 }, boots: { n: ['Trail Boots', 'Patrol Boots', 'Steel Toes', 'Strider Boots'], hp: .07, arm: 2 } };
+export const GSTAT = { dmg: ['Damage', 6, 14, '%'], rof: ['Fire rate', 5, 12, '%'], rel: ['Reload speed', 8, 20, '%'], mag: ['Magazine', 10, 30, '%'], crit: ['Critical chance', 3, 8, '%'], critd: ['Critical damage', 12, 34, '%'], rng: ['Range', 8, 20, '%'], pierce: ['Pierce', 1, 1, ''], acc: ['Accuracy', 12, 30, '%'] };
+export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], spd: ['Move speed', 2, 5, '%'], regen: ['Regeneration', .1, .3, '%/s'], cd: ['Ability recharge', 4, 9, '%'], nade: ['Grenade damage', 8, 20, '%'], tur: ['Turret damage', 8, 20, '%'], luck: ['Loot luck', 5, 14, '%'], rel: ['Reload speed', 4, 10, '%'], crit: ['Critical chance', 2, 4, '%'], dmg: ['Damage', 3, 7, '%'] };
+
+// ---------------------------------------------------------------- classes
+export const CLASSES = {
+  assault: { n: 'Assault', who: 'Juno Vale', line: 'Fast, loud, first through the door.', hp: 1, spd: 1.06, start: 'vanguard',
+    ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 55% faster, move faster and never reload.' }, { id: 'airstrike', n: 'Fire Mission', cd: 48, d: 'Calls a line of shells down in front of you.' }] },
+  medic: { n: 'Medic', who: 'Pax Oduya', line: 'Keeps the squad standing when it should not be.', hp: .95, spd: 1.02, start: 'wasp',
+    ab: [{ id: 'field', n: 'Nano Field', cd: 28, d: 'Drops a healing field for 9 seconds. Infected inside it are slowed.' }, { id: 'purge', n: 'Purge Wave', cd: 40, d: 'A shockwave that throws the horde back, poisons it and heals the squad.' }] },
+  heavy: { n: 'Heavy', who: 'Boone Karras', line: 'Slow to arrive. Slower to leave.', hp: 1.3, spd: .92, start: 'mule',
+    ab: [{ id: 'bulwark', n: 'Bulwark', cd: 32, d: 'Plants a shield dome for 9 seconds. Nothing gets in, and shots go out.' }, { id: 'barrage', n: 'Barrage', cd: 42, d: 'Fires 12 homing rockets at the biggest threats.' }] },
+};
+// [id, name, what one rank does, max rank, stats per rank]. The last one in each branch needs 12 points in it.
+export const TREES = {
+  assault: [
+    ['Gunfighter', [['a1', 'Steady Hands', '+4% damage', 5, { dmg: 4 }], ['a2', 'Quick Hands', '+6% reload speed', 5, { rel: 6 }], ['a3', 'Rapid Drill', '+3% fire rate', 5, { rof: 3 }], ['a4', 'Hollow Points', '+2% critical chance', 5, { crit: 2 }], ['a5', 'Adrenal Loop', 'Kills extend Overdrive by 0.4 seconds', 1, { loop: 1 }]]],
+    ['Demolition', [['b1', 'Big Bang', '+10% grenade damage', 5, { nade: 10 }], ['b2', 'Fire Mission', 'Unlocks the Fire Mission ability. More ranks: +25% power', 3, { ab2: 25 }], ['b3', 'Deep Pockets', '+1 grenade', 3, { nadeN: 1 }], ['b4', 'Shrapnel', '+7% blast radius', 5, { blast: 7 }], ['b5', 'Chain Reaction', 'Infected killed by explosions can explode too', 1, { react: 1 }]]],
+    ['Pointman', [['c1', 'Conditioning', '+5% health', 5, { hp: 5 }], ['c2', 'Light Step', '+2% move speed', 5, { spd: 2 }], ['c3', 'Squad Leader', '+9% squad damage', 5, { squad: 9 }], ['c4', 'Scrounger', '+5% loot luck and +10% ammo found', 5, { luck: 5, ammo: 10 }], ['c5', 'Refuse to Die', 'Once per mission, get back up by yourself', 1, { wind: 40 }]]],
+  ],
+  medic: [
+    ['Field Surgeon', [['a1', 'Nanites', '+12% healing', 5, { heal: 12 }], ['a2', 'Purge Wave', 'Unlocks the Purge Wave ability. More ranks: +25% power', 3, { ab2: 25 }], ['a3', 'Vital Signs', '+0.25% health per second', 5, { regen: .25 }], ['a4', 'Fast Hands', '+25% revive speed', 3, { revive: 25 }], ['a5', 'War Medicine', 'Allies in Nano Field deal 30% more damage', 1, { fieldDmg: 1 }]]],
+    ['Toxicology', [['b1', 'Toxin Rounds', 'Bullets poison for 6% of their damage', 5, { tox: 6 }], ['b2', 'Weak Points', '+2% critical chance', 5, { crit: 2 }], ['b3', 'Corrosion', '+7% damage to special infected and bosses', 5, { spec: 7 }], ['b4', 'Potency', '+8% damage from poison, fire and cold', 5, { dot: 8 }], ['b5', 'Contagion', 'Poisoned infected burst when they die', 1, { conta: 1 }]]],
+    ['Engineer', [['c1', 'Overclock', '+10% turret damage', 5, { tur: 10 }], ['c2', 'Spare Parts', '+1 turret', 2, { turN: 1 }], ['c3', 'Fast Recharge', '-4% ability recharge time', 5, { cd: 4 }], ['c4', 'Padding', '+5% health', 5, { hp: 5 }], ['c5', 'Twin Link', 'Turrets last twice as long and fire 30% faster', 1, { twin: 1 }]]],
+  ],
+  heavy: [
+    ['Ironclad', [['a1', 'Thick Skin', '+7% health', 5, { hp: 7 }], ['a2', 'Plating', '+3 armour', 5, { arm: 3 }], ['a3', 'Bulwark Mk II', '+1.5 seconds on Bulwark', 3, { bul: 1.5 }], ['a4', 'Sure Footed', 'Heavy guns slow you 20% less', 5, { foot: 20 }], ['a5', 'Dug In', 'Take 25% less damage while firing', 1, { dug: 1 }]]],
+    ['Suppression', [['b1', 'Belt Fed', '+9% magazine', 5, { mag: 9 }], ['b2', 'Lead Weather', '+4% damage', 5, { dmg: 4 }], ['b3', 'Pinned', 'Hits slow infected by 5%', 5, { pin: 5 }], ['b4', 'Greased', '+3% fire rate', 5, { rof: 3 }], ['b5', 'Meat Grinder', 'After 2 seconds of firing, +30% fire rate', 1, { grind: 1 }]]],
+    ['Ordnance', [['c1', 'Barrage', 'Unlocks the Barrage ability. More ranks: +25% power', 3, { ab2: 25 }], ['c2', 'High Yield', '+9% explosive and grenade damage', 5, { nade: 9 }], ['c3', 'Overclock', '+8% turret damage', 5, { tur: 8 }], ['c4', 'Wide Blast', '+7% blast radius', 5, { blast: 7 }], ['c5', 'Rolling Thunder', 'Explosive kills take 0.5 seconds off abilities', 1, { roll: 1 }]]],
+  ],
+};
+export const NADES = { frag: { n: 'Frag', d: 'Big blast. Breaks walls.', lvl: 1 }, fire: { n: 'Firebomb', d: 'Burns an area for 8 seconds.', lvl: 3 }, cryo: { n: 'Cryo', d: 'Freezes everything it hits.', lvl: 6 }, decoy: { n: 'Decoy', d: 'Screams for 7 seconds and pulls the horde in, then explodes.', lvl: 9 } };
+export const TURRETS = { sentry: { n: 'Sentry', d: 'Fast twin machine gun.', lvl: 1 }, flame: { n: 'Flamer', d: 'Short range, burns crowds.', lvl: 5 }, tesla: { n: 'Tesla', d: 'Chains lightning through groups.', lvl: 11 } };
+
+// ---------------------------------------------------------------- the infected
+export const ZED = {
+  shambler: { n: 'Shambler', hp: 44, dmg: 11, spd: 74, r: 13, xp: 6, cr: 3, w: 1, atk: 30, at: .62 },
+  runner: { n: 'Runner', hp: 30, dmg: 8, spd: 158, r: 12, xp: 8, cr: 4, w: .8, atk: 28, at: .45, min: 1 },
+  crawler: { n: 'Crawler', hp: 20, dmg: 6, spd: 122, r: 11, xp: 5, cr: 2, w: .7, atk: 27, at: .4, min: 2 },
+  spitter: { n: 'Spitter', hp: 52, dmg: 13, spd: 72, r: 13, xp: 16, cr: 8, w: 1, atk: 330, at: .8, min: 2, sp: 1 },
+  bloater: { n: 'Bloater', hp: 170, dmg: 26, spd: 50, r: 21, xp: 26, cr: 12, w: 2.6, atk: 40, at: .7, min: 3, sp: 1 },
+  screamer: { n: 'Screamer', hp: 88, dmg: 6, spd: 84, r: 12, xp: 30, cr: 14, w: .9, atk: 270, at: 1.5, min: 5, sp: 1 },
+  riot: { n: 'Riot', hp: 125, dmg: 16, spd: 66, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 6, sp: 1 },
+  stalker: { n: 'Stalker', hp: 95, dmg: 19, spd: 178, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 7, sp: 1 },
+  brute: { n: 'Brute', hp: 900, dmg: 40, spd: 80, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1 },
+  foreman: { n: 'The Foreman', hp: 8200, dmg: 48, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
+  antler: { n: 'Old Antler', hp: 8800, dmg: 42, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
+  choir: { n: 'The Choir', hp: 11000, dmg: 38, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
+};
+export const TWISTS = {
+  blackout: { n: 'Blackout', d: 'Every light is dead. Flashlights only.', r: .25 }, bloodmoon: { n: 'Blood Moon', d: 'Far more special infected. Better loot.', r: .4 }, volatile: { n: 'Volatile', d: 'Infected explode when they die.', r: .3 },
+  frenzy: { n: 'Frenzy', d: 'Infected are 30% faster but weaker.', r: .3 }, fog: { n: 'Dead Fog', d: 'You can barely see past your barrel.', r: .2 }, armored: { n: 'Hard Shell', d: 'Infected take 30% less damage and are worth more.', r: .35 },
+  glass: { n: 'Glass', d: 'Everyone deals double damage. Everyone.', r: .3 }, regrow: { n: 'Regrowth', d: 'Wounded infected heal. Finish them.', r: .25 }, swarm: { n: 'Swarm', d: 'Half again as many infected, each a bit weaker.', r: .3 }, toxic: { n: 'Acid Rain', d: 'Standing in the open for too long burns.', r: .3 },
+};
+export const DIFFS = [{ n: 'Normal', lv: 0, k: 1, loot: 1 }, { n: 'Hard', lv: 3, k: 1.35, loot: 1.6 }, { n: 'Nightmare', lv: 7, k: 1.8, loot: 2.5 }];
+export const CHAPTERS = [
+  { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' },
+];
+export const MISSIONS = [
+  { id: 'm1', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 95, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
+  { id: 'm2', ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
+  { id: 'm3', ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
+  { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 7, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
+  { id: 'm5', ch: 1, n: 'Whiteout', type: 'escape', num: 2, lvl: 9, brief: 'The transport went down in Blackpine. Power up the two beacons, then run for the ridge.' },
+  { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 11, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
+  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 13, len: 130, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
+  { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 15, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
+  { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 3, lvl: 17, brief: 'Three breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
+  { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 19, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },
+  { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 5, lvl: 21, brief: 'Five growths in the walls of the lower ward. They have started to sing.' },
+  { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 24, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
+];
+export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
+export const CRATES = { field: { n: 'Field Crate', cost: 350, d: 'One item. Standard or better.', luck: 0, min: 0, n2: 1 }, military: { n: 'Military Crate', cost: 1400, d: 'Two items. One is Rare or better.', luck: 1.2, min: 2, n2: 2 }, black: { n: 'Black Crate', cost: 5200, d: 'Three items. One is Epic or better.', luck: 3, min: 3, n2: 3 } };
+// Endless mode: choose one between waves
+export const PERKS = [
+  ['p_dmg', 'Hot Loads', '+18% damage', { dmg: 18 }], ['p_rof', 'Trigger Job', '+14% fire rate', { rof: 14 }], ['p_hp', 'Transfusion', '+25% health, and heal fully', { hp: 25 }], ['p_spd', 'Stims', '+9% move speed', { spd: 9 }], ['p_crit', 'Red Dot', '+9% critical chance', { crit: 9 }], ['p_cd', 'Capacitor', '-16% ability recharge', { cd: 16 }], ['p_rel', 'Speed Loader', '+25% reload speed', { rel: 25 }], ['p_nade', 'Satchel', '+1 grenade now, +25% grenade damage', { nade: 25, nadeN: 1 }], ['p_tur', 'Field Engineer', '+1 turret now, +25% turret damage', { tur: 25, turN: 1 }], ['p_arm', 'Scrap Plate', '+8 armour', { arm: 8 }], ['p_regen', 'Clotting Agent', '+0.8% health per second', { regen: .8 }], ['p_squad', 'Drill Sergeant', '+30% squad damage', { squad: 30 }], ['p_blast', 'Bigger Boom', '+20% blast radius', { blast: 20 }], ['p_critd', 'Hollow Tips', '+45% critical damage', { critd: 45 }],
+];
+export const TIPS = ['Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Selling is slow money. Scrapping feeds your upgrades.'];
