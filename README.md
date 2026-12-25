@@ -29,6 +29,12 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 
 Serve the folder with any static file server and open `index.html`, for example `python3 -m http.server`. It needs a browser with WebGL 2.
 
+## Saving and accounts
+
+The game saves by itself after every change, and every few seconds during a mission. If a mission is cut short, the loot is kept. With an account, the save also goes online so it can be played on any device.
+
+Accounts use the free tier of Firebase. To switch them on: make a Firebase project, turn on Email/Password under Authentication, create a Firestore database, paste `firestore.rules` into its Rules tab, and put the web app's `apiKey` and `projectId` in `src/config.js`. Both values are public by design; the rules keep each save private to its owner. With `src/config.js` left empty, the game saves on the device only and shows no login.
+
 ## Where things are
 
 | File | Holds |
@@ -44,5 +50,6 @@ Serve the folder with any static file server and open `index.html`, for example 
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
 | `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |
+| `src/cloud.js`, `src/config.js`, `firestore.rules` | Accounts and the online save |
 | `src/ui.js`, `src/icons.js`, `src/input.js` | Menus, HUD, icons, controls |
 | `src/audio.js`, `src/fx.js` | Sound, music, particles |

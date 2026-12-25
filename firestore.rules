@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One save per player. Only the player who owns it can read or change it.
+    match /saves/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 's'])
+        && request.resource.data.t is int
+        && request.resource.data.s is string
+        && request.resource.data.s.size() < 500000;
+    }
+  }
+}
