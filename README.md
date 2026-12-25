@@ -4,9 +4,11 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 
 ## What is in it
 
-- Three soldiers (assault, medic, heavy), each with their own skill tree and two abilities. Play solo, or bring the other two as AI squadmates.
+- Three soldiers (assault, medic, heavy), each with 21 skills and four abilities. You carry two abilities at a time. Play solo, or bring the other two as AI squadmates.
 - 12 missions over three maps: hold out, escort, purge nests, escape and three boss fights. Plus a daily mission and endless waves with perks.
-- 18 guns in six rarity tiers, with 15 special effects that can roll on them, plus armour, grenades, turrets, upgrades and rerolls.
+- 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
+- 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
+- 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
 - Nine kinds of infected that flank, break walls and wake up to noise.
 - Normal, Hard and Nightmare. The harder ones add random twists such as blackout or acid rain.
 - No real-money purchases, no timers. Crates open instantly.
@@ -33,13 +35,14 @@ Serve the folder with any static file server and open `index.html`, for example 
 |---|---|
 | `index.html`, `style.css` | Page, HUD markup and all styles |
 | `src/main.js` | Boot, frame loop, automatic resolution |
-| `src/data.js` | Guns, armour, skills, infected, missions, perks: tune the game here |
+| `src/data.js` | First guns, effects, gadgets, skills, infected, missions, perks: tune the game here |
+| `src/arsenal.js` | More guns, gun builds, ammunition and armour sets |
 | `src/game.js` | Soldiers, shooting, abilities, turrets, squad AI, drawing |
 | `src/horde.js` | Infected behaviour, bosses, damage |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/map.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
-| `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/assets.js` | Models and the sprite atlas made from them |
+| `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |
 | `src/ui.js`, `src/icons.js`, `src/input.js` | Menus, HUD, icons, controls |
 | `src/audio.js`, `src/fx.js` | Sound, music, particles |

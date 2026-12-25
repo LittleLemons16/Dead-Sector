@@ -16,10 +16,10 @@ export class Atlas {
   *baseJobs() {
     for (const k of ['shambler', 'runner', 'crawler', 'spitter', 'screamer', 'riot', 'stalker', 'bloater']) { this.bakeZ(this.base, k); yield; }
     for (const g of GIBS) this.s['gib_' + g] = this.cell(this.base, 64, 18, gib(g), [.4, 1, 1, 0]); yield;
-    for (const k of ['frag', 'cryo', 'fire', 'decoy', 'med', 'ammo', 'scrap', 'cash', 'core', 'casing', 'shell']) this.s[k] = this.cell(this.base, 48, k === 'casing' || k === 'shell' ? 9 : 13, thing(k), [0, 1, 0, 0]);
+    for (const k of ['frag', 'cryo', 'fire', 'decoy', 'cluster', 'gas', 'shock', 'mine', 'medcan', 'sink', 'saw', 'med', 'ammo', 'scrap', 'cash', 'core', 'casing', 'shell']) this.s[k] = this.cell(this.base, 48, k === 'casing' || k === 'shell' ? 9 : 13, thing(k), [0, 1, 0, 0]);
     ['#cfcabb', '#5fae57', '#4a8fd6', '#a45fe0', '#f0962e', '#e2352a'].forEach((c, i) => { this.s['loot' + i] = this.cell(this.base, 64, 15, thing('loot', parseInt(c.slice(1), 16)), [0, 1, 0, 0]); }); yield;
     this.s.nest = this.cell(this.big, 224, 50, nest(), [.3, 1, 1, 2]); this.bakeZ(this.big, 'brute'); yield;
-    for (const k of ['sentry', 'flame', 'tesla']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
+    for (const k of ['sentry', 'flame', 'tesla', 'frost', 'marks', 'mortar', 'medic', 'venom', 'gatling']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
     this.s.rover = this.cell(this.big, 128, 40, thing('rover'), [0, 1, 0, 0]); this.s.dome = this.cell(this.big, 64, 15, thing('dome'), [0, 1, 0, 0]); this.s.rock = this.cell(this.big, 64, 20, thing('rock'), [0, 1, 0, 0]); this.s.spike = this.cell(this.big, 96, 26, thing('spike'), [0, 1, 0, 0]); yield; this.bigMark = [this.big.x, this.big.y, this.big.h];
   }
   bakeZ(sh, k) {

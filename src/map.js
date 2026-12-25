@@ -136,6 +136,8 @@ export class GameMap {
   steer(F, x, y) {
     const { cw, ch } = this, B = F.B ? 1 : 0, i = Math.floor(x / C), j = Math.floor(y / C); this.next = -1; if (i < 0 || j < 0 || i >= cw || j >= ch) return false; const k = j * cw + i, N = this.nav[B][k]; let best = F[k] === 65535 ? 65536 : F[k], bi = -1;
     for (let n = 0; n < 8; n++) if (N & 1 << n) { const m = k + N8[n][0] + N8[n][1] * cw; if (F[m] < best) { best = F[m]; bi = m; } }
+    // Squeezed against a wall, off every path: head for the best cell close by.
+    if (bi < 0 && F[k] === 65535) for (let b = Math.max(0, j - 2); b <= Math.min(ch - 1, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(cw - 1, i + 2); a++) { const m = b * cw + a; if (F[m] < best && this.ok[B][m] && this.los(x, y, (a + .5) * C, (b + .5) * C, MOVE | WALL)) { best = F[m]; bi = m; } }
     if (bi < 0) { this.vx = this.vy = 0; return F[k] !== 65535; } this.next = bi; const tx = this.nx0[B][bi] - x, ty = this.ny0[B][bi] - y, l = Math.hypot(tx, ty) || 1; this.vx = tx / l; this.vy = ty / l; return true;
   }
   // Remove a broken thing from the world.

@@ -2,7 +2,7 @@
 import { METAL, PLAIN, CLOTH, M4 } from './mesh.js';
 const BLK = 0x24262a, STL = 0x565c63, DRK = 0x17191c, POLY = 0x33373a, TAN = 0x8a7550, WOOD = 0x6e4526, BRASS = 0xb08a3c, OLV = 0x4a5238;
 
-const K = {
+export const K = {
   met: (m) => m.style(METAL, .7), pol: (m) => m.style(METAL, .25), wd: (m) => m.style(CLOTH, .3), glow: (m) => m.style(PLAIN, 0),
   barrel(m, x0, x1, z, r, c = STL) { this.met(m).cyl([x0, 0, z], [x1, 0, z], r, r, c, 10); },
   muzzle(m, x, z, r, l = 3.4, c = DRK) { this.met(m).cyl([x, 0, z], [x + l, 0, z], r, r * .94, c, 10); m.cyl([x + l, 0, z], [x + l + .05, 0, z], r * .55, r * .55, 0x050505, 10); for (const k of [.25, .5, .75]) m.box(x + l * k, 0, z, .35, r * 2.12, r * .8, 0x0a0a0b, 0); },
