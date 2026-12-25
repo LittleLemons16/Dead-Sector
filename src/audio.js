@@ -10,6 +10,7 @@ export class Sound {
     const rv = c.createConvolver(), len = c.sampleRate * 1.6 | 0, ib = c.createBuffer(2, len, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ib.getChannelData(k); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * (i < 300 ? i / 300 : 1); } rv.buffer = ib; const rg = c.createGain(); rg.gain.value = .22; this.verb = c.createGain(); this.verb.connect(rv); rv.connect(rg); rg.connect(this.master);
     this.setVol(this.vol, this.mus); for (const n in this.raw) { const d = this.raw[n], b = c.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); this.b[n] = b; } this.raw = {}; this.on = true; this.step = 0; this.next = c.currentTime + .1; this.amb && this.ambience(this.amb); c.resume && c.resume().catch(() => { });
   }
+  sleep(on) { if (this.c) (on ? this.c.suspend() : this.c.resume()).catch(() => { }); }
   setVol(v, m) { this.vol = v; this.mus = m; if (this.master) { this.master.gain.value = v; this.music.gain.value = m * .8; } }
   buf(n, dur, f) { const L = dur * SR | 0, d = new Float32Array(L); f(d, L); let m = 0; for (let i = 0; i < L; i++) m = Math.max(m, Math.abs(d[i])); if (m) for (let i = 0; i < L; i++) d[i] /= m; for (let i = 0; i < 64; i++) d[L - 1 - i] *= i / 64; this.raw[n] = d; }
   // Built during the loading screen, a piece at a time
