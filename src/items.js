@@ -38,7 +38,7 @@ export const MAXUP = 10;
 export const SLOTS = ['a', 'b', 'side', 'helmet', 'vest', 'gloves', 'pants', 'boots'];
 function newSoldier(cls) { const mk = (g) => { const i = makeGun(1, 0, g); return i; }; const a = mk(CLASSES[cls].start), side = mk('stub'); return { cls, lvl: 1, xp: 0, sk: {}, eq: { a: a.id, b: null, side: side.id, helmet: null, vest: null, gloves: null, pants: null, boots: null }, nade: 'frag', tur: 'sentry', ammo: 'ball', ab: [0, 1], _new: [a, side] }; }
 export function newSave() {
-  const s = { v: 1, t: 0, cr: 400, sc: 30, cls: null, men: {}, bag: [], done: {}, daily: null, best: {}, mast: {}, crates: { field: 1, military: 0, black: 0 }, shop: null, seen: {}, st: { kills: 0, runs: 0, time: 0, boss: 0 }, set: { vol: .8, mus: .5, q: 'auto', bright: 1, shake: 1, gore: 1, nums: 1, aim: 1, solo: 1, full: 1, fps: 0, left: 0, btn: 1 } };
+  const s = { v: 1, t: 0, cr: 400, sc: 30, cls: null, men: {}, bag: [], done: {}, daily: null, best: {}, mast: {}, crates: { field: 1, military: 0, black: 0 }, shop: null, seen: {}, st: { kills: 0, runs: 0, time: 0, boss: 0 }, set: { vol: .8, mus: .5, q: 'auto', bright: 1, shake: 1, gore: 1, nums: 1, aim: 1, line: 1, solo: 1, full: 1, fps: 0, left: 0, btn: 1 } };
   for (const c of Object.keys(CLASSES)) { const m = newSoldier(c); s.bag.push(...m._new); delete m._new; s.men[c] = m; } return s;
 }
 export let save = newSave(); export const setSave = (s) => { save = s; };
