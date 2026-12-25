@@ -1,6 +1,6 @@
 # Working on Dead Sector
 
-- Commit and push after every finished change, right away, without being asked. The owner wants GitHub always up to date.
+- Commit and push after every finished change, right away, without being asked, and push it to `main` too. The owner asked for this and wants GitHub always up to date. Never force-push `main`.
 - Never push something that does not load: run `node --check` on changed files and start the game once first.
 - No build step and no asset files: art is drawn in code, sound is synthesized. Menus are in `src/ui.js`, styles in `style.css`, balance in `src/data.js`.
 - The gun must never fire by itself. Solo is the default way to play.
