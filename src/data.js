@@ -97,9 +97,9 @@ export const ZED = {
   riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 6, sp: 1 },
   stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 178, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 7, sp: 1 },
   brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1 },
-  foreman: { n: 'The Foreman', hp: 17000, dmg: 44, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
-  antler: { n: 'Old Antler', hp: 20000, dmg: 44, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
-  choir: { n: 'The Choir', hp: 26000, dmg: 40, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
+  foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
+  antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
+  choir: { n: 'The Choir', hp: 24000, dmg: 34, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
 };
 export const TWISTS = {
   blackout: { n: 'Blackout', d: 'Every light is dead. Flashlights only.', r: .25 }, bloodmoon: { n: 'Blood Moon', d: 'Far more special infected. Better loot.', r: .4 }, volatile: { n: 'Volatile', d: 'Infected explode when they die.', r: .3 },
