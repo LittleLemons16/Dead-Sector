@@ -31,7 +31,7 @@ Serve the folder with any static file server and open `index.html`, for example 
 
 | File | Holds |
 |---|---|
-| `index.html` | Page, HUD markup and all styles |
+| `index.html`, `style.css` | Page, HUD markup and all styles |
 | `src/main.js` | Boot, frame loop, automatic resolution |
 | `src/data.js` | Guns, armour, skills, infected, missions, perks: tune the game here |
 | `src/game.js` | Soldiers, shooting, abilities, turrets, squad AI, drawing |
