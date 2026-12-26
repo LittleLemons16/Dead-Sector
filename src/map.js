@@ -44,7 +44,7 @@ export class GameMap {
     const x = (cx + w / 2) * C, y = (cy + h / 2) * C, a = rot * Math.PI / 2 + (o.jit ? (this.r() - .5) * o.jit : 0), id = this.things.length;
     if (!P.dec) for (let j = cy; j < cy + h; j++) for (let i = cx; i < cx + w; i++) { this.f[j * this.cw + i] = MOVE | (P.wall ? WALL | SHOT : P.hi ? WALL | SHOT : P.soft ? 0 : SHOT | LOW); if (P.hp) this.own[j * this.cw + i] = id; }
     const th = { id, kind, x, y, a, cx, cy, w, h, hp: P.hp || 0, max: P.hp || 0, dead: false, boom: P.boom, r: Math.max(w, h) * C / 2 };
-    if (P.dyn) { th.o = o; this.things.push(th); } else { const M = P.dec ? this.under : this.stat; M.push(M4.t(x, y, 0), M4.rz(a)); P.f(M, this.r, o); M.pop().pop(); }
+    if (P.dyn) { th.o = o; this.things.push(th); } else { const M = P.dec ? this.under : this.stat; M.push(M4.t(x, y, 0), M4.rz(a)); P.f(M, this.r, this.th.snow ? o : { ...o, bare: 1 }); M.pop().pop(); }
     if (P.lo) this.lows.push({ x, y, hw: w * C / 2 - 3, hh: h * C / 2 - 3, id: P.dyn ? id : -1 });
     if (P.fire) { this.fires.push({ x, y, s: 1 }); this.lights.push({ x, y, z: 26, r: 330, c: [1.5, .72, .25], fl: 'fire' }); }
     if (P.glow) this.lights.push({ x, y, z: 30, r: 150, c: [.22, .85, .38], fl: 'soft', id, ns: 1 });
@@ -172,6 +172,11 @@ function fill(m) {
   while (q.length) { const k = q.pop(); for (const n of [k - 1, k + 1, k - tw, k + tw]) if (n >= 0 && n < t.length && !seen[n] && t[n] !== 1 && t[n] !== 5) { seen[n] = 1; q.push(n); } }
   for (let k = 0; k < t.length; k++) if (!seen[k] && t[k] !== 5) t[k] = 1; m.rooms = m.rooms.filter((R) => { for (let y = R.y; y < R.y + R.h; y++) for (let x = R.x; x < R.x + R.w; x++) if (seen[y * tw + x]) return true; return false; });
 }
+// Gaps between trees or crates that are too tight to stand in are closed off, so nobody gets wedged in one
+function pockets(m, F) {
+  const B = new Uint16Array(m.nC), key = [m.exit, ...m.sites].map((p) => m.cell(...p)), go = () => { m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); };
+  for (let k = 0; k < 4; k++) { m.field(B, [[...m.start, 0]], null, 1); const shut = []; for (let c = 0; c < m.nC; c++) if (B[c] === 65535 && !(m.f[c] & MOVE)) { m.f[c] = MOVE; shut.push(c); } if (!shut.length) return; go(); if (key.some((c) => F[c] === 65535)) { for (const c of shut) m.f[c] = 0; return go(); } }
+}
 export const lookOf = (theme, place) => PLACES[place] ? { ...THEMES[theme], ...PLACES[place].th } : THEMES[theme];
 export function makeMap(theme, seed, need = 5, wide = false, small = false, place = '') {
   const PL = PLACES[place];
@@ -193,7 +198,7 @@ export function makeMap(theme, seed, need = 5, wide = false, small = false, plac
     m.finishTiles(); for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) if (m.t[m.ti(x, y)] === 2) { m.t[m.ti(x, y)] = 0; const rs = m.res[m.ti(x, y)]; m.res[m.ti(x, y)] = 0; m.put('weak', x * 2, y * 2, m.isF(x - 1, y) && m.isF(x + 1, y) ? 1 : 0, { lab: theme === 'lab', H: m.wh[m.ti(x, y)] - 2, force: 1 }); m.res[m.ti(x, y)] = rs; m.t[m.ti(x, y)] = 4; }
     m.dress(); for (let i = 0; i < m.t.length; i++) if (m.t[i] === 4) m.t[i] = 0;
     // everything important must be reachable on foot
-    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.hold = P && P.core && W(P.core); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
+    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.hold = P && P.core && W(P.core); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); pockets(m, F); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
     m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.floorMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
   }
   throw new Error('map');
