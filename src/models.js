@@ -1,36 +1,47 @@
 // Characters: people and the infected, posed in 3D and later baked to sprites.
-import { Mesh, M4, CLOTH, SKIN, METAL, PLAIN, shade } from './mesh.js';
+import { Mesh, M4, CLOTH, CAMO, SKIN, METAL, PLAIN, shade } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
 import { SETS } from './arsenal.js';
 const { sin, cos, PI } = Math;
 
+const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 function hand(m, x, y, z, dir, c, open = 1, r = 2.1) {
-  m.style(SKIN, .15).ell(x, y, z, r * 1.15, r, r * .8, c, 8);
-  if (open) for (let i = -1.5; i <= 1.5; i++) { const a = dir + i * .27; m.cap([x + cos(a) * r * .8, y + sin(a) * r * .8, z], [x + cos(a) * r * 2.4, y + sin(a) * r * 2.4, z - 1.2], .62, .42, c, 5); }
-  const t = dir + (y > 0 ? -1.2 : 1.2); if (open) m.cap([x, y, z], [x + cos(t) * r * 1.8, y + sin(t) * r * 1.8, z - .6], .65, .45, c, 5);
+  r *= .9; const cx = cos(dir), cy = sin(dir), P = (f, s, u) => [x + cx * f * r - cy * s * r, y + cy * f * r + cx * s * r, z + u]; m.style(SKIN, .15).ell(...P(.3, 0, 0), r * 1.15, r * .95, r * .6, c, 9);
+  if (open) for (let i = 0; i < 4; i++) { const s = -.75 + i * .5, l = [1.25, 1.5, 1.4, 1.1][i]; m.cap(P(1, s, 0), P(1 + l * .62, s * 1.35, .1), .52, .46, c, 5); m.cap(P(1 + l * .62, s * 1.35, .1), P(1 + l * 1.15, s * 1.5, -1.5), .44, .24, shade(c, .8), 5); }
+  const t = y > 0 ? -1 : 1; if (open) m.cap(P(.2, t * .8, 0), P(1.3, t * 1.5, -.7), .6, .36, c, 5);
 }
 function leg(m, side, ph, hipY, len, r, pants, shoe, z0 = 17, spread = 0) {
-  const s = sin(ph), lift = Math.max(0, cos(ph)) * 4, hx = -2, y = side * hipY, fx = hx + s * len, kx = hx + s * len * .55 + 3.2, ky = y + side * spread * .5, fy = y + side * spread;
-  m.style(CLOTH, .08).cap([hx, y, z0], [kx, ky, z0 * .52 + lift], r * 1.12, r * .92, pants, 8); m.cap([kx, ky, z0 * .52 + lift], [fx, fy, 3.5 + lift], r * .92, r * .72, pants, 8);
-  m.style(CLOTH, .3).cap([fx - 1, fy, 1.9 + lift], [fx + 4.6, fy, 1.7 + lift], 2.3, 1.9, shoe, 7);
+  const s = sin(ph), lift = Math.max(0, cos(ph)) * 4, hx = -2, y = side * hipY, fx = hx + s * len, kx = hx + s * len * .55 + 3.2, ky = y + side * spread * .5, fy = y + side * spread, K = [kx, ky, z0 * .52 + lift], F = [fx, fy, 3.6 + lift], M = mix3(K, F, .4);
+  m.style(CLOTH, .08).cap([hx, y, z0], K, r * 1.16, r * .84, pants, 10); m.ell(K[0] + .5, K[1], K[2] + .3, r * .9, r * .86, r * .95, shade(pants, .86), 9); m.cap(K, [M[0] - .7, M[1], M[2]], r * .82, r * .86, pants, 9); m.cap([M[0] - .7, M[1], M[2]], F, r * .84, r * .62, pants, 9); m.cyl([fx, fy, 3.4 + lift], [fx - .2, fy, 5.6 + lift], r * .82, r * .78, shade(pants, .78), 9);
+  m.style(CLOTH, .35).cap([fx - 1.6, fy, 2.2 + lift], [fx + 4.4, fy, 1.8 + lift], 2.15, 1.75, shoe, 9); m.box(fx + 1.3, fy, .6 + lift, 9.6, 3.9, 1.1, shade(shoe, .5), .4); m.style(PLAIN, .1); for (let i = 0; i < 3; i++) m.box(fx + .6 + i * 1.3, fy, 3.9 + lift - i * .35, .4, 2.2, .3, shade(shoe, 1.9), 0);
 }
 function arm(m, sh, el, ha, r, sleeve, skin, bare = .5, open = 1, hr = 2.1) {
-  m.style(CLOTH, .08).cap(sh, el, r * 1.15, r * .95, sleeve, 8);
-  const mid = [0, 1, 2].map((i) => el[i] + (ha[i] - el[i]) * (1 - bare)); if (bare < 1) m.cap(el, mid, r, r * .92, sleeve, 8); m.style(SKIN, .12).cap(mid, ha, r * .8, r * .6, skin, 8);
+  const q = (k) => mix3(el, ha, k), cut = 1 - bare; m.style(sleeve === skin ? SKIN : CLOTH, .08).ell(...sh, r * 1.32, r * 1.22, r * 1.2, sleeve, 10); m.cap(sh, mix3(sh, el, .5), r * 1.14, r * .98, sleeve, 10); m.cap(mix3(sh, el, .5), el, r * .98, r * .78, sleeve, 10);
+  const R = (k) => r * (k < .32 ? .76 + k * .3 : .856 - (k - .32) * .5); m.style(SKIN, .12); let a = 0; for (const b of [.32, .66, 1]) { m.cap(q(a), q(b), R(a), R(b), skin, 9); a = b; }
+  if (cut > .02) { m.style(CLOTH, .08); m.cap(el, q(Math.min(cut, .32)), r * .92, r * .96, sleeve, 9); if (cut > .32) m.cap(q(.32), q(cut), r * .96, R(cut) * 1.22, sleeve, 9); } // the sleeve, then its frayed end
+  if (cut < .75) for (let i = 0; i < 6; i++) { const w = i * 1.047, d = r * .75, b = q(cut), e = q(Math.min(1, cut + .14 + i % 3 * .08)); m.style(CLOTH).cap([b[0] + cos(w) * d * .5, b[1] + sin(w) * d, b[2] + cos(w) * d], [e[0] + cos(w) * d * .5, e[1] + sin(w) * d * .95, e[2] + cos(w) * d * .9], .7, .25, shade(sleeve, .75), 5); }
   hand(m, ha[0], ha[1], ha[2], Math.atan2(ha[1] - el[1], ha[0] - el[0]), skin, open, hr);
 }
-function head(m, x, y, z, yaw, o) {
-  m.push(M4.t(x, y, z), M4.rz(yaw), M4.ry(o.tilt || 0)); const s = o.s || 1, sk = o.skin;
-  m.style(SKIN, .18).ell(0, 0, 0, 6.4 * s, 5.5 * s, 6.2 * s, sk, 14); m.ell(3.6 * s, 0, -2.6 * s, 3.8 * s, 3.9 * s, 3.4 * s, shade(sk, .92), 10); // skull + jaw
-  m.ell(6.3 * s, 0, .2 * s, 1.3 * s, .9 * s, 1.5 * s, shade(sk, .9), 7); for (const q of [-1, 1]) { m.ell(-.4 * s, q * 5.5 * s, -.4 * s, 1.5 * s, .8 * s, 1.9 * s, shade(sk, .85), 7); m.style(PLAIN).ell(4.9 * s, q * 2.3 * s, 1.4 * s, 1.3 * s, 1.2 * s, 1 * s, o.eye || 0x120807, 7); m.style(SKIN, .18); }
-  if (o.maw) { m.style(PLAIN).ell(6 * s, 0, -2.6 * s, 2.4 * s, 2.7 * s, 1.8 * s, 0x2a0505, 9); for (let i = -2; i <= 2; i++) m.cyl([7.3 * s - Math.abs(i) * .5, i * .95 * s, -1.2 * s], [7.7 * s - Math.abs(i) * .5, i * .95 * s, -2.7 * s], .42 * s, .1, 0xcfc4a0, 5); }
-  if (o.hair) { m.style(CLOTH, .25); const h = o.hair; if (o.long) { m.ell(-1.4 * s, 0, 1.2 * s, 6.5 * s, 6 * s, 6 * s, h, 12); m.ell(-6 * s, 0, -2.5 * s, 3.8 * s, 5 * s, 5 * s, h, 10); for (let i = -2; i <= 2; i++) m.cap([-5 * s, i * 1.9, 0], [-11 * s + Math.abs(i), i * 2.4, -5], 1.6, .7, h, 6); } else { m.ell(-1.2 * s, 0, 1.6 * s, 6 * s, 5.6 * s, 5.4 * s, h, 12); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 3.6 * Math.sqrt(i / 9) + .8; m.ell(-1.4 * s + cos(a) * r, sin(a) * r, 5.6 * s, 1.7, 1.2, 1.1, shade(h, .8 + (i % 3) * .2), 6); } } }
-  else if (o.bald) { m.style(SKIN, .3); for (let i = 0; i < 4; i++) m.ell(-2 + sin(i * 2.7) * 3, cos(i * 1.9) * 3, 5 * s, 1.2, 1, .7, 0x6a2a24, 6); }
-  if (o.fn) o.fn(m, s); m.pop().pop().pop();
+// Chest, shoulders and neck of a clothed person leaning by `lean`, shoulders at height z.
+function trunk(m, lean, z, w, top, skin) {
+  const dk = shade(top, .72), lt = shade(top, 1.12); m.style(CLOTH, .08).ell(lean - 2.6, 0, z - 6, 6, w * .72, 9, top, 16); m.ell(lean - .4, 0, z - 1, 6.3, w * .86, 6.6, top, 18);
+  for (const s of [-1, 1]) { m.cap([lean - .6, s * 2, z + 2.4], [lean, s * (w - .8), z + 1], 3.9, 3.3, top, 11); m.ell(lean - 4, s * w * .42, z + 1.6, 2.5, w * .27, 3.9, lt, 10); m.cap([lean + 1.5, s * 2.6, z + 5], [lean - .4, s * w * .7, z + 3.2], 1.7, 1.2, lt, 8); }
+  for (let i = 0; i < 7; i++) { const s = i % 2 ? 1 : -1, y = (i - 3) * w * .2; m.cap([lean - 5.4 + i % 3 * .7, y, z + 3 - Math.abs(y) * .12], [lean - 7.4 + i % 2, y + s * 2.4, z - 6 - i % 3], .75, .35, i % 2 ? dk : shade(top, .86), 5); }
+  m.cap([lean - 5.4, 0, z + 3.6], [lean - 7, 0, z - 8], .55, .5, dk, 5); m.style(SKIN, .12).cap([lean + .6, 0, z + 2.5], [lean + 4.4, 0, z + 5.4], 3.5, 2.9, shade(skin, .88), 10); m.style(CLOTH, .08); for (let i = 0; i < 10; i++) { const a = i * .628, b = a + .5; m.cap([lean + 1.4 + cos(a) * 3.9, sin(a) * 4.3, z + 4.3 - cos(a) * .9], [lean + 1.4 + cos(b) * 3.9, sin(b) * 4.3, z + 4.3 - cos(b) * .9], .95, .95, dk, 6); }
 }
-const wound = (m, x, y, z, r) => { m.style(PLAIN, .8); m.ell(x, y, z, r, r * .8, r * .5, 0x4a0808, 8); m.ell(x + .3, y, z + r * .22, r * .55, r * .45, r * .35, 0x7c1512, 7); };
-const ribs = (m, x, y, z, s) => { m.style(PLAIN, .5).ell(x, y, z, 4.4, 4, 2, 0x4a0808, 8); m.style(SKIN, .3); for (let i = -1; i <= 1; i++) m.cap([x + i * 2.1, y - 3.2, z + .6], [x + i * 2.1 + .5, y + 3.2, z + .6], .6, .6, 0xc7b990, 5); };
+function head(m, x, y, z, yaw, o) {
+  m.push(M4.t(x, y, z), M4.rz(yaw), M4.ry(o.tilt || 0), M4.s(.9)); const s = o.s || 1, sk = o.skin, dk = shade(sk, .7), E = (a, b, c, d, e, f, g, n = 9) => m.ell(a * s, b * s, c * s, d * s, e * s, f * s, g, n);
+  m.style(SKIN, .18); E(-.9, 0, .6, 5.9, 5, 5.7, sk, 16); E(1.9, 0, .8, 4.3, 4.5, 4.9, sk, 14); E(3.4, 0, -3, 3.2, 3.3, 3, shade(sk, .9), 11); // skull, forehead, jaw
+  m.cap([6 * s, 0, 1.4 * s], [6.7 * s, 0, -.6 * s], .62 * s, .95 * s, shade(sk, .95), 7);
+  for (const q of [-1, 1]) { m.style(SKIN, .15); m.cap([5 * s, q * .8 * s, 2.6 * s], [4.3 * s, q * 3.2 * s, 2.3 * s], .8 * s, .7 * s, shade(sk, .94), 7); E(4.4, q * 2.7, -.7, 1.5, 1.4, 1.1, shade(sk, 1.04)); E(-.6, q * 4.9, -.3, 1.3, .6, 1.7, dk, 7); m.style(PLAIN); E(4.75, q * 1.95, 1.15, 1.05, 1.15, .8, shade(sk, .3), 8); E(5.25, q * 1.95, 1.2, .6, .65, .55, o.eye || 0x120807, 7); }
+  if (o.maw) { m.style(PLAIN, .6); E(5.8, 0, -3, 1.8, 2.1, 1.7, 0x240404); for (let i = -2; i <= 2; i++) m.cyl([6.9 * s - Math.abs(i) * .5, i * .8 * s, -1.6 * s], [7.2 * s - Math.abs(i) * .5, i * .8 * s, -2.7 * s], .36 * s, .1, 0xbfb38c, 5); m.style(PLAIN, .7); for (let i = -1; i <= 1; i++) m.cap([6.6 * s, i * 1.3 * s, -3.6 * s], [5.8 * s, i * 1.7 * s, -6 * s], .8 * s, .3 * s, 0x4a0a0a, 6); }
+  if (o.hair) { m.style(CLOTH, .25); const h = o.hair; E(-1.9, 0, 1.5, 5.3, 5.1, 5.1, shade(h, .7), 14); for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 4.7 * Math.sqrt((i + .5) / 34), x0 = -1.6 + cos(a) * r, y0 = sin(a) * r, z0 = 6.3 - r * r * .16, l = 1.04 + (i * 7 % 5) * .06; m.cap([x0 * s, y0 * s, z0 * s], [(x0 * l - 1.9) * s, y0 * l * s, (z0 - .9 - r * .2) * s], .95 * s, .28 * s, shade(h, .75 + (i * 5 % 7) * .1), 5); } if (o.long) for (let i = 0; i < 13; i++) { const q = (i - 6) / 6; m.cap([-4.4 * s, q * 4.4 * s, 1.5 * s], [(-10 + Math.abs(q) * 5 - i % 3) * s, q * 6.2 * s, -5 * s], 1.15 * s, .3 * s, shade(h, .7 + i % 4 * .13), 6); } }
+  else if (o.bald) { m.style(SKIN, .3); for (let i = 0; i < 4; i++) E(-2.2 + sin(i * 2.7) * 2.6, cos(i * 1.9) * 2.6, 5.4 - i % 2 * .5, 1.3 - i * .15, .9, .6, shade(sk, .62), 7); m.style(SKIN, .15); for (let i = 0; i < 5; i++) { const a = i * 1.3 + .4; m.cap([(-1 + cos(a) * 1.5) * s, sin(a) * 1.5 * s, 6 * s], [(-1.4 + cos(a + .4) * 4.4) * s, sin(a + .4) * 4 * s, 3.6 * s], .32 * s, .2 * s, shade(sk, .66), 4); } }
+  if (o.fn) o.fn(m, s); m.pop().pop().pop().pop();
+}
+const wound = (m, x, y, z, r) => { m.style(PLAIN, .75); for (let i = 0; i < 6; i++) { const a = i * 1.047 + x; m.ell(x + cos(a) * r * .5, y + sin(a) * r * .42, z - .1, r * (.42 + i % 3 * .1), r * .4, r * .3, i % 2 ? 0x2c0606 : 0x400a08, 7); } m.ell(x, y, z + r * .14, r * .5, r * .36, r * .26, 0x5e100d, 8); m.cap([x - r * .3, y, z + r * .3], [x + r * .35, y + r * .15, z + r * .26], r * .1, r * .08, 0xa89a78, 5); };
+const ribs = (m, x, y, z, s) => { m.style(PLAIN, .5).ell(x, y, z, 4.1, 3.7, 1.9, 0x2c0605, 9); m.style(SKIN, .3); for (let i = -1; i <= 1; i++) m.cap([x + i * 2.1, y - 3.2, z + .6], [x + i * 2.1 + .5, y + 3.2, z + .6], .6, .6, 0xc7b990, 5); };
 
 const PAL = [ // skin, shirt, pants, shoes, hair
   { skin: 0x8d9a7b, top: 0x5d6b78, pants: 0x35394a, shoe: 0x2a221d, hair: 0x2c2018 },
@@ -54,15 +65,15 @@ export function zombie(type, v, mode, t) {
   if (type === 'shambler' || type === 'runner') {
     const run = type === 'runner', L = run ? 13 : 8.5, pal = run ? (v ? { skin: 0x9c8a78, top: 0x6b1f1c, pants: 0x2b2f38, shoe: 0xb4aea0, hair: 0x1d1613 } : { skin: 0x8f9382, top: 0x47513c, pants: 0x5a5340, shoe: 0x272320, hair: 0x6b4a28 }) : p, lean = run ? 6 : 2.5, z = 28 + bob;
     leg(m, 1, w, 5, L, 3.6, pal.pants, pal.shoe); leg(m, -1, w + PI, 5, L, 3.6, pal.pants, pal.shoe);
-    m.style(CLOTH, .08); m.cap([-3, -4, 18], [-3, 4, 18], 5.4, 5.4, pal.pants, 9); m.push(M4.rz(sw * .12)); m.ell(lean - 2, 0, z - 4, 7.2, 10.5, 10, pal.top, 14); m.ell(lean, 0, z + .5, 6.4, 13.2, 6, shade(pal.top, 1.08), 14);
+    m.style(CLOTH, .08); m.cap([-3, -4, 18], [-3, 4, 18], 5.4, 5.4, pal.pants, 9); m.push(M4.rz(sw * .12)); trunk(m, lean, z, 11.6, pal.top, pal.skin);
     if (pal.gown) { m.ell(-4, 0, 17, 7.5, 9.5, 8, pal.top, 12); m.style(PLAIN).box(lean - 5.6, 0, z + 3, .8, 7, 1, 0x4a0808, 0); }
     if (pal.vest) { m.style(CLOTH, .1); for (const s of [-1, 1]) m.cap([lean - 6, s * 6, z + 3.2], [lean + 5, s * 6, z + 3.4], 1.9, 1.9, 0xd8d2ae, 7); m.box(lean - 6, 0, z + 2, 2, 18, 3, 0xd8d2ae, .8); }
     if (pal.tie) { m.style(CLOTH, .1).cap([lean + 5, 0, z + 2.5], [lean + 7.5, 1.5, z - 8], 1.2, 1.8, pal.tie, 6); m.ell(lean + 4.6, 0, z + 2.8, 2.6, 4, 2, 0xb9b4a4, 8); }
     if (v % 2 === 0) wound(m, lean - 1, -7, z + 5, 3.2); else ribs(m, lean - 2, 6, z + 4.6); if (run) ribs(m, lean - 3, -4, z + 4.8);
-    const rch = run ? 13 : 20; for (const s of [-1, 1]) { const k = s * sw * (run ? 8 : 3.5), g = atk ? A * 9 : 0, sh = [lean, s * 12.5, z + 1], el = run && !atk ? [lean - 4 + k * 1.4, s * 17, z - 6] : [lean + 9 + g * .4, s * (15.5 - A * 3), z - 1], ha = run && !atk ? [lean + 6 + k * 1.8, s * 14.5, z - 5] : [lean + rch + k + g + (s > 0 ? 2.5 : -1), s * (9.5 - A * 5), z - 2 + A * 4]; arm(m, sh, el, ha, 3.3, pal.top, pal.skin, s > 0 ? 1 : .55); if (s < 0 && v === 0) wound(m, el[0], el[1], el[2] + 2.8, 2); }
+    const rch = run ? 13 : 20; for (const s of [-1, 1]) { const k = s * sw * (run ? 8 : 3.5), g = atk ? A * 9 : 0, sh = [lean, s * 11.4, z + 1], el = run && !atk ? [lean - 4 + k * 1.4, s * 17, z - 6] : [lean + 9 + g * .4, s * (15.5 - A * 3), z - 1], ha = run && !atk ? [lean + 6 + k * 1.8, s * 14.5, z - 5] : [lean + rch + k + g + (s > 0 ? 2.5 : -1), s * (9.5 - A * 5), z - 2 + A * 4]; arm(m, sh, el, ha, 3.3, pal.top, pal.skin, s > 0 ? 1 : .55); if (s < 0 && v === 0) wound(m, el[0], el[1], el[2] + 2.8, 2); }
     m.pop(); head(m, lean + 7, sw * 1.2, z + 8, sw * .16 + (v % 2 ? .16 : -.12), { skin: pal.skin, hair: pal.hat ? 0 : pal.hair, maw: 1, long: v === 1, tilt: run ? .1 : -.05, fn: pal.hat ? (h) => { h.style(METAL, .4).ell(-.4, 0, 2.2, 7.2, 6.6, 5, pal.hat, 14); h.box(4.5, 0, 1.6, 5.5, 10, .9, pal.hat, .3); h.box(-.4, 0, 6.8, 11, 1.4, 1, shade(pal.hat, .85), .4); } : 0 });
   } else if (type === 'crawler') { // torso dragging itself, legs gone
-    const k = sw * 7, sk = 0x8a7f72; m.style(PLAIN, .8).cap([-8, 0, 6], [-20, 3 + sw * 3, 2], 4, 1.2, 0x5c1210, 8); m.cap([-9, -3, 5], [-17, -6 - sw * 2, 2], 2.4, .8, 0x7c1c18, 7); m.style(SKIN, .3).cap([-8, 0, 7], [-13, 1, 4], 2, 1.4, 0xc7b990, 6);
+    const k = sw * 7, sk = 0x8a7f72; m.style(PLAIN, .8).cap([-8, 0, 6], [-20, 3 + sw * 3, 2], 4, 1.2, 0x3a0b0a, 8); m.cap([-9, -3, 5], [-17, -6 - sw * 2, 2], 2.4, .8, 0x4c110f, 7); m.style(SKIN, .3).cap([-8, 0, 7], [-13, 1, 4], 2, 1.4, 0xc7b990, 6);
     m.style(CLOTH, .1).ell(-1, 0, 8, 9.5, 8.5, 6, 0x4f4438, 12); m.style(SKIN, .15).ell(3, 0, 9.5, 6, 10.5, 5, sk, 12); ribs(m, -3, 0, 13); for (let i = 0; i < 5; i++) m.style(SKIN, .3).ell(-9 + i * 3, 0, 13.2 - Math.abs(i - 2.5) * .5, 1.2, 1.4, 1, 0xc7b990, 6);
     for (const s of [-1, 1]) { const q = s * k + A * 8; arm(m, [4, s * 10, 9], [10 + q * .4, s * 17, 10], [18 + q, s * (12 - A * 4), 2.5], 3, sk, shade(sk, .95), 1, 1, 2.4); } head(m, 12, 0, 11 + A * 3, -sw * .2, { skin: sk, bald: 1, maw: 1, tilt: -.25, s: .95 });
   } else if (type === 'spitter') {
@@ -204,27 +215,29 @@ export function dress(cls, E = {}) {
   if (v) { L.plate = v.c; L.pack = shade(v.c, .62); } if (h) L.helm = shade(h.c, 1.08); if (p) L.cloth = shade(p.c, .72); return [v, h, p].map((s) => s ? s.n : '').join();
 }
 const helmet = (h, L, cls) => {
-  h.style(METAL, .45); h.ell(-.6, 0, 1.6, 7.7, 7.1, 6.8, L.helm, 16); h.box(-.4, 0, 8, 11, 2.4, 1.2, shade(L.helm, .82), .5); for (const s of [-1, 1]) { h.ell(-.6, s * 6.8, -.4, 3, 1.6, 3.2, shade(L.helm, .7), 9); h.box(1.6, s * 6.6, 3.4, 4, 1.4, 1.8, 0x1c1e21, .3); }
+  h.style(cls === 'medic' ? CLOTH : CAMO, .16); h.ell(-.7, 0, 1.5, 7.3, 6.5, 6.6, L.helm, 20); h.ell(4.2, 0, 2.4, 3, 5, 2, shade(L.helm, .94), 12); h.style(CLOTH, .1); for (let i = 0; i < 14; i++) { const a = i * .449, b = a + .36; h.cap([-.7 + cos(a) * 7, sin(a) * 6.3, 2.6], [-.7 + cos(b) * 7, sin(b) * 6.3, 2.6], .62, .62, shade(L.helm, .55), 5); } h.cap([-6, 0, 5.6], [4.6, 0, 6.4], .5, .5, shade(L.helm, .62), 5); for (let i = 0; i < 6; i++) h.ell(-2 + cos(i * 1.05) * 3.6, sin(i * 1.05) * 3.2, 7.1, .6, .6, .3, shade(L.helm, .5), 6);
+  for (const s of [-1, 1]) { h.style(CLOTH, .25).ell(-.8, s * 6.1, -.6, 2.7, 1.5, 3, 0x24262a, 10); h.style(METAL, .4).box(.4, s * 6.5, 3, 6, .9, 1.2, 0x1c1e21, .2); for (let i = 0; i < 4; i++) h.box(-1.8 + i * 1.5, s * 6.9, 3, .6, .5, 1.3, 0x3a3d40, 0); } h.style(METAL, .5).cap([-3, 6.6, -1], [4.4, 4.4, -3.6], .32, .4, 0x15171a, 5); h.box(6.2, 0, 4.4, 1.6, 2.6, 2, 0x1c1e21, .3);
   if (cls === 'heavy') { h.ell(2.8, 0, 0, 5.6, 6.6, 6, 0x33373c, 13); h.style(PLAIN, .9).box(7.6, 0, 1.8, 1.4, 8, 1.6, 0xd8a53a, .3); } else if (cls === 'medic') { h.style(PLAIN, .6).box(-1.4, 0, 8.3, 5.4, 1.7, 1, L.acc, .1); h.box(-1.4, 0, 8.32, 1.7, 5.4, 1, L.acc, .1); h.style(METAL, .9).ell(4.4, 0, .6, 3.6, 5.6, 2.6, 0x27414a, 11); } else { h.style(METAL, .9); for (const s of [-1, 1]) h.cyl([5, s * 2, 6], [8.6, s * 2, 5.6], 1.5, 1.7, 0x1b1d20, 9); h.box(4, 0, 6.4, 3, 6, 1.8, 0x1b1d20, .4); h.style(PLAIN).box(-5, 0, 6.2, 2.4, 4, 1, L.acc, .1); }
 };
-export function heroLegs(cls, t, idle) { const m = new Mesh(), L = CLASSLOOK[cls], w = t * PI * 2, k = idle ? 0 : 10; leg(m, 1, w, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); leg(m, -1, w + PI, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); m.style(CLOTH, .1).cap([-2, -4.6, 18], [-2, 4.6, 18], 5.8 * L.w, 5.8 * L.w, L.cloth, 9); return m; }
+export function heroLegs(cls, t, idle) { const m = new Mesh(), L = CLASSLOOK[cls], w = t * PI * 2, k = idle ? 0 : 10; leg(m, 1, w, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); leg(m, -1, w + PI, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); for (const s of [-1, 1]) m.style(CLOTH, .1).box(-1.4, s * 9 * L.w, 13.5, 5.4, 2.6, 5.6, shade(L.cloth, .7), .9); m.style(CAMO, .1).cap([-2, -4.2, 18], [-2, 4.2, 18], 5.2 * L.w, 5.2 * L.w, L.cloth, 11); return m; }
 // mode: aim | reload | throw | down
 export function heroTorso(cls, gun, acc, mode = 'aim', t = 0) {
   const m = new Mesh(), L = CLASSLOOK[cls], W = L.w, G = gun && GUN3D[gun], h = G ? G.hold : 'rifle';
   if (mode === 'down') { m.style(CLOTH, .1).cap([-6, 4, 4], [-24, 9, 3], 4, 2.8, L.cloth, 8); m.cap([-6, -4, 4], [-25, -7, 3], 4, 2.8, L.cloth, 8); m.style(METAL, .3).box(1, 0, 6, 17, 19 * W, 9, L.plate, 3); arm(m, [6, 11, 5], [13, 19, 4], [20, 14, 3], 3.4, L.cloth, L.skin, .3); arm(m, [6, -11, 5], [0, -19, 4], [-7, -21, 3], 3.4, L.cloth, L.skin, .3); m.style(CLOTH, .1).box(-3, 0, 12, 10, 13, 5, L.pack, 2); head(m, 14, 2, 7, .3, { skin: L.skin, fn: (q) => helmet(q, L, cls) }); return m; }
-  const z = 29; m.push(M4.rz(h === 'pistol' ? .05 : .16)); m.style(CLOTH, .1).ell(-1, 0, 24, 8.4 * W, 11 * W, 9, L.cloth, 14); m.style(METAL, .32).box(.4, 0, z - 1, 13.5 * W, 19 * W, 11, L.plate, 3.4);
+  const z = 29; m.push(M4.rz(h === 'pistol' ? .05 : .16)); m.style(CAMO, .08).ell(-1, 0, 23, 7.4 * W, 9.6 * W, 9, L.cloth, 16); for (const s of [-1, 1]) m.cap([-.4, s * 3, z + 1.6], [.2, s * 12 * W, z + .6], 4.4 * W, 3.7 * W, L.cloth, 11); m.style(CLOTH, .14).box(.2, 0, z - 1.4, 12.4 * W, 16.6 * W, 10.4, L.plate, 3.6);
+  m.style(CLOTH, .1); for (let i = 0; i < 5; i++) m.box(6.7 * W, 0, z - 5.4 + i * 2, .7, 14 * W, .7, shade(L.plate, .62), .1); m.box(-1.6, 0, 17.6, 13 * W, 18 * W, 2.6, 0x211f1b, .8); for (let i = -2; i <= 2; i++) if (i) m.box(-1.6 + (Math.abs(i) > 1 ? 1 : -3) * 1.6, i * 4.9 * W, 17, 4, 3, 4.6, shade(L.plate, .55), .9); for (let i = 0; i < 9; i++) { const a = i * .698, b = a + .55; m.cap([1.6 + cos(a) * 4, sin(a) * 4.4, z + 5], [1.6 + cos(b) * 4, sin(b) * 4.4, z + 5], 1.15, 1.15, shade(L.cloth, .75), 6); }
   for (const s of [-1, 1]) { m.style(CLOTH, .12).cap([-6 * W, s * 6 * W, z + 5], [6 * W, s * 6 * W, z + 4.6], 1.7, 1.7, shade(L.plate, .72), 7); m.box(7.6 * W, s * 5.4 * W, z - 3, 3, 4.4, 5.4, shade(L.plate, .7), .8); m.box(7.8 * W, s * .9, z - 3.4, 2.6, 3.6, 4.6, shade(L.plate, .62), .8); }
-  m.style(CLOTH, .12).box(-10 * W, 0, z - 1, 8, 14 * W, 13, L.pack, 2.6); m.box(-13.6 * W, 0, z - 2, 3, 8, 8, shade(L.pack, .8), 1.2);
+  m.style(CLOTH, .12).box(-9.6 * W, 0, z - 1.6, 7.4, 12.6 * W, 12.4, L.pack, 2.4); m.box(-9.4 * W, 0, z + 4.4, 7.8, 11.6 * W, 2.4, shade(L.pack, 1.16), 1.1); m.box(-13.2 * W, 0, z - 2.4, 2.8, 7.6, 7.6, shade(L.pack, .8), 1.1); for (const s of [-1, 1]) { m.box(-9.4 * W, s * 7 * W, z - 3, 5, 2.6, 7, shade(L.pack, .72), 1); m.box(-9.4 * W, s * 3.6, z + 5.7, 8.2, .9, .4, shade(L.pack, .45), .1); m.style(METAL, .5).box(-7 * W, s * 3.6, z + 6, 1.1, 1.5, .4, 0x8a8c88, .1); m.style(CLOTH, .12); }
   if (cls === 'medic') { m.style(PLAIN, .2).box(-10, 0, z + 5.6, 5, 1.7, .6, L.acc, .1); m.box(-10, 0, z + 5.62, 1.7, 5, .6, L.acc, .1); m.style(METAL, .6).cap([-9, 8.6, z - 4], [-9, 8.6, z + 4], 1.9, 1.9, 0x3b8f86, 8); } else if (cls === 'assault') { m.style(CLOTH, .1).cyl([-10, -7.5, z + 6.5], [-10, 7.5, z + 6.5], 2.1, 2.1, 0x5c5640, 10); m.style(METAL, .5).cyl([-12, -6, z + 3], [-15, -8, z + 13], .35, .2, 0x111111, 5); } else { m.style(METAL, .5).cyl([-10, -5, z - 3], [-10, -5, z + 8], 3, 3, 0x6b5a2a, 12); m.cyl([-10, 4.6, z - 3], [-10, 4.6, z + 7], 3, 3, 0x33363b, 12); }
-  for (const s of [-1, 1]) { m.style(METAL, .4).ell(-.4, s * 12.4 * W, z + 2, 6 * W * (L.sp || 1), 5 * W * (L.sp || 1), 4.6 * W * (L.sp || 1), cls === 'medic' ? L.plate : shade(L.plate, 1.15), 12); m.style(PLAIN, .2).box(-.4, s * 13.4 * W, z + 6.2 * W, 4.4, 2, .6, s > 0 ? L.acc : shade(L.plate, .6), .1); }
+  for (const s of [-1, 1]) { m.style(CLOTH, .2).ell(-.4, s * 12.2 * W, z + 1.6, 4.9 * W * (L.sp || 1), 4.2 * W * (L.sp || 1), 4.4 * W * (L.sp || 1), cls === 'medic' ? L.plate : shade(L.plate, 1.12), 14); m.cap([-3.6 * W, s * 12.6 * W, z + 5], [3 * W, s * 12.6 * W, z + 5], .5, .5, shade(L.plate, .6), 5); m.style(PLAIN, .2).box(-.4, s * 13.4 * W, z + 6.2 * W, 4.4, 2, .6, s > 0 ? L.acc : shade(L.plate, .6), .1); }
   m.pop();
   // weapon and arms
   const kick = 0, gx = h === 'pistol' ? 19 : h === 'smg' ? 13 : 12, gy = h === 'pistol' ? 1.5 : 5.5, gz = h === 'heavy' ? 24 : 27; let R = [gx, gy, gz - 1.5], Lh = G && G.left ? [gx + G.left[0] * .78, gy + G.left[1] * .5 - .4, gz - 1] : [gx - 1.5, gy - 3, gz - 1], ga = 0, dx = 0;
   if (mode === 'reload') { const k = sin(t * PI); ga = -.35 * k; dx = -1.5 * k; const mg = [gx + 5, gy - 2 - k * 2, gz - 3], bl = [3, -13, 20], q = t < .5 ? t * 2 : 2 - t * 2; Lh = [0, 1, 2].map((i) => mg[i] + (bl[i] - mg[i]) * q); }
   if (mode === 'throw') { const k = t; Lh = [-9 + k * 34, -17 + k * 5, 34]; ga = .5; }
   if (G) { m.push(M4.t(gx + kick + dx, gy, gz), M4.rz(ga), M4.s(h === 'pistol' ? .82 : .86)); G.f(m, acc); m.pop().pop().pop(); }
-  arm(m, [1, 12.4 * W, z], [6 * W, 17.5 * W, z - 4], [R[0] - 1, R[1] + 1.6, R[2]], 3.5 * W, L.cloth, L.skin, .16, 0, 2.6); m.style(CLOTH, .1).ell(R[0] - .6, R[1] + 1.5, R[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(6 * W, 17.5 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
-  arm(m, [2, -12.4 * W, z], h === 'pistol' ? [9, -13 * W, z - 4] : [11 * W, -13.6 * W, z - 4], [Lh[0], Lh[1] - 1.6, Lh[2]], 3.5 * W, L.cloth, L.skin, .16, 0, 2.6); m.style(CLOTH, .1).ell(Lh[0] + .4, Lh[1] - 1.4, Lh[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(h === 'pistol' ? 9 : 11 * W, -13.4 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
+  arm(m, [1, 12.4 * W, z], [6 * W, 17.5 * W, z - 4], [R[0] - 1, R[1] + 1.6, R[2]], 3.4 * W, L.cloth, L.skin, .1, 0, 2.6); m.style(CLOTH, .1).ell(R[0] - .6, R[1] + 1.5, R[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(6 * W, 17.5 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
+  arm(m, [2, -12.4 * W, z], h === 'pistol' ? [9, -13 * W, z - 4] : [11 * W, -13.6 * W, z - 4], [Lh[0], Lh[1] - 1.6, Lh[2]], 3.4 * W, L.cloth, L.skin, .1, 0, 2.6); m.style(CLOTH, .1).ell(Lh[0] + .4, Lh[1] - 1.4, Lh[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(h === 'pistol' ? 9 : 11 * W, -13.4 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
   head(m, 3.4, 0, z + 10, 0, { skin: L.skin, fn: (q) => helmet(q, L, cls), tilt: .08 }); return m;
 }
 // Standing soldier seen from the front, for menus. Faces +y (towards the viewer).

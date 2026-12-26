@@ -27,7 +27,7 @@ export class Atlas {
   }
   bakeZ(sh, k) {
     const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] };
-    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 50; for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.42, 1, 1, v])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
+    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 50; for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.335, 1, 1, v * 1.7 + 1])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
   }
   boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); if (k === 'undertow') this.bakeZ(this.big, 'limb'); this.bossK = k; }
   // Everyone in the squad, with the guns they carry on this mission.

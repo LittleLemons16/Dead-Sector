@@ -93,6 +93,8 @@ export const nodeReq = (n) => n[5];
 // Once every skill is learned, each point left over makes the soldier a little stronger
 export const treeFull = (m) => TREES[m.cls].every(([, L]) => L.every((n) => (m.sk[n[0]] || 0) >= n[3])), VET = 1.5, veteran = (m) => treeFull(m) ? points(m) : 0;
 export const maxPts = () => MAXLVL - 1 + Math.floor(MAXLVL / 5);
+// Level and progress towards the next one, if n more XP were added
+export function lvAt(m, n) { let l = m.lvl, x = m.xp + n; while (l < MAXLVL && x >= xpFor(l)) x -= xpFor(l++); return [l, l >= MAXLVL ? 1 : x / xpFor(l)]; }
 export function addXp(m, n) { let ups = 0; m.xp += Math.round(n); while (m.lvl < MAXLVL && m.xp >= xpFor(m.lvl)) { m.xp -= xpFor(m.lvl); m.lvl++; ups++; } if (m.lvl >= MAXLVL) m.xp = 0; return ups; }
 
 // Every bonus added up: skills, armour rolls, and temporary perks.

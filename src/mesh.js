@@ -9,7 +9,9 @@ export const M4 = {
   s: (x, y = x, z = x) => [x, 0, 0, 0, y, 0, 0, 0, z, 0, 0, 0],
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const CLOTH = 1, SKIN = 2, METAL = 3, PLAIN = 5;
+export const CLOTH = 1, CAMO = 1.25, SKIN = 2, METAL = 3, PLAIN = 5;
+
+const balls = {}, ball = (seg, st) => balls[seg] || (balls[seg] = Float64Array.from(Array.from({ length: (st + 1) * (seg + 1) }, (_, k) => { const u = k % (seg + 1) / seg * Math.PI * 2, v = (k / (seg + 1) | 0) / st * Math.PI, s = Math.sin(v); return [Math.cos(u) * s, Math.sin(u) * s, Math.cos(v)]; }).flat()));
 
 export class Mesh {
   constructor() { this.v = []; this.st = [I]; this.mat = CLOTH; this.gloss = .1; }
@@ -19,21 +21,23 @@ export class Mesh {
   style(mat, gloss = .1) { this.mat = mat; this.gloss = gloss; return this; }
   vert(p, n, c) {
     const m = this.m, x = m[0] * p[0] + m[3] * p[1] + m[6] * p[2] + m[9], y = m[1] * p[0] + m[4] * p[1] + m[7] * p[2] + m[10], z = m[2] * p[0] + m[5] * p[1] + m[8] * p[2] + m[11];
-    let a = m[0] * n[0] + m[3] * n[1] + m[6] * n[2], b = m[1] * n[0] + m[4] * n[1] + m[7] * n[2], d = m[2] * n[0] + m[5] * n[1] + m[8] * n[2]; const l = Math.hypot(a, b, d) || 1;
+    let a = m[0] * n[0] + m[3] * n[1] + m[6] * n[2], b = m[1] * n[0] + m[4] * n[1] + m[7] * n[2], d = m[2] * n[0] + m[5] * n[1] + m[8] * n[2]; const l = Math.sqrt(a * a + b * b + d * d) || 1;
     this.v.push(x, y, z, a / l, b / l, d / l, c, this.gloss, this.mat);
   }
   tri(a, b, c, col, na, nb, nc) { if (!na) na = nb = nc = norm(cross(sub(b, a), sub(c, a))); this.vert(a, na, col); this.vert(b, nb, col); this.vert(c, nc, col); }
   quad(a, b, c, d, col, n) { if (!n) n = norm(cross(sub(b, a), sub(c, a))); this.tri(a, b, c, col, n, n, n); this.tri(a, c, d, col, n, n, n); }
   // ellipsoid
   ell(x, y, z, rx, ry = rx, rz = rx, col, seg = 12) {
-    const st = Math.max(4, seg >> 1), P = (i, j) => { const u = i / seg * Math.PI * 2, v = j / st * Math.PI, s = Math.sin(v); return [Math.cos(u) * s, Math.sin(u) * s, Math.cos(v)]; };
-    for (let j = 0; j < st; j++) for (let i = 0; i < seg; i++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], w = q.map((p) => [x + p[0] * rx, y + p[1] * ry, z + p[2] * rz]), n = q.map((p) => [p[0] / rx, p[1] / ry, p[2] / rz]); this.tri(w[0], w[1], w[2], col, n[0], n[1], n[2]); this.tri(w[0], w[2], w[3], col, n[0], n[2], n[3]); }
+    const st = Math.max(4, seg >> 1), B = ball(seg, st), n = B.length / 3, ix = 1 / rx, iy = 1 / ry, iz = 1 / rz, m = this.m, V = this.v, g = this.gloss, mt = this.mat, Q = new Float64Array(n * 6);
+    for (let i = 0; i < n; i++) { const a = B[i * 3], b = B[i * 3 + 1], c = B[i * 3 + 2], p = x + a * rx, q = y + b * ry, r = z + c * rz, d = a * ix, e = b * iy, f = c * iz, o = i * 6; Q[o] = m[0] * p + m[3] * q + m[6] * r + m[9]; Q[o + 1] = m[1] * p + m[4] * q + m[7] * r + m[10]; Q[o + 2] = m[2] * p + m[5] * q + m[8] * r + m[11]; const u = m[0] * d + m[3] * e + m[6] * f, v = m[1] * d + m[4] * e + m[7] * f, w = m[2] * d + m[5] * e + m[8] * f, l = 1 / (Math.sqrt(u * u + v * v + w * w) || 1); Q[o + 3] = u * l; Q[o + 4] = v * l; Q[o + 5] = w * l; }
+    const put = (k) => { const o = k * 6; V.push(Q[o], Q[o + 1], Q[o + 2], Q[o + 3], Q[o + 4], Q[o + 5], col, g, mt); }, W = seg + 1;
+    for (let j = 0; j < st; j++) for (let i = 0; i < seg; i++) { const a = j * W + i, b = a + 1, c = b + W, d = a + W; if (j) { put(a); put(b); put(c); } if (j < st - 1) { put(a); put(c); put(d); } } // the poles need one triangle, not two
     return this;
   }
   // tapered cylinder between two points; round = capsule ends
   cyl(a, b, r0, r1 = r0, col, seg = 10, round = false, caps = true) {
-    const d = norm(sub(b, a)), u = norm(cross(Math.abs(d[2]) > .9 ? [1, 0, 0] : [0, 0, 1], d)), w = cross(d, u), ring = (c, r, i) => { const t = i / seg * Math.PI * 2, cs = Math.cos(t), sn = Math.sin(t), n = [u[0] * cs + w[0] * sn, u[1] * cs + w[1] * sn, u[2] * cs + w[2] * sn]; return [[c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r], n]; };
-    for (let i = 0; i < seg; i++) { const [p0, n0] = ring(a, r0, i), [p1, n1] = ring(a, r0, i + 1), [p2, n2] = ring(b, r1, i + 1), [p3, n3] = ring(b, r1, i); this.tri(p0, p1, p2, col, n0, n1, n2); this.tri(p0, p2, p3, col, n0, n2, n3); if (caps && !round) { const e = [-d[0], -d[1], -d[2]]; this.tri(a, p0, p1, col, e, e, e); this.tri(b, p2, p3, col, d, d, d); } }
+    const d = norm(sub(b, a)), u = norm(cross(Math.abs(d[2]) > .9 ? [1, 0, 0] : [0, 0, 1], d)), w = cross(d, u), N = [], P = [], Q = []; for (let i = 0; i <= seg; i++) { const t = i / seg * Math.PI * 2, cs = Math.cos(t), sn = Math.sin(t), n = [u[0] * cs + w[0] * sn, u[1] * cs + w[1] * sn, u[2] * cs + w[2] * sn]; N.push(n); P.push([a[0] + n[0] * r0, a[1] + n[1] * r0, a[2] + n[2] * r0]); Q.push([b[0] + n[0] * r1, b[1] + n[1] * r1, b[2] + n[2] * r1]); }
+    for (let i = 0; i < seg; i++) { const k = i + 1; this.tri(P[i], P[k], Q[k], col, N[i], N[k], N[k]); this.tri(P[i], Q[k], Q[i], col, N[i], N[k], N[i]); if (caps && !round) { const e = [-d[0], -d[1], -d[2]]; this.tri(a, P[i], P[k], col, e, e, e); this.tri(b, Q[k], Q[i], col, d, d, d); } }
     if (round) { this.ell(...a, r0, r0, r0, col, seg); this.ell(...b, r1, r1, r1, col, seg); }
     return this;
   }

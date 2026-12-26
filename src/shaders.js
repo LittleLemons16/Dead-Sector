@@ -136,10 +136,13 @@ in vec3 vP,vN; in vec4 vC; flat in float vM; layout(location=0) out vec4 oA; lay
 float n3(vec3 p){ return vn(p.xy+p.z*1.7)*.5+vn(p.yz*1.1+p.x*1.3+4.)*.5; }
 void main(){ vec3 c=vC.rgb; vec3 N=normalize(vN); vec3 q=vP+uGrime.w*13.;
   float f=n3(q*.9),e=n3(q*.33+7.),k=n3(q*2.3);
-  if(vM<1.5){ c*=.72+.42*f+.2*(k-.5); N=normalize(N+vec3(f-.5,k-.5,0.)*.55); }        // cloth
-  else if(vM<2.5){ c*=.80+.36*e+.12*(k-.5); N=normalize(N+vec3(e-.5,f-.5,0.)*.35); }  // skin
-  else if(vM<3.5){ c*=.88+.2*f; c+=.10*smoothstep(.62,.8,k)*uGrime.y; N=normalize(N+vec3(k-.5,f-.5,0.)*.12); } // metal
-  if(vM<2.5||vM>3.5){ float b=smoothstep(uGrime.x,uGrime.x-.10,n3(q*.42+3.)); c=mix(c,vec3(.20,.010,.012)*(.6+.8*f),b*uGrime.z); }
+  if(vM<1.5){ float g=n3(q*vec3(.55,.2,.35)+3.); float fold=1.-smoothstep(.0,.16,abs(g-.5));                                    // cloth: folds, weave, dirt
+    if(vM>1.1){ float a=n3(q*.23+11.),b2=n3(q*.31+29.); c=mix(c,c*vec3(.50,.52,.50),smoothstep(.50,.53,a)); c=mix(c,c*vec3(1.42,1.30,1.05)+.015,smoothstep(.55,.58,b2)); }
+    c*=.70+.34*f+.16*(k-.5); c*=1.-.30*fold; c=mix(c,c*vec3(.55,.48,.40),smoothstep(.50,.75,e)*.55*uGrime.z); N=normalize(N+vec3(f-.5+(g-.5)*1.3,k-.5+(e-.5)*.9,0.)*.62); }
+  else if(vM<2.5){ float v=abs(n3(q*vec3(.42,.42,.3)+19.)-.5); float big=n3(q*.15+31.);                                             // skin: blotches, veins, pores
+    c=mix(c,c*vec3(.72,.58,.62),smoothstep(.46,.72,e)*.75*max(uGrime.z,.25)); c=mix(c,c*vec3(.70,.80,.58),smoothstep(.5,.7,big)*.65*uGrime.z); c*=1.-.34*(1.-smoothstep(.0,.035,v))*uGrime.z; c*=.80+.30*f+.14*(k-.5); N=normalize(N+vec3(e-.5,f-.5,0.)*.42+vec3(k-.5,f-.5,0.)*.16); }
+  else if(vM<3.5){ c*=.84+.26*f; c+=.10*smoothstep(.62,.8,k)*uGrime.y; N=normalize(N+vec3(k-.5,f-.5,0.)*.12); } // metal
+  if(vM<2.5||vM>3.5){ float w=n3(q*.13+3.)*.66+n3(q*.5+8.)*.34; float b=smoothstep(uGrime.x+.10,uGrime.x+.01,w); float sp=smoothstep(uGrime.x+.20,uGrime.x+.05,w)*smoothstep(.30,.24,n3(q*1.3+5.)); b=max(b,sp); c=mix(c,mix(vec3(.105,.012,.010),vec3(.21,.018,.014),f),b*uGrime.z*.92); }
   oA=vec4(c,1.); oN=vec4(N.xy*.5+.5,clamp((uSide==1?20.+vP.y:vP.z)/64.,0.,1.),vC.a); }`;
 // Downsample a baked cell 2x, with ambient occlusion worked out from its height.
 export const BAKE_DOWN_FS = HEAD + `
@@ -222,5 +225,5 @@ void main(){ vec2 u=vUv,c=u-.5; if(uShock.w>0.){ vec2 d=u-uShock.xy; d.x*=uPx.y/
   float ab=uAb*dot(c,c)+.0003; vec3 s; s.g=texture(uS,u).g; s.r=texture(uS,u+c*ab).r; s.b=texture(uS,u-c*ab).b;
   vec3 e=texture(uS,u+vec2(uPx.x,0.)).rgb+texture(uS,u-vec2(uPx.x,0.)).rgb+texture(uS,u+vec2(0.,uPx.y)).rgb+texture(uS,u-vec2(0.,uPx.y)).rgb; s=max(s+(s-e*.25)*.32,0.);
   s+=texture(uB,u).rgb*.34; s=tone(s); float l=dot(s,vec3(.3,.59,.11)); s=mix(vec3(l),s,1.10); s=mix(s*uGrade,s,smoothstep(.0,.65,l)); 
-  float v=dot(c*vec2(1.,.92),c*vec2(1.,.92)); s*=1.-smoothstep(.10,.62,v)*.62; s=mix(s,vec3(.42,.0,.0)*(l*.8+.25),clamp(smoothstep(.10,.50,v)*uHurt,0.,.9));
+  float v=dot(c*vec2(1.,.92),c*vec2(1.,.92)); s*=1.-smoothstep(.14,.66,v)*.34; s=mix(s,vec3(.42,.0,.0)*(l*.8+.25),clamp(smoothstep(.10,.50,v)*uHurt,0.,.9));
   s+=(h21(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022; o=vec4(pow(max(s,0.),vec3(.90)),1.); }`;

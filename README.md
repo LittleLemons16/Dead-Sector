@@ -4,7 +4,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 
 ## What is in it
 
-- Three soldiers (assault, medic, heavy), each with 21 skills and four abilities. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
+- Three soldiers (assault, medic, heavy) who level up in the middle of the fight, each with 21 skills and four abilities. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
 - 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Big infected can turn up in any mission. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
@@ -43,7 +43,7 @@ The players' devices connect straight to each other. PeerJS's free public servic
 
 ## Saving and accounts
 
-Settings has a left-handed layout, button size, vibration, brightness, aim line and more. On the website, the browser can install the game to the home screen, and it then also works offline.
+Settings has a left-handed layout, button size, vibration, brightness and more. On the website, the browser can install the game to the home screen, and it then also works offline.
 
 The game saves by itself after every change, and every few seconds during a mission. If a mission is cut short, the loot is kept. With an account, the save also goes online so it can be played on any device.
 

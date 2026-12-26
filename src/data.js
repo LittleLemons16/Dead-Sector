@@ -155,13 +155,13 @@ export const CHAPTERS = [
   { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.' },
 ];
 export const MISSIONS = [
-  { id: 'm1', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 95, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
+  { id: 'm1', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 45, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
   { id: 'm2', ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
   { id: 'm3', ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
   { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 7, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
   { id: 'm5', ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 8, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
   { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 10, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
-  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 11, len: 130, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
+  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 11, len: 60, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
   { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 13, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
   { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 4, lvl: 14, brief: 'Four breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
   { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 16, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },

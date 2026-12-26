@@ -94,7 +94,7 @@ export class Renderer {
     this.splat = this.tex(m.splatW, m.splatH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR, m.splat); this.setAO(m);
     const D = this.quality > 1 ? 2048 : 1024; this.decal = this.tex(D, D, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR); if (this.decF) gl.deleteFramebuffer(this.decF); this.decF = this.fbo([this.decal]); this.decSize = D;
     gl.viewport(0, 0, D, D); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    this.map4 = [0, 0, m.w, m.h]; this.lay4 = m.layers; if (this.world) this.freeMesh(this.world); this.world = this.mesh(m.mesh.chunk(320, m.w, m.h)); m.mesh.v = null; if (this.tall) this.freeMesh(this.tall); this.tall = m.tall.v.length ? this.mesh(m.tall.chunk(320, m.w, m.h)) : null; m.tall.v = null;
+    this.map4 = [0, 0, m.w, m.h]; this.lay4 = m.layers; if (this.floor) this.freeMesh(this.floor); this.floor = m.under.v.length ? this.mesh(m.under.chunk(320, m.w, m.h)) : null; m.under.v = null; if (this.world) this.freeMesh(this.world); this.world = this.mesh(m.mesh.chunk(320, m.w, m.h)); m.mesh.v = null; if (this.tall) this.freeMesh(this.tall); this.tall = m.tall.v.length ? this.mesh(m.tall.chunk(320, m.w, m.h)) : null; m.tall.v = null;
   }
   setAO(m) { const gl = this.gl; if (this.ao) gl.deleteTexture(this.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); this.ao = this.tex(m.aoW, m.aoH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, m.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); }
   mesh(m) {
@@ -163,12 +163,14 @@ export class Renderer {
     this.use('ground', { uCam: cam, uMatC: 0, uMatN: 1, uSplat: 2, uAO: 3, uDecal: 4, uLay: this.lay4, uMap: this.map4, uWet: e.wet, uT: t, uGoo: e.goo, uSea: e.sea || 0 }); this.full();
     // things lying on the floor and characters
     const sprites = (b) => { if (!b.n) return; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); this.bindTex(0, this.atA, 1); this.bindTex(1, this.atN, 1); this.use('sprite', { uCam: cam, uA: 0, uN: 1 }); this.inst(b); gl.disable(gl.BLEND); };
+    const solid = () => { gl.enable(gl.DEPTH_TEST); this.bindTex(0, this.matC, 1); this.bindTex(1, this.matN, 1); return this.use('mesh', { uCam: cam, uMatC: 0, uMatN: 1, uObj: [0, 0, 0, 1], uObjZ: 0, uTint: [1, 1, 1, 1] }); };
+    if (this.floor) { solid(); this.drawChunks(this.floor); gl.disable(gl.DEPTH_TEST); }
     sprites(this.low);
-    gl.enable(gl.DEPTH_TEST); this.bindTex(0, this.matC, 1); this.bindTex(1, this.matN, 1); const mu = this.use('mesh', { uCam: cam, uMatC: 0, uMatN: 1, uObj: [0, 0, 0, 1], uObjZ: 0, uTint: [1, 1, 1, 1] });
+    const mu = solid();
     this.drawChunks(this.world);
     for (const o of this.objs) { gl.uniform4f(mu.uObj, o.x, o.y, o.r, o.s); gl.uniform1f(mu.uObjZ, o.z); gl.uniform4f(mu.uTint, o.c[0], o.c[1], o.c[2], 1); gl.bindVertexArray(o.m.vao); gl.drawArrays(gl.TRIANGLES, 0, o.m.n); }
     gl.disable(gl.DEPTH_TEST); sprites(this.mid); 
-    if (this.tall) { gl.enable(gl.DEPTH_TEST); this.bindTex(0, this.matC, 1); this.bindTex(1, this.matN, 1); this.use('mesh', { uCam: cam, uMatC: 0, uMatN: 1, uObj: [0, 0, 0, 1], uObjZ: 0, uTint: [1, 1, 1, 1] }); this.drawChunks(this.tall); gl.disable(gl.DEPTH_TEST); }
+    if (this.tall) { solid(); this.drawChunks(this.tall); gl.disable(gl.DEPTH_TEST); }
     sprites(this.high);
     // lights
     gl.bindFramebuffer(gl.FRAMEBUFFER, g.lf); gl.viewport(0, 0, g.lw, g.lh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);

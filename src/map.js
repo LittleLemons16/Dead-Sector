@@ -12,10 +12,10 @@ const N8 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1
 
 // materials: [ground a, b, c, d, wall, wall top, metal, wood, second wall]
 export const THEMES = {
-  streets: { name: 'Ashgrove', mats: [0, 1, 7, 3, 8, 11, 13, 16, 9], H: 56, wallCol: 0x9a8f86, topCol: 0xb8b8bd, amb: [.12, .14, .19], moon: [.11, .14, .21], fogC: [.42, .5, .62], fog: [.30, .006, .003, 0], wet: [.9, 1, 3.1, 8.4], grade: [.86, .97, 1.12], exp: 1.32, rain: 1, goo: [.5, .8, .15] },
-  pines: { name: 'Blackpine', mats: [4, 2, 7, 15, 12, 4, 13, 16, 16], H: 48, wallCol: 0x9a9aa0, topCol: 0x8c9099, amb: [.10, .125, .18], moon: [.10, .13, .20], fogC: [.6, .68, .8], fog: [.42, .010, .004, 0], wet: [0, 0, 0, 0], grade: [.88, .97, 1.13], exp: 1.2, snow: 1, goo: [.5, .8, .15] },
-  lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.15, .17, .175], moon: [.045, .055, .058], fogC: [.35, .46, .42], fog: [.20, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.32, dust: 1, goo: [.35, .95, .25] },
-  docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.105, .14, .185], moon: [.10, .145, .21], fogC: [.42, .54, .6], fog: [.40, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.86, 1, 1.1], exp: 1.34, rain: .6, sea: 1, goo: [.45, .85, .3] },
+  streets: { name: 'Ashgrove', mats: [0, 1, 7, 3, 8, 11, 13, 16, 9], H: 56, wallCol: 0x9a8f86, topCol: 0xb8b8bd, amb: [.30, .32, .37], moon: [.27, .30, .37], fogC: [.42, .5, .62], fog: [.18, .006, .003, 0], wet: [.9, 1, 3.1, 8.4], grade: [.86, .97, 1.12], exp: 1.32, rain: 1, goo: [.5, .8, .15] },
+  pines: { name: 'Blackpine', mats: [4, 2, 7, 15, 12, 4, 13, 16, 16], H: 48, wallCol: 0x9a9aa0, topCol: 0x8c9099, amb: [.24, .28, .36], moon: [.22, .26, .35], fogC: [.6, .68, .8], fog: [.24, .010, .004, 0], wet: [0, 0, 0, 0], grade: [.88, .97, 1.13], exp: 1.2, snow: 1, goo: [.5, .8, .15] },
+  lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.34, .37, .37], moon: [.12, .14, .145], fogC: [.35, .46, .42], fog: [.12, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.32, dust: 1, goo: [.35, .95, .25] },
+  docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.37, .42, .46], moon: [.31, .37, .43], fogC: [.42, .54, .6], fog: [.18, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.86, 1, 1.1], exp: 1.34, rain: .6, sea: 1, goo: [.45, .85, .3] },
 };
 
 export class GameMap {
@@ -24,7 +24,7 @@ export class GameMap {
     this.t = new Uint8Array(tw * th).fill(1); // 0 floor, 1 wall, 2 weak wall, 5 water
     this.g = new Uint8Array(tw * th); this.res = new Uint8Array(tw * th); this.wh = new Uint8Array(tw * th).fill(this.th.H);
     this.f = new Uint8Array(this.nC); this.own = new Int16Array(this.nC).fill(-1); this.things = []; this.lights = []; this.fires = []; this.rooms = []; this.lamps = []; this.lows = [];
-    this.stat = new Mesh(); this.tall = new Mesh(); this.r = rng(seed); this.version = 0;
+    this.stat = new Mesh(); this.tall = new Mesh(); this.under = new Mesh(); this.r = rng(seed); this.version = 0;
   }
   ti(x, y) { return y * this.tw + x; }
   isF(x, y) { return x >= 0 && y >= 0 && x < this.tw && y < this.tH && this.t[y * this.tw + x] === 0; }
@@ -33,12 +33,16 @@ export class GameMap {
 
   // ---- scenery placement. x,y in cells (top-left of the footprint); rot 0..3
   canPut(cx, cy, w, h, pad = 0) { for (let j = cy - pad; j < cy + h + pad; j++) for (let i = cx - pad; i < cx + w + pad; i++) { if (i < 1 || j < 1 || i >= this.cw - 1 || j >= this.ch - 1) return false; if (this.f[j * this.cw + i]) return false; const t = (j >> 1) * this.tw + (i >> 1); if (this.t[t] || this.res[t]) return false; } return true; }
+  // Paint, planks and litter that people walk over: moved out of the wall mesh so it can be drawn beneath them
+  floorMesh() {
+    const v = this.stat.v, w = this.under.v; let o = 0; for (let i = 0; i < v.length; i += 27) { const z = Math.max(v[i + 2], v[i + 11], v[i + 20]), low = z < 3.5 || (z < 9 && !(this.f[this.cell((v[i] + v[i + 9] + v[i + 18]) / 3, (v[i + 1] + v[i + 10] + v[i + 19]) / 3)] & MOVE)); if (low) for (let q = 0; q < 27; q++) w.push(v[i + q]); else { for (let q = 0; q < 27; q++) v[o + q] = v[i + q]; o += 27; } } v.length = o;
+  }
   put(kind, cx, cy, rot = 0, o = {}, pad = 0) {
     const P = PROPS[kind], w = rot & 1 ? P.h : P.w, h = rot & 1 ? P.w : P.h; if (!o.force && !this.canPut(cx, cy, w, h, pad)) return null;
     const x = (cx + w / 2) * C, y = (cy + h / 2) * C, a = rot * Math.PI / 2 + (o.jit ? (this.r() - .5) * o.jit : 0), id = this.things.length;
     if (!P.dec) for (let j = cy; j < cy + h; j++) for (let i = cx; i < cx + w; i++) { this.f[j * this.cw + i] = MOVE | (P.wall ? WALL | SHOT : P.hi ? WALL | SHOT : P.soft ? 0 : SHOT | LOW); if (P.hp) this.own[j * this.cw + i] = id; }
     const th = { id, kind, x, y, a, cx, cy, w, h, hp: P.hp || 0, max: P.hp || 0, dead: false, boom: P.boom, r: Math.max(w, h) * C / 2 };
-    if (P.dyn) { th.o = o; this.things.push(th); } else { this.stat.push(M4.t(x, y, 0), M4.rz(a)); P.f(this.stat, this.r, o); this.stat.pop().pop(); }
+    if (P.dyn) { th.o = o; this.things.push(th); } else { const M = P.dec ? this.under : this.stat; M.push(M4.t(x, y, 0), M4.rz(a)); P.f(M, this.r, o); M.pop().pop(); }
     if (P.lo) this.lows.push({ x, y, hw: w * C / 2 - 3, hh: h * C / 2 - 3, id: P.dyn ? id : -1 });
     if (P.fire) { this.fires.push({ x, y, s: 1 }); this.lights.push({ x, y, z: 26, r: 330, c: [1.5, .72, .25], fl: 'fire' }); }
     if (P.glow) this.lights.push({ x, y, z: 30, r: 150, c: [.22, .85, .38], fl: 'soft', id, ns: 1 });
@@ -226,7 +230,7 @@ export function makeMap(theme, seed, need = 5, wide = false) {
     m.dress(); for (let i = 0; i < m.t.length; i++) if (m.t[i] === 4) m.t[i] = 0;
     // everything important must be reachable on foot
     const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
-    m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
+    m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.floorMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
   }
   throw new Error('map');
 }
