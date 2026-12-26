@@ -3,6 +3,7 @@ import { rng, clamp, TAU, dist2 } from './util.js';
 import { Mesh, M4, shade } from './mesh.js';
 import { PROPS, pine, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props.js';
 import { RAYS } from './gl.js';
+import { PLACES } from './places.js';
 import { docks } from './docks.js';
 import { streets, pines, lab, house, roadTiles } from './zones.js';
 
@@ -20,8 +21,8 @@ export const THEMES = {
 };
 
 export class GameMap {
-  constructor(theme, seed, tw, th) {
-    this.theme = theme; this.seed = seed; this.th = THEMES[theme]; this.tw = tw; this.tH = th; this.w = tw * T; this.h = th * T; this.cw = tw * 2; this.ch = th * 2; this.nC = this.cw * this.ch;
+  constructor(theme, seed, tw, th, look) {
+    this.theme = theme; this.seed = seed; this.th = look || THEMES[theme]; this.tw = tw; this.tH = th; this.w = tw * T; this.h = th * T; this.cw = tw * 2; this.ch = th * 2; this.nC = this.cw * this.ch;
     this.t = new Uint8Array(tw * th).fill(1); // 0 floor, 1 wall, 2 weak wall, 5 water
     this.g = new Uint8Array(tw * th); this.res = new Uint8Array(tw * th); this.wh = new Uint8Array(tw * th).fill(this.th.H);
     this.f = new Uint8Array(this.nC); this.own = new Int16Array(this.nC).fill(-1); this.things = []; this.lights = []; this.fires = []; this.rooms = []; this.lamps = []; this.lows = [];
@@ -61,11 +62,11 @@ export class GameMap {
   // Anywhere you cannot walk goes black a step past the wall, so the way through is the only thing lit
   far(x, y) { const { tw, tH, t } = this; let d = 9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const i = x + a, j = y + b; if (i < 0 || j < 0 || i >= tw || j >= tH || t[j * tw + i] === 1) continue; d = Math.min(d, Math.max(Math.abs(a), Math.abs(b))); } return d; }
   wallMesh() {
-    const { tw, tH, t, wh } = this, m = this.stat, th = this.th, solid = (x, y) => x < 0 || y < 0 || x >= tw || y >= tH || t[y * tw + x] === 1, W = th.wallCol, r = rng(this.seed + 5), rocky = this.theme === 'pines';
+    const { tw, tH, t, wh } = this, m = this.stat, th = this.th, solid = (x, y) => x < 0 || y < 0 || x >= tw || y >= tH || t[y * tw + x] === 1, W = th.wallCol, r = rng(this.seed + 5), rocky = th.rocky ?? this.theme === 'pines';
     for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) {
       if (t[y * tw + x] !== 1 || (this.skip && this.skip[y * tw + x])) continue; const k = y * tw + x, h = wh[k], x0 = x * T, y0 = y * T, x1 = x0 + T, y1 = y0 + T, cab = this.cab && this.cab[k];
       let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (!solid(x + a, y + b)) { near = true; break; } 
-      const dk = cab ? 1 : (rocky ? [1, .13, .04] : [1, .3, .1])[this.far(x, y)] || .02, top = shade(th.topCol, dk); const side = cab ? 7 : L_WALL, sc = cab ? 0x8a6a48 : W; m.style(side, .3);
+      const dk = cab ? 1 : (rocky ? [1, .13, .04] : [1, .3, .1])[this.far(x, y)] || .02, top = shade(this.tc && this.tc[k] || th.topCol, dk); const side = cab ? 7 : this.wm && this.wm[k] || L_WALL, sc = this.wc && this.wc[k] || (cab ? 0x8a6a48 : W); m.style(side, .3);
       for (const [dx, dy, a, b] of [[1, 0, [x1, y0], [x1, y1]], [-1, 0, [x0, y1], [x0, y0]], [0, 1, [x1, y1], [x0, y1]], [0, -1, [x0, y0], [x1, y0]]]) { const nx = x + dx, ny = y + dy; let nh = 0; if (solid(nx, ny)) { if (nx < 0 || ny < 0 || nx >= tw || ny >= tH) continue; nh = wh[ny * tw + nx]; if (nh >= h) continue; } m.quad([a[0], a[1], nh], [b[0], b[1], nh], [b[0], b[1], h], [a[0], a[1], h], sc, [dx, dy, 0]); }
       if (rocky && !cab) { m.style(L_TOP, .3); const q = (i, j) => { let e = false; for (const [a, b] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]]) if (!solid(a, b) || (this.cab && this.cab[b * tw + a])) e = true; const n = rng(i * 7919 + j * 104729 + this.seed)(); return [i * T + (e ? 0 : (n - .5) * 10), j * T, e ? h : 48 + n * 18]; }; const A = q(x, y), B = q(x + 1, y), Cc = q(x + 1, y + 1), D = q(x, y + 1); m.tri(A, B, Cc, top); m.tri(A, Cc, D, top); }
       else { m.style(cab ? 7 : L_TOP, .12); m.quad([x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h], cab ? 0x5c4a36 : top, [0, 0, 1]); const cp = cab ? 0x7a5c3c : this.theme === 'lab' ? 0x6d7a78 : 0x6b6660; m.style(L_FLAT, .15); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) m.box(x0 + 20 + dx * 17, y0 + 20 + dy * 17, h + 1.4, dx ? 6 : 40, dy ? 6 : 40, 3.4, shade(cp, .9 + r() * .16), .7); }
@@ -154,12 +155,14 @@ export class GameMap {
 }
 
 // ================================================================ layouts
-function tree(m, tx, ty, dead) { const cx = Math.floor(tx * 2), cy = Math.floor(ty * 2); if (!m.canPut(cx, cy, 1, 1, 1)) return; m.f[cy * m.cw + cx] = MOVE | SHOT | LOW; const x = (cx + .5) * C, y = (cy + .5) * C; m.lows.push({ x, y, hw: 7, hh: 7, id: -1 }); pine(m.stat, m.tall, x, y, m.r, dead); }
+function tree(m, tx, ty, dead) { const cx = Math.floor(tx * 2), cy = Math.floor(ty * 2); if (!m.canPut(cx, cy, 1, 1, 1)) return; m.f[cy * m.cw + cx] = MOVE | SHOT | LOW; const x = (cx + .5) * C, y = (cy + .5) * C; m.lows.push({ x, y, hw: 7, hh: 7, id: -1 }); pine(m.stat, m.tall, x, y, m.r, dead, !m.th.snow); }
 function rooms(m, o) {
   const r = m.r; for (const R of m.rooms) { const n = Math.floor(R.hall ? (R.w + R.h) / 4 : R.w * R.h / (o.thin ? 15 : 11)) + 1, kit = R.kit || o.any; for (let k = 0; k < n; k++) { const kind = r.pick(kit); for (let q = 0; q < 8; q++) { const edge = r.int(0, 3), P = PROPS[kind], rot = edge < 2 ? (edge ? 2 : 0) : edge === 2 ? 3 : 1, w = rot & 1 ? P.h : P.w, h = rot & 1 ? P.w : P.h, x0 = R.x * 2, y0 = R.y * 2, x1 = x0 + R.w * 2 - w, y1 = y0 + R.h * 2 - h; const cx = edge === 2 ? x0 : edge === 3 ? x1 : r.int(x0, Math.max(x0, x1)), cy = edge === 0 ? y0 : edge === 1 ? y1 : r.int(y0, Math.max(y0, y1)); if (!m.keepDoor(cx, cy, w, h)) continue; if (m.put(kind, cx, cy, rot)) break; } }
     if (r.chance(o.p || .75)) { const c = R.lamp || o.lamp; m.lights.push({ x: (R.x + R.w / 2) * T, y: (R.y + R.h / 2) * T, z: 58, r: Math.min(430, 130 + Math.max(R.w, R.h) * 26), c, fl: r.chance(.3) ? 'bad' : 0, bulb: 1 }); } }
 }
-const KIT = { house, rooms, tree, T, C }, GEN = { streets: (m) => streets(m, KIT), pines: (m) => pines(m, KIT), lab: (m) => lab(m, KIT), docks: (m) => docks(m, KIT) };
+// A tree nobody can reach, standing in the solid ground beside the way
+const back = (m, x, y, dead) => pine(m.stat, m.tall, x * T, y * T, m.r, dead, !m.th.snow);
+const KIT = { house, rooms, tree, pine: back, T, C }, GEN = { streets: (m) => streets(m, KIT), pines: (m) => pines(m, KIT), lab: (m) => lab(m, KIT), docks: (m) => docks(m, KIT) };
 const SIZE = { streets: [66, 60], pines: [62, 58], lab: [60, 52], docks: [60, 60] }, SMALL = { streets: [66, 43], pines: [62, 40] };
 
 // Build a whole map. need: how many objective sites; wide: the route must fit the rover; small: a shorter one, for the first missions.
@@ -169,26 +172,28 @@ function fill(m) {
   while (q.length) { const k = q.pop(); for (const n of [k - 1, k + 1, k - tw, k + tw]) if (n >= 0 && n < t.length && !seen[n] && t[n] !== 1 && t[n] !== 5) { seen[n] = 1; q.push(n); } }
   for (let k = 0; k < t.length; k++) if (!seen[k] && t[k] !== 5) t[k] = 1; m.rooms = m.rooms.filter((R) => { for (let y = R.y; y < R.y + R.h; y++) for (let x = R.x; x < R.x + R.w; x++) if (seen[y * tw + x]) return true; return false; });
 }
-export function makeMap(theme, seed, need = 5, wide = false, small = false) {
+export const lookOf = (theme, place) => PLACES[place] ? { ...THEMES[theme], ...PLACES[place].th } : THEMES[theme];
+export function makeMap(theme, seed, need = 5, wide = false, small = false, place = '') {
+  const PL = PLACES[place];
   for (let tryN = 0; tryN < 12; tryN++) {
-    const S = small && SMALL[theme] || SIZE[theme], m = new GameMap(theme, seed + tryN * 977, ...S); m.small = small && !!SMALL[theme]; m.short = wide; m.vents = []; m.isB = (x, y) => m.g[m.ti(x, y)] === 2;
+    const S = PL ? [PL.w, PL.h] : small && SMALL[theme] || SIZE[theme], m = new GameMap(theme, seed + tryN * 977, ...S, lookOf(theme, place)); m.small = small && !!SMALL[theme]; m.short = wide; m.vents = []; m.amb = PL && PL.amb; m.isB = (x, y) => m.g[m.ti(x, y)] === 2;
     m.keepDoor = (cx, cy, w, h) => { for (let j = (cy >> 1) - 1; j <= (cy + h - 1 >> 1) + 1; j++) for (let i = (cx >> 1) - 1; i <= (cx + w - 1 >> 1) + 1; i++) { if (!m.isF(i, j)) continue; const a = !m.isF(i - 1, j) && !m.isF(i + 1, j), b = !m.isF(i, j - 1) && !m.isF(i, j + 1), a2 = (!m.isF(i - 1, j) && !m.isF(i + 2, j)) || (!m.isF(i - 2, j) && !m.isF(i + 1, j)), b2 = (!m.isF(i, j - 1) && !m.isF(i, j + 2)) || (!m.isF(i, j - 2) && !m.isF(i, j + 1)); if (a || b || (a2 && !(m.isF(i, j - 2) && m.isF(i, j + 2) && m.isF(i - 1, j - 1))) || (b2 && !(m.isF(i - 2, j) && m.isF(i + 2, j) && m.isF(i - 1, j - 1)))) return false; } return true; };
     m.scatterAt = (k, test) => { for (let q = 0; q < 40; q++) { const cx = m.r.int(4, m.cw - 8), cy = m.r.int(4, m.ch - 8); if (test(cx >> 1, cy >> 1) && m.put(k, cx, cy, 0, {}, 1)) return true; } return false; };
-    GEN[theme](m); fill(m);
+    PL ? PL.make(m, KIT) : GEN[theme](m); fill(m);
     // pick the start and the objective sites on open tiles
     const { tw, tH } = m, open = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!m.isF(x + i, y + j)) return false; return true; };
     const bfs = (sx, sy, test) => { const d = new Int32Array(tw * tH).fill(-1), p = new Int32Array(tw * tH).fill(-1), q = [m.ti(sx, sy)]; d[q[0]] = 0; for (let h = 0; h < q.length; h++) { const k = q[h], x = k % tw, y = (k / tw) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = m.ti(x + a, y + b); if (x + a < 0 || y + b < 0 || x + a >= tw || y + b >= tH || d[n] >= 0 || !test(x + a, y + b)) continue; d[n] = d[k] + 1; p[n] = k; q.push(n); } } return { d, p }; };
     const outs = []; for (let y = 3; y < tH - 3; y++) for (let x = 3; x < tw - 3; x++) if (open(x, y) && m.g[m.ti(x, y)] !== 2) outs.push([x, y]); if (outs.length < 200) continue;
     let st = null, D = null; const P = m.plan; if (P) { st = [P.path[0].x, P.path[0].y]; D = bfs(...st, (x, y) => open(x, y)); } else for (let k = 0; k < 40; k++) { const c = m.r.pick(outs), e = Math.min(c[0], c[1], tw - c[0], tH - c[1]); if (e > 12) continue; const b = bfs(...c, (x, y) => open(x, y)); let n = 0; for (const [x, y] of outs) if (b.d[m.ti(x, y)] >= 0) n++; if (n > outs.length * .5) { st = c; D = b; break; } } if (!st) continue;
     const reach = outs.filter(([x, y]) => D.d[m.ti(x, y)] >= 0).sort((a, b) => D.d[m.ti(...b)] - D.d[m.ti(...a)]); if (reach.length < 120) continue;
-    const end = P && P.path[P.path.length - 1], exit = P ? [end.x, end.y] : reach[m.r.int(0, Math.min(25, reach.length - 1))], sites = P ? P.path.slice(1, -1).concat(P.nodes.filter((n) => n.side)).slice(0, need).map((n) => [n.x, n.y]) : []; const far = (p, q, d) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > d * d;
+    const end = P && P.path[P.path.length - 1], exit = P ? [end.x, end.y] : reach[m.r.int(0, Math.min(25, reach.length - 1))], sites = P ? (P.stops || P.path.slice(1, -1).concat(P.nodes.filter((n) => n.side))).slice(0, need).map((n) => [n.x, n.y]) : []; const far = (p, q, d) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > d * d;
     for (let sep = 17; sites.length < need && sep > 5; sep -= 2) for (let k = 0; k < 60 && sites.length < need; k++) { const c = m.r.pick(reach); if (far(c, st, sep) && far(c, exit, Math.min(sep, 9)) && sites.every((s) => far(c, s, sep))) sites.push(c); }
     let route = []; if (P) route = roadTiles(P); else { for (let k = m.ti(...exit); k >= 0; k = D.p[k]) route.push([k % tw, (k / tw) | 0]); route.reverse(); }
     m.reserve(st[0], st[1], 2); m.reserve(exit[0], exit[1], 2); for (const s of sites) m.reserve(s[0], s[1], 2); for (const [x, y] of route) m.reserve(x, y, 1);
     m.finishTiles(); for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) if (m.t[m.ti(x, y)] === 2) { m.t[m.ti(x, y)] = 0; const rs = m.res[m.ti(x, y)]; m.res[m.ti(x, y)] = 0; m.put('weak', x * 2, y * 2, m.isF(x - 1, y) && m.isF(x + 1, y) ? 1 : 0, { lab: theme === 'lab', H: m.wh[m.ti(x, y)] - 2, force: 1 }); m.res[m.ti(x, y)] = rs; m.t[m.ti(x, y)] = 4; }
     m.dress(); for (let i = 0; i < m.t.length; i++) if (m.t[i] === 4) m.t[i] = 0;
     // everything important must be reachable on foot
-    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
+    const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.hold = P && P.core && W(P.core); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
     m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.floorMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
   }
   throw new Error('map');

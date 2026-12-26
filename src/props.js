@@ -54,14 +54,14 @@ export const PROPS = {
   chuteF: { w: 3, h: 3, dec: 1, f(m) { m.style(L_FLAT, .06); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2, q = 13 + (i * 5) % 7; m.ell(cos(a) * q, sin(a) * q * .8, 2 + i % 3, 13 - i % 4, 8 + i % 3, 2.6, i % 2 ? 0x9fb4bd : 0x44606e, 8); } m.ell(0, 0, 3, 12, 10, 3, 0x7d949e, 9); } },
   container: { w: 8, h: 3, hi: 1, f(m, r) { const c = r.pick([0x7a3224, 0x2f5566, 0x55663c, 0xa07a30]); m.style(L_WALL2, .3).box(0, 0, 25, 156, 56, 50, c, .8); met(m, .4); for (const x of [-77, 77]) for (const y of [-27, 27]) m.box(x, y, 25, 5, 5, 51.4, shade(c, .7), .6); for (let i = 0; i < 12; i++) m.box(-70 + i * 12.8, 0, 50.4, 4, 52, 1.4, shade(c, .9), .3); } },
 };
-export function pine(trunk, top, x, y, r, dead) {
+export function pine(trunk, top, x, y, r, dead, bare) {
   trunk.push(M4.t(x, y, 0)); wood(trunk).cyl([0, 0, 0], [0, 0, dead ? 70 : 40], 6.4, dead ? 2.4 : 4.4, 0x4a3626, 9); for (let i = 0; i < 5; i++) { const a = i * 1.26 + x; trunk.cyl([cos(a) * 4, sin(a) * 4, 3], [cos(a) * 13, sin(a) * 13, 0], 2.8, .8, 0x4a3626, 6); }
   if (dead) { for (let i = 0; i < 7; i++) { const a = i * 2.4 + y, z = 26 + i * 6, l = 34 - i * 3; trunk.cyl([0, 0, z], [cos(a) * l, sin(a) * l, z + 12], 2, .5, 0x43332a, 6); trunk.cyl([cos(a) * l * .5, sin(a) * l * .5, z + 6], [cos(a + .6) * l * .9, sin(a + .6) * l * .9, z + 15], 1.1, .3, 0x43332a, 5); } trunk.pop(); return; }
   trunk.pop(); top.push(M4.t(x, y, 0)); const s = r.range(.85, 1.15), yaw = r() * 6;
   // six skirts of drooping needle fans, thinner towards the tip, with a little snow
   for (let k = 0; k < 6; k++) { const n = 17 - k, z = 26 + k * 13, R = (37 - k * 5.6) * s; for (let i = 0; i < n; i++) { const a = yaw + k * .37 + i / n * PI * 2, w = PI / n * 1.5, v = ((i * 7 + k * 5) % 6) / 6, rr = R * (.78 + v * .3), c0 = shade(0x2c4030, .62 + v * .42 + k * .04), base = [cos(a) * 3, sin(a) * 3, z + 15], tip = [cos(a) * rr, sin(a) * rr, z - 5 - v * 3], A = [cos(a - w) * rr * .62, sin(a - w) * rr * .62, z + 1], B = [cos(a + w) * rr * .62, sin(a + w) * rr * .62, z + 1], up = (t) => [cos(t) * .55, sin(t) * .55, .72];
     top.style(L_FLAT, .04); top.tri(base, A, tip, c0, up(a), up(a - w * 2), up(a)); top.tri(base, tip, B, shade(c0, 1.2), up(a), up(a), up(a + w * 2));
-    if ((i * 3 + k) % 4 < 2) { top.style(L_FLAT, .2); const q = [cos(a) * rr * .8, sin(a) * rr * .8, z + 1], g = shade(0x8c9aae, .75 + v * .35); top.tri([base[0], base[1], z + 15.6], [A[0] * .72, A[1] * .72, z + 5], q, g, up(a), up(a - w), up(a)); } } }
+    if (!bare && (i * 3 + k) % 4 < 2) { top.style(L_FLAT, .2); const q = [cos(a) * rr * .8, sin(a) * rr * .8, z + 1], g = shade(0x8c9aae, .75 + v * .35); top.tri([base[0], base[1], z + 15.6], [A[0] * .72, A[1] * .72, z + 5], q, g, up(a), up(a - w), up(a)); } } }
   top.pop();
 }
 export function propMesh(kind, r, o = {}) { const m = new Mesh(); PROPS[kind].f(m, r, o); return m; }

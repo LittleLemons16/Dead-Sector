@@ -15,7 +15,7 @@ export function plan(m, cols, rows, sx, sy, ox, oy) {
   m.plan = { nodes, edges, path: best.map((k) => nodes[k]), cols, rows, sx, sy }; return m.plan;
 }
 // Follow the middle of the road, one tile at a time
-export function roadTiles(P) { const o = []; for (let i = 1; i < P.path.length; i++) { const a = P.path[i - 1], b = P.path[i], dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y); for (let x = a.x, y = a.y; x !== b.x || y !== b.y; x += dx, y += dy) o.push([x, y]); } const e = P.path[P.path.length - 1]; o.push([e.x, e.y]); return o; }
+export function roadTiles(P) { const o = []; for (let i = 1; i < P.path.length; i++) { const a = P.path[i - 1], b = P.path[i], dx = b.x - a.x, dy = b.y - a.y, n = Math.max(Math.abs(dx), Math.abs(dy)); for (let k = 0; k < n; k++) o.push([Math.round(a.x + dx * k / n), Math.round(a.y + dy * k / n)]); } const e = P.path[P.path.length - 1]; o.push([e.x, e.y]); return o; }
 
 // One building: a big room, or two with a wide way through. Doors are three tiles wide and never blocked
 export function house(m, x, y, w, h, g, o = {}) {

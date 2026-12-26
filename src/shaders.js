@@ -69,6 +69,8 @@ void main(){
     float gr=N(vec2(u.x*70.,u.y*12.),1000.); c=vec3(.5)*(.55+.8*gr)*(.8+.3*n); h=.2+.7*gr; g=.03;
   } else if(uId==17){ // carpet
     float s=N(u*256.,256.); vec2 f=fract(u*8.); float d=smoothstep(.46,.5,max(abs(f.x-.5),abs(f.y-.5))); c=mix(vec3(.20,.09,.085),vec3(.27,.20,.12),d*.7)*(.7+.35*s)*(.75+.45*n); h=.5+.2*s; g=.0;
+  } else if(uId==18){ // ice
+    float d=F(u+.2,4.); c=mix(vec3(.24,.40,.50),vec3(.50,.66,.74),d*.9); vec3 v=V(u+.05*n,4.); float e=1.-smoothstep(0.,.03,v.y-v.x), e2=crack(u+.4,9.,.022)*step(.5,k); c=mix(c,vec3(.78,.87,.92),max(e*.7,e2*.45)); float s=smoothstep(.55,.72,F(u+.6,6.)); c=mix(c,vec3(.74,.80,.87),s*.75); h=.4+.12*s-.12*e+.04*m; g=.9*(1.-s*.7);
   } else { c=vec3(.5)*(.85+.3*n); h=.5+.1*m; g=.1; }
   h=clamp(h,0.,1.); float H8=floor(h*255.); oC=vec4(clamp(c,0.,1.),1.); oH=vec4(clamp(g,0.,1.),H8/255.,fract(h*255.),1.);
 }`;
@@ -85,7 +87,7 @@ export const GROUND_VS = HEAD + `
 uniform vec4 uCam; out vec2 vW; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.; vW=uCam.xy+vec2(p.x,-p.y)/uCam.zw; gl_Position=vec4(p,1.,1.); }`;
 export const GROUND_FS = HEAD + NOISE + `
 in vec2 vW; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN;
-uniform sampler2DArray uMatC,uMatN; uniform sampler2D uSplat,uAO,uDecal; uniform vec4 uLay,uMap; uniform vec4 uWet; uniform float uT; uniform float uSea; uniform vec3 uGoo;
+uniform sampler2DArray uMatC,uMatN; uniform sampler2D uSplat,uAO,uDecal; uniform vec4 uLay,uMap; uniform vec4 uWet; uniform float uT; uniform float uSea; uniform vec3 uSeaC; uniform vec3 uGoo;
 float wave(vec2 p){ return vn(p+vec2(uT*.35,uT*.16))+.55*vn(p*2.3+vec2(-uT*.5,uT*.38))+.3*vn(p*5.1+vec2(uT*.7,-uT*.9)); }
 void main(){
   vec2 m=(vW-uMap.xy)/uMap.zw; vec2 u=vW/160.; vec4 w=texture(uSplat,m); 
@@ -96,7 +98,7 @@ void main(){
   float big=vn(vW*.006)*.5+vn(vW*.021+9.)*.5; c*=.72+.56*big;
   // open water: dark, slow swell, and a pale line where it meets the quay
   float sea=uSea>0.?smoothstep(.45,.6,w.w):0.;
-  if(sea>0.){ vec2 q=vW*.026; float e=.12,a=wave(q); vec2 d=vec2(wave(q+vec2(e,0.))-a,wave(q+vec2(0.,e))-a)/e; float f=smoothstep(.98,.62,w.w+.10*(a-.9)); c=mix(c,mix(vec3(.024,.074,.092),vec3(.055,.15,.165),smoothstep(.7,1.35,a))+vec3(.16,.2,.2)*f*smoothstep(.55,1.2,vn(vW*.12+uT*.4)+f*.4),sea); g=mix(g,.93,sea); n=mix(n,-d*.42,sea); }
+  if(sea>0.){ vec2 q=vW*.026; float e=.12,a=wave(q); vec2 d=vec2(wave(q+vec2(e,0.))-a,wave(q+vec2(0.,e))-a)/e; float f=smoothstep(.98,.62,w.w+.10*(a-.9)); c=mix(c,mix(vec3(.024,.074,.092),vec3(.055,.15,.165),smoothstep(.7,1.35,a))*uSeaC+vec3(.16,.2,.2)*f*smoothstep(.55,1.2,vn(vW*.12+uT*.4)+f*.4),sea); g=mix(g,.93,sea); n=mix(n,-d*.42,sea); }
   // puddles
   if(uWet.x>0.){ float p=smoothstep(.56,.66,fbm(vW*.011+uWet.zw)+(.5-h)*.22-.10*(1.-uWet.x)); p*=1.-sea; g=mix(g+.22*uWet.x,1.,p); c*=mix(1.-.22*uWet.x,.36,p); n*=1.-p; p=max(p,sea*.8);
     if(p>.05&&uWet.y>0.){ vec2 q=vW*.085,i=floor(q); vec2 r=vec2(0.); for(int a=0;a<2;a++){ vec2 e=i+float(a)*.5; vec2 o=h22(floor(q+float(a)*.5)+float(a)*19.); float t=fract(uT*1.3+o.x*7.); vec2 d=fract(q+float(a)*.5)-.5-(o-.5)*.5; float l=length(d); r+=d/(l+.01)*sin((l-t*.5)*48.)*smoothstep(.07,.0,abs(l-t*.5))*(1.-t); } n+=r*.55*p*uWet.y; } }
