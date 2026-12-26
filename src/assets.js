@@ -23,13 +23,13 @@ export class Atlas {
     this.s.nest = this.cell(this.big, 224, 50, nest(), [.3, 1, 1, 2]); this.bakeZ(this.big, 'brute'); yield;
     for (const k of ['sentry', 'flame', 'tesla', 'frost', 'marks', 'mortar', 'medic', 'venom', 'gatling']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
     this.s.rover = this.cell(this.big, 128, 40, thing('rover'), [0, 1, 0, 0]); this.s.dome = this.cell(this.big, 64, 15, thing('dome'), [0, 1, 0, 0]); this.s.rock = this.cell(this.big, 64, 20, thing('rock'), [0, 1, 0, 0]); this.s.spike = this.cell(this.big, 96, 26, thing('spike'), [0, 1, 0, 0]); yield; for (const k of ['burner', 'carrier']) { this.bakeZ(this.big, k); yield; } this.bigMark = [this.big.x, this.big.y, this.big.h];
-    this.bakeZ(this.more, 'reeler'); yield; this.s.civ = [0, 1, 2].map((v) => { const c = (m, t) => this.cell(this.more, 96, 28, civ(v, m, t), [0, 1, 0, v]); return { walk: Array.from({ length: 8 }, (_, i) => c('walk', i / 8)), hide: c('hide', 0), down: c('down', 0) }; });
+    for (const k of ['reeler', 'bulwark', 'matron']) { this.bakeZ(this.more, k); yield; } this.s.civ = [0, 1, 2].map((v) => { const c = (m, t) => this.cell(this.more, 96, 28, civ(v, m, t), [0, 1, 0, v]); return { walk: Array.from({ length: 8 }, (_, i) => c('walk', i / 8)), hide: c('hide', 0), down: c('down', 0) }; });
   }
   bakeZ(sh, k) {
     const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] };
-    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; for (let i = 0; i < WALKN; i++) w.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < ATKN; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (ATKN + 1)), g, Z.cx)); const big = Z.ext > 50; for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.42, 1, 1, v])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
+    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 50; for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.42, 1, 1, v])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
   }
-  boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); this.bossK = k; }
+  boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); if (k === 'undertow') this.bakeZ(this.big, 'limb'); this.bossK = k; }
   // Everyone in the squad, with the guns they carry on this mission.
   resetHeroes() { this.hero.reset(); this.heroes.clear(); }
   actor(cls, gun, acc) {

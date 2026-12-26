@@ -118,11 +118,15 @@ export const ZED = {
   burner: { n: 'Burner', hp: 78, dmg: 15, spd: 108, r: 13, xp: 22, cr: 11, w: 1, atk: 30, at: .55, min: 9, sp: 1 },
   carrier: { n: 'Carrier', hp: 270, dmg: 22, spd: 60, r: 19, xp: 36, cr: 16, w: 2.6, atk: 38, at: .7, min: 12, sp: 1 },
   reeler: { n: 'Reeler', hp: 150, dmg: 17, spd: 82, r: 14, xp: 30, cr: 15, w: 1.6, atk: 32, at: .6, min: 8, sp: 1 },
-  brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1 },
+  brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1, slam: 1 },
+  bulwark: { n: 'Bulwark', hp: 1750, dmg: 44, spd: 74, r: 31, xp: 420, cr: 240, w: 30, atk: 64, at: .8, min: 7, elite: 1, slam: 1, plate: 1, mini: 1 },
+  matron: { n: 'Matron', hp: 1650, dmg: 30, spd: 70, r: 28, xp: 420, cr: 240, w: 16, atk: 48, at: .8, min: 7, elite: 1, mini: 1 },
+  limb: { n: 'Arm', hp: 1000, dmg: 30, spd: 0, r: 22, xp: 60, cr: 30, w: 400, atk: 130, at: 1.05, min: 999, sp: 1 },
   foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
   antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
   choir: { n: 'The Choir', hp: 19500, dmg: 26, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
   dredger: { n: 'The Dredger', hp: 25500, dmg: 26, spd: 74, r: 48, xp: 1700, cr: 1350, w: 160, atk: 96, at: .8, boss: 1 },
+  undertow: { n: 'The Undertow', hp: 26000, dmg: 28, spd: 0, r: 62, xp: 2600, cr: 2200, w: 900, atk: 96, at: 1, boss: 1 },
 };
 export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger' };
 // Marked infected: an ordinary one with a trait, a coloured ring and better loot
@@ -135,6 +139,8 @@ export const ABOUT = {
   shambler: 'Slow, but never alone. Do not let a crowd close around you.', runner: 'Fast and weak. Shoot these before the slow ones.', crawler: 'Low and quick, and comes in pairs.', spitter: 'Spits acid from far away. Keep moving, then go for it.', bloater: 'Bursts into gas when it dies. Pop it inside a crowd, far from you.',
   screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front. Get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
   reeler: 'Throws a hook on a line and drags you in. Shoot it hard to make it let go.',
+  bulwark: 'Road plate covers its front. Make it charge into a wall, then shoot while it is dazed, or use a blast.', matron: 'Gives birth to crawlers and backs away from you. Chase her down before the floor is full.',
+  undertow: 'Cut off all of its arms to open the core. It sinks twice and comes up somewhere else.',
   brute: 'Lines up, then charges. Step aside and it hits the wall and stops.', foreman: 'Charges, slams the ground and throws rubble. Walls daze it.', antler: 'Leaps at you and calls in a whiteout. Move when the ring appears.', choir: 'Its ward drops when the cantors die. Then hit it with everything.', dredger: 'Slams its claw, throws up waves and dives. Step through the gap in a wave, and run when the ground ring appears.',
 };
 // Some endless waves are different: [id, name, how many come, compared with normal]
@@ -162,9 +168,10 @@ export const MISSIONS = [
   { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 5, lvl: 17, brief: 'Five growths in the walls of the lower ward. They have started to sing.' },
   { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 19, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
   { id: 'm13', ch: 3, n: 'Stragglers', type: 'rescue', num: 3, lvl: 20, brief: 'The cure has to cross the water, and the last ship is tied up at Saltmouth. Three of its crew are hiding on the docks. Find them and walk them out.' },
-  { id: 'm14', ch: 3, n: 'Low Tide', type: 'nests', num: 5, lvl: 22, brief: 'The tide went out and left five growths along the quay. Nothing sails while they are breathing.' },
+  { id: 'm14', ch: 3, n: 'Low Tide', type: 'nests', num: 4, lvl: 22, brief: 'The tide went out and left four growths along the quay. Nothing sails while they are breathing.' },
   { id: 'm15', ch: 3, n: 'Harbour Lights', type: 'escape', num: 4, lvl: 23, brief: 'The channel is black. Light the four beacons so the ship can steer out, then get back to the pickup.' },
   { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 25, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
+  { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 26, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
 ];
 export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
 export const CRATES = { field: { n: 'Field Crate', cost: 350, d: 'One item. Standard or better.', luck: 0, min: 0, n2: 1 }, military: { n: 'Military Crate', cost: 1400, d: 'Two items. One is Rare or better.', luck: 1.2, min: 2, n2: 2 }, black: { n: 'Black Crate', cost: 5200, d: 'Three items. One is Epic or better.', luck: 3, min: 3, n2: 3 } };

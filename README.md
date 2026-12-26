@@ -5,7 +5,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 ## What is in it
 
 - Three soldiers (assault, medic, heavy), each with 21 skills and four abilities. You carry two abilities at a time. Play solo, or bring the other two as AI squadmates.
-- 16 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and four boss fights. Plus a daily mission and endless waves with perks.
+- 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Big infected can turn up in any mission. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
@@ -56,6 +56,7 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/contracts.js` | Contracts and the weekly event |
+| `src/giants.js` | The Bulwark, the Matron and the Undertow |
 | `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
 | `src/map.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
