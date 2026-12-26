@@ -51,7 +51,7 @@ Settings has a left-handed layout, button size, vibration, brightness and more. 
 
 The game saves by itself after every change, and every few seconds during a mission. If a mission is cut short, the loot is kept. With an account, the save also goes online so it can be played on any device.
 
-Accounts use the free tier of Firebase. To switch them on: make a Firebase project, turn on Email/Password under Authentication, create a Firestore database, paste `firestore.rules` into its Rules tab, and put the web app's `apiKey` and `projectId` in `src/config.js`. Both values are public by design; the rules keep each save private to its owner. With `src/config.js` left empty, the game saves on the device only and shows no login.
+Accounts use the free tier of Firebase. They are switched on. To use a project of your own: make a Firebase project, turn on Email/Password under Authentication, create a Firestore database, paste `firestore.rules` into its Rules tab, and put the web app's `apiKey` and `projectId` in `src/config.js`. Both values are public by design; the rules keep each save private to its owner. With `src/config.js` left empty, the game saves on the device only and shows no login.
 
 ## Where things are
 
