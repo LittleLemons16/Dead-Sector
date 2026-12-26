@@ -74,7 +74,7 @@ export const AFX = { // armour effects (Epic and better)
 export const ARMOR = { // each set makes one of every piece
   helmet: { n: 'Helmet', hp: .10, arm: 3 }, vest: { n: 'Vest', hp: .18, arm: 5 }, gloves: { n: 'Gloves', hp: .05, arm: 2 }, pants: { n: 'Pants', hp: .08, arm: 2 }, boots: { n: 'Boots', hp: .05, arm: 2 } };
 export const GSTAT = { dmg: ['Damage', 6, 14, '%'], rof: ['Fire rate', 5, 12, '%'], rel: ['Reload speed', 8, 20, '%'], mag: ['Magazine', 10, 30, '%'], crit: ['Critical chance', 3, 8, '%'], critd: ['Critical damage', 12, 34, '%'], rng: ['Range', 8, 20, '%'], pierce: ['Pierce', 1, 1, ''], acc: ['Accuracy', 12, 30, '%'] };
-export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], spd: ['Move speed', 2, 5, '%'], regen: ['Regeneration', .1, .3, '%/s'], cd: ['Ability recharge', 4, 9, '%'], nade: ['Grenade damage', 8, 20, '%'], tur: ['Turret damage', 8, 20, '%'], luck: ['Better crate chance', 5, 14, '%'], rel: ['Reload speed', 4, 10, '%'], crit: ['Critical chance', 2, 4, '%'], dmg: ['Damage', 3, 7, '%'] };
+export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], spd: ['Move speed', 2, 5, '%'], regen: ['Regeneration', .1, .3, '%/s'], cd: ['Ability recharge', 4, 9, '%'], nade: ['Grenade damage', 8, 20, '%'], tur: ['Turret damage', 8, 20, '%'], luck: ['Better strongbox chance', 5, 14, '%'], rel: ['Reload speed', 4, 10, '%'], crit: ['Critical chance', 2, 4, '%'], dmg: ['Damage', 3, 7, '%'] };
 
 // ---------------------------------------------------------------- classes
 export const CLASSES = {
@@ -90,7 +90,7 @@ export const TREES = {
   assault: [
     ['Gunfighter', [['a1', 'Steady Hands', '+4% damage', 5, { dmg: 4 }, 0], ['a2', 'Quick Hands', '+6% reload speed', 5, { rel: 6 }, 2], ['a3', 'Rapid Drill', '+3% fire rate', 5, { rof: 3 }, 4], ['a4', 'Hollow Points', '+2% critical chance', 5, { crit: 2 }, 7], ['a6', 'Deadeye', '+10% critical damage', 5, { critd: 10 }, 9], ['a5', 'Adrenal Loop', 'Kills extend Overdrive by 0.4 seconds', 1, { loop: 1 }, 12], ['a7', 'Killing Spree', 'Each kill adds 1.5% damage for 5 seconds, up to 30%', 1, { streak: 1 }, 18]]],
     ['Demolition', [['b1', 'Big Bang', '+10% grenade damage', 5, { nade: 10 }, 0], ['b2', 'Fire Mission', 'Unlocks the Fire Mission ability. More ranks: +25% power', 3, { ab2: 25 }, 2], ['b3', 'Deep Pockets', '+1 grenade', 3, { nadeN: 1 }, 4], ['b4', 'Shrapnel', '+7% blast radius', 5, { blast: 7 }, 7], ['b6', 'Hot Zone', 'Unlocks the Hot Zone ability. More ranks: +25% power', 3, { ab3: 25 }, 9], ['b5', 'Chain Reaction', 'Infected killed by explosions can explode too', 1, { react: 1 }, 12], ['b7', 'Hot Shrapnel', 'Your explosions set infected on fire', 1, { hotsh: 1 }, 18]]],
-    ['Pointman', [['c1', 'Fitness', '+5% health', 5, { hp: 5 }, 0], ['c2', 'Light Step', '+2% move speed', 5, { spd: 2 }, 2], ['c3', 'Squad Leader', '+8% squad damage. Playing solo, +2% damage of your own instead', 5, { squad: 8 }, 4], ['c4', 'Scrounger', '+5% chance that a boss drops a better kind of crate, and +10% ammo found', 5, { luck: 5, ammo: 10 }, 7], ['c6', 'Dead Time', 'Unlocks the Dead Time ability. More ranks: +1 second', 3, { ab4: 25 }, 9], ['c5', 'Refuse to Die', 'Once per mission, get back up by yourself', 1, { wind: 40 }, 12], ['c7', 'Run and Gun', 'Firing no longer slows you, and 10% of hits miss you', 1, { rungun: 1 }, 18]]],
+    ['Pointman', [['c1', 'Fitness', '+5% health', 5, { hp: 5 }, 0], ['c2', 'Light Step', '+2% move speed', 5, { spd: 2 }, 2], ['c3', 'Squad Leader', '+8% squad damage. Playing solo, +2% damage of your own instead', 5, { squad: 8 }, 4], ['c4', 'Scrounger', '+5% chance that a boss drops a better strongbox, and +10% ammo found', 5, { luck: 5, ammo: 10 }, 7], ['c6', 'Dead Time', 'Unlocks the Dead Time ability. More ranks: +1 second', 3, { ab4: 25 }, 9], ['c5', 'Refuse to Die', 'Once per mission, get back up by yourself', 1, { wind: 40 }, 12], ['c7', 'Run and Gun', 'Firing no longer slows you, and 10% of hits miss you', 1, { rungun: 1 }, 18]]],
   ],
   medic: [
     ['Field Surgeon', [['a1', 'Nanites', '+12% healing', 5, { heal: 12 }, 0], ['a2', 'Purge Wave', 'Unlocks the Purge Wave ability. More ranks: +25% power', 3, { ab2: 25 }, 2], ['a3', 'Vital Signs', '+0.25% health per second', 5, { regen: .25 }, 4], ['a4', 'Fast Hands', '+25% revive speed. Playing solo, your second wind comes back sooner', 3, { revive: 25 }, 7], ['a6', 'Adrenaline Shot', 'Unlocks the Adrenaline Shot ability. More ranks: +2 seconds', 3, { ab3: 25 }, 9], ['a5', 'War Medicine', 'Allies in Nano Field deal 30% more damage', 1, { fieldDmg: 1 }, 12], ['a7', 'Overheal', 'Healing past full becomes a shield, up to 30% of your health', 1, { overheal: 1 }, 18]]],
@@ -149,7 +149,7 @@ export const ABOUT = {
 // Some endless waves are different: [id, name, how many come, compared with normal]
 export const EVENTS = [['rush', 'Only runners', .8], ['tide', 'A crawler tide', .55], ['dark', 'The lights are out', 1], ['marks', 'Marked ones', .9], ['pay', 'Double credits', 1], ['heavy', 'Two brutes', .7]];
 export const TWISTS = {
-  blackout: { n: 'Blackout', d: 'Every light is dead. Flashlights only.', r: .25 }, bloodmoon: { n: 'Blood Moon', d: 'Far more special infected. The boss is more likely to drop a better crate.', r: .4 }, volatile: { n: 'Volatile', d: 'Infected explode when they die.', r: .3 },
+  blackout: { n: 'Blackout', d: 'Every light is dead. Flashlights only.', r: .25 }, bloodmoon: { n: 'Blood Moon', d: 'Far more special infected. The boss is more likely to drop a better strongbox.', r: .4 }, volatile: { n: 'Volatile', d: 'Infected explode when they die.', r: .3 },
   frenzy: { n: 'Frenzy', d: 'Infected are 30% faster but weaker.', r: .3 }, fog: { n: 'Dead Fog', d: 'You can barely see past your barrel.', r: .2 }, armored: { n: 'Hard Shell', d: 'Infected take 30% less damage and are worth more.', r: .35 },
   glass: { n: 'Glass', d: 'Everyone deals double damage. Everyone.', r: .3 }, regrow: { n: 'Regrowth', d: 'Wounded infected heal. Finish them.', r: .25 }, swarm: { n: 'Swarm', d: 'Half again as many infected, each a bit weaker.', r: .3 },
 };
@@ -177,21 +177,28 @@ export const MISSIONS = [
   { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 26, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
 ];
 export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
-// A won mission on Normal pays about 500 + 480 credits per level. Prices are set against that: a Field Crate is most of a
-// mission, a Military Crate two, a Black Crate four or five. c: price at level 0, and what each level adds.
-// first: chances for the first item, rest: for the others. Standard, Tuned, Rare, Epic, Legendary, Relic
+// A won mission on Normal pays about 500 + 480 credits per level. Shop prices are set against that
 export const AMMOC = [60, 70]; // price of a full load of ammo: a fixed part, and a part for each soldier level
+// Strongboxes hold one item each. w: how often a boss drops that kind, out of 100. f: chances for the item inside, Standard, Tuned,
+// Rare, Epic, Legendary, Relic. c: shop price at level 0, and what each level adds; the others only come from bosses
 export const CRATES = {
-  field: { n: 'Field Crate', c: [700, 700], d: 'Two items of any kind.', n2: 2, first: [50, 30, 15, 4, .9, .1], rest: [50, 30, 15, 4, .9, .1] },
-  military: { n: 'Military Crate', c: [1700, 1700], d: 'Three items. One is Rare or better.', n2: 3, first: [0, 0, 76, 20, 3.6, .4], rest: [30, 36, 25, 7.5, 1.3, .2] },
-  black: { n: 'Black Crate', d: 'A Black gun or Black armour, and one more item.', n2: 2, first: [0, 0, 0, 62, 30, 8], rest: [0, 0, 55, 33, 10, 2] },
+  steel: { s: 'Steel', w: 45, f: [58, 33, 9, 0, 0, 0], c: [200, 200], col: [0x73787b, 0xd6dadb] },
+  titanium: { s: 'Titanium', w: 20, f: [22, 46, 29, 3, 0, 0], c: [400, 400], col: [0x8fa6b3, 0x3fa9d8] },
+  molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [800, 800], col: [0x4c6a52, 0x7fd08a] },
+  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [1500, 1500], col: [0x35598c, 0x7db8ff] },
+  neodymium: { s: 'Neodymium', w: 5.5, f: [0, 0, 54, 38, 7.5, .5], col: [0x5f3f8c, 0xc79bff] },
+  promethium: { s: 'Promethium', w: 3.1, f: [0, 0, 25, 57, 16.5, 1.5], col: [0x9c5424, 0xffb14d] },
+  thulium: { s: 'Thulium', w: 1, f: [0, 0, 0, 58, 37, 5], col: [0x8c2a2a, 0xff8a7a] },
+  nantonium: { s: 'Nantonium', w: .4, f: [0, 0, 0, 15, 62, 23], col: [0xc09a35, 0xfff0b0] },
+  black: { s: 'Black', w: .5, f: [0, 0, 0, 62, 30, 8], col: [0x1c1e22, 0xd3301f] },
 };
-export const CTIER = { field: 1, military: 2, black: 5 }; // the colour each crate glows in
-// What the boss at the end of a mission drops, by difficulty: how many crates, and the chances of Field and Military
-export const SPOILS = [[1, [65, 35]], [2, [42, 58]], [2, [0, 1]], [3, [0, 1]], [3, [0, 1]]];
+for (const k in CRATES) CRATES[k].n = CRATES[k].s + ' Strongbox';
+export const CTIER = { steel: 0, titanium: 1, molybdenum: 1, iridium: 2, neodymium: 3, promethium: 3, thulium: 4, nantonium: 5, black: 5 }; // the colour each one glows in
+// How many the boss at the end of a mission drops, by difficulty
+export const SPOILS = [1, 2, 2, 3, 3];
 export const NIGHTLVL = 35; // the soldier level Nightmare and harder open at
-// Chance that one of them is a Black Crate, found nowhere else. The first clear always has one
-export const NIGHT = [0, 0, .35, .5, .75];
+// The first difficulty with Black Strongboxes in the draw. The first clear of a mission there, and on each harder one, always has one
+export const BLACKD = 2;
 // Endless mode: choose one between waves
 export const PERKS = [
   ['p_dmg', 'Hot Loads', '+18% damage', { dmg: 18 }], ['p_rof', 'Trigger Job', '+14% fire rate', { rof: 14 }], ['p_hp', 'Transfusion', '+25% health, and heal fully', { hp: 25 }], ['p_spd', 'Stims', '+9% move speed', { spd: 9 }], ['p_crit', 'Red Dot', '+9% critical chance', { crit: 9 }], ['p_cd', 'Capacitor', '-16% ability recharge', { cd: 16 }], ['p_rel', 'Speed Loader', '+25% reload speed', { rel: 25 }], ['p_nade', 'Satchel', '+1 grenade now, +25% grenade damage', { nade: 25, nadeN: 1 }], ['p_tur', 'Field Engineer', '+1 turret now, +25% turret damage', { tur: 25, turN: 1 }], ['p_arm', 'Scrap Plate', '+8 armour', { arm: 8 }], ['p_regen', 'Clotting Agent', '+0.8% health per second', { regen: .8 }], ['p_squad', 'Drill Sergeant', '+30% squad damage', { squad: 30 }], ['p_blast', 'Bigger Boom', '+20% blast radius', { blast: 20 }], ['p_critd', 'Hollow Tips', '+45% critical damage', { critd: 45 }],
