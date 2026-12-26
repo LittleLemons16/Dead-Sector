@@ -86,7 +86,7 @@ export async function linkCloud(onNewer) {
 }
 export const man = () => save.men[save.cls || 'assault'], item = (id) => id && save.bag.find((i) => i.id === id) || null;
 export const equipped = (id) => Object.values(save.men).some((m) => Object.values(m.eq).includes(id));
-export const eqItems = (m) => { const o = {}; for (const k of SLOTS) o[k] = item(m.eq[k]); return o; };
+export const eqItems = (m) => { if (m.kit) return m.kit; const o = {}; for (const k of SLOTS) o[k] = item(m.eq[k]); return o; };
 export const points = (m) => m.lvl - 1 + Math.floor(m.lvl / 5) - Object.values(m.sk).reduce((a, b) => a + b, 0);
 export const branchPts = (m, b) => TREES[m.cls][b][1].reduce((a, n) => a + (m.sk[n[0]] || 0), 0);
 export const nodeReq = (n) => n[5];
