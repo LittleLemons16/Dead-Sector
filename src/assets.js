@@ -2,6 +2,7 @@
 import { ZTYPES, zombie, heroTorso, heroLegs, gib, GIBS, turret, thing } from './models.js';
 import { Mesh } from './mesh.js';
 import { GUN3D } from './guns3d.js';
+import { BOOSTS } from './data.js';
 
 export const WALKN = 10, ATKN = 5, LEGN = 10, RELN = 4;
 const N = 2048;
@@ -17,6 +18,7 @@ export class Atlas {
     for (const k of ['shambler', 'runner', 'crawler', 'spitter', 'screamer', 'riot', 'stalker', 'bloater']) { this.bakeZ(this.base, k); yield; }
     for (const g of GIBS) this.s['gib_' + g] = this.cell(this.base, 64, 18, gib(g), [.4, 1, 1, 0]); yield;
     for (const k of ['frag', 'cryo', 'fire', 'decoy', 'cluster', 'gas', 'shock', 'mine', 'medcan', 'sink', 'saw', 'med', 'ammo', 'scrap', 'cash', 'core', 'casing', 'shell']) this.s[k] = this.cell(this.base, 48, k === 'casing' || k === 'shell' ? 9 : 13, thing(k), [0, 1, 0, 0]);
+    for (const [k, B] of Object.entries(BOOSTS)) this.s['boost_' + k] = this.cell(this.base, 48, 13, thing('boost', B.c.reduce((a, v) => a * 256 + Math.round(Math.min(1, v / Math.max(...B.c) * .95) * 255), 0)), [0, 1, 0, 0]);
     ['#cfcabb', '#5fae57', '#4a8fd6', '#a45fe0', '#f0962e', '#e2352a'].forEach((c, i) => { this.s['loot' + i] = this.cell(this.base, 64, 15, thing('loot', parseInt(c.slice(1), 16)), [0, 1, 0, 0]); }); yield;
     this.s.nest = this.cell(this.big, 224, 50, nest(), [.3, 1, 1, 2]); this.bakeZ(this.big, 'brute'); yield;
     for (const k of ['sentry', 'flame', 'tesla', 'frost', 'marks', 'mortar', 'medic', 'venom', 'gatling']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
