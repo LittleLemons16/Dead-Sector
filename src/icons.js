@@ -1,5 +1,5 @@
 // Line icons and the pictures of guns, armour and soldiers used in menus.
-import { Mesh, shade, CLOTH, METAL, PLAIN } from './mesh.js';
+import { Mesh, M4, shade, CLOTH, METAL, PLAIN } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
 import { lookOf } from './premium.js';
@@ -33,10 +33,10 @@ export function pic(r, it) { const k = pk(it); let u = cache.get(k); if (u) retu
 export function portrait(r, cls, it, m) { const k = 'P' + cls + dress(cls, m ? eqItems(m) : {}) + (it ? lookOf(it) + it.r : ''); let u = cache.get(k); if (u) return u; u = r.icon(heroStand(cls, it && lookOf(it), it ? hx(RAR[it.r].c) : 0), 300, 480, 4, 47, 34).toDataURL(); cache.set(k, u); return u; }
 // Bosses seen from the front, for their mission page
 export function foe(r, k) { const id = 'F' + k; let u = cache.get(id); if (u) return u; try { const m = zombie(k, 0, 'walk', .15), v = m.v; for (let i = 0; i < v.length; i += 9) for (const o of [0, 3]) { const x = v[i + o]; v[i + o] = -v[i + o + 1]; v[i + o + 1] = x; } const b = bounds(m); u = r.icon(m, 460, 400, b.cx, b.cz, Math.max(b.w / 2, b.h * .6) * 1.04).toDataURL(); } catch (e) { u = ''; } cache.set(id, u); return u; }
-export function crate(r, kind) {
-  const k = 'C' + kind; let u = cache.get(k); if (u) return u; const m = new Mesh(), [c, a] = CRATES[kind].col, d = shade(c, .55), y = 15.500;
-  m.style(METAL, .55).box(0, 0, 10, 46, 30, 20, c, 2); m.box(0, 0, 23.500, 47.500, 31.500, 7, shade(c, 1.18), 2); m.box(0, 0, 1, 48, 32, 3, d, 1); for (const x of [-21, 21]) for (const z of [4, 17]) m.box(x, 14, z, 7, 5, 6, d, 1); for (const x of [-15, 15]) m.box(x, 0, 24, 5, 33, 9, d, 1);
+export function crate(r, kind, open) { // open: with the lid swung back, on a taller picture
+  const k = 'C' + kind + (open ? 'o' : ''); let u = cache.get(k); if (u) return u; const m = new Mesh(), [c, a] = CRATES[kind].col, d = shade(c, .55), y = 15.500;
+  m.style(METAL, .55).box(0, 0, 10, 46, 30, 20, c, 2); m.box(0, 0, 1, 48, 32, 3, d, 1); for (const x of [-21, 21]) for (const z of [4, 17]) m.box(x, 14, z, 7, 5, 6, d, 1); if (open) m.push(M4.t(0, -15, 20), M4.rx(1.78), M4.t(0, 15, -20)); m.style(METAL, .55).box(0, 0, 23.500, 47.500, 31.500, 7, shade(c, 1.18), 2); for (const x of [-15, 15]) m.box(x, 0, 24, 5, 33, 9, d, 1); if (open) m.pop().pop().pop();
   m.style(METAL, .3).cyl([0, y - 1, 12], [0, y + 1.500, 12], 8.500, 8.500, 0x17191b, 20); m.style(PLAIN, .3).cyl([0, y + 1, 12], [0, y + 2.200, 12], 7, 7, a, 20); m.style(METAL, .8).cyl([0, y + 1, 12], [0, y + 4, 12], 3.400, 3, 0x23262a, 14); for (let i = 0; i < 3; i++) { const q = i * 2.094 + .5; m.cap([0, y + 3.200, 12], [Math.cos(q) * 6.200, y + 3.200, 12 + Math.sin(q) * 6.200], .9, .9, 0xd9dbd6, 6); }
-  u = r.icon(m, 260, 170, 0, 13, 29, [.05, .6, 0, 0]).toDataURL(); cache.set(k, u); return u;
+  u = (open ? r.icon(m, 260, 260, 0, 23.038, 29, [.05, .6, 0, 0]) : r.icon(m, 260, 170, 0, 13, 29, [.05, .6, 0, 0])).toDataURL(); cache.set(k, u); return u;
 }
 function bounds(m) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const v = m.v; for (let i = 0; i < v.length; i += 9) { a = Math.min(a, v[i]); b = Math.max(b, v[i]); c = Math.min(c, v[i + 2]); d = Math.max(d, v[i + 2]); } if (a > b) return { cx: 10, cz: 0, w: 60, h: 24 }; return { cx: (a + b) / 2, cz: (c + d) / 2, w: b - a, h: d - c }; }

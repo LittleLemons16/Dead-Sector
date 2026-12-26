@@ -28,7 +28,7 @@ export const Giants = {
   },
   undertow(z, D, dt, dx, dy, d) {
     const an = Math.atan2(dy, dx), ph = z.hp > z.max * .66 ? 0 : z.hp > z.max * .33 ? 1 : 2, t = this.t; z.an = (z.an + dt * (z.guard ? .16 : .3)) % 1; z.vx = z.vy = 0; this.push(z, dt); z.cd -= dt;
-    if (!z.met) { z.met = 1; this.bossZ = z; this.sfx('roar', z, 1.3, .55); this.shake(12); this.grow(z); this.say('Cut off its arms to open the core', 'bad'); z.cd = 2; }
+    if (!z.met) { z.met = 1; this.bossZ = z; this.sfx('roar', z, 1.3, .55); this.shake(12); this.grow(z); z.cd = 2; }
     if (ph > z.ph) { z.ph = ph; z.guard = null; z.vul = 0; z.atkT = 0; z.dv = { p: 9, t: 1.1 }; this.sfx('roar', z, 1.2, .7); this.shake(12); this.say('It is going under', 'bad'); this.onPhase(z, ph); return; }
     if (z.guard && z.guard.every((g) => g.hp <= 0)) { z.guard = null; z.vul = t + OPEN; this.sfx('roar', z, 1, 1.1); this.shake(7); this.say('The core is open. Hit it now.', 'good'); } else if (!z.guard && t > z.vul) { this.grow(z); this.say('Its arms are growing back', 'bad'); }
     if (z.atkT > 0) { z.atkT -= dt; if (!z.did && z.atkT < z.atkM * .4) { z.did = 1; const f = z.then; z.then = null; f && f(); } return; } z.face = turnTo(z.face, an, dt * .7); if (z.cd > 0 || d > 620 || !z.see) return;
