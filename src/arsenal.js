@@ -9,7 +9,7 @@ const N = {
   verdict: ['Old Verdict', 'Pistol', 15, 1.1, 1.9, 5, 1.8, .16, 300, 'shotgun', { side: 1, pel: 6, noise: 500, kb: 90, rec: 5, shell: 1, pit: 1.3, t: 'A revolver that fires shotgun shells.' }],
   flaregun: ['Red Flare', 'Pistol', 18, .95, 1.6, 4, 1.7, .02, 520, 'thump', { side: 1, noise: 350, in: { burn: 260 }, rec: 4, pit: 1.5, t: 'Sets whatever it hits on fire.' }],
   mortal: ['Mortal .50', 'Pistol', 24, 1.15, 1.9, 7, 1.9, .02, 620, 'magnum', { side: 1, noise: 560, pierce: 2, kb: 110, rec: 7, pit: .85 }],
-  sparkpin: ['Spark Pin', 'Pistol', 30, .95, 4, 26, 1.7, .1, 270, 'arc', { side: 1, noise: 240, kind: 'arc', pit: 1.3, t: 'Pocket lightning. Jumps between bodies.' }],
+  sparkpin: ['Spark Pin', 'Pistol', 30, 1.05, 4, 26, 1.7, .1, 270, 'arc', { side: 1, noise: 240, kind: 'arc', pit: 1.3, t: 'Pocket lightning. Jumps between bodies.' }],
   ember: ['Ember', 'Pistol', 38, 1, 3.2, 16, 1.8, .02, 560, 'plasma', { side: 1, noise: 320, kind: 'plasma', blast: 34, pit: 1.3, t: 'Small plasma shots that burst.' }],
   // submachine guns
   hornet: ['Hornet', 'SMG', 4, 1, 15.5, 42, 1.25, .095, 380, 'smg', { noise: 350, pit: 1.25 }],
@@ -34,7 +34,7 @@ const N = {
   // shotguns
   coach: ['Coach Gun', 'Shotgun', 4, 1, 1.8, 2, 1.35, .15, 320, 'shotgun', { pel: 10, noise: 560, kb: 150, rec: 8, shell: 1, pit: .95 }],
   sawtooth: ['Sawtooth', 'Shotgun', 6, 1, 1.6, 5, 1.9, .28, 230, 'shotgun', { pel: 12, noise: 560, kb: 130, rec: 7, shell: 1, pit: 1.1, t: 'Cut short. Very wide spread.' }],
-  livewire: ['Live Wire', 'Shotgun', 8, 1.15, 2.4, 8, 1.7, .13, 380, 'shotgun', { pel: 8, noise: 500, kb: 110, rec: 6, in: { chain: 90 }, pit: 1.35, t: 'A lever-action that fires electricity. It leaps from body to body.' }],
+  livewire: ['Live Wire', 'Shotgun', 20, 1, 2.4, 8, 1.7, .13, 380, 'shotgun', { pel: 8, noise: 500, kb: 110, rec: 6, in: { chain: 90 }, pit: 1.35, t: 'A lever-action that fires electricity. It leaps from body to body.' }],
   hayloft: ['Hayloft', 'Shotgun', 10, 1.05, 1.7, 8, 2.2, .13, 360, 'shotgun', { pel: 9, noise: 550, kb: 110, rec: 6, shell: 1 }],
   furnace: ['Furnace 12', 'Shotgun', 14, .95, 1.5, 7, 2.2, .17, 300, 'shotgun', { pel: 9, noise: 560, kb: 90, rec: 6, shell: 1, in: { burn: 60 }, pit: .85, t: 'Incendiary shells.' }],
   slugger: ['Slugger', 'Shotgun', 19, 1.1, 1.5, 6, 2.1, .015, 560, 'shotgun', { noise: 600, pierce: 3, kb: 220, rec: 9, shell: 1, crit: .1, pit: .75, t: 'One heavy slug instead of a spread.' }],
@@ -49,7 +49,7 @@ const N = {
   broadside: ['Broadside', 'Sniper', 26, 1.1, .75, 5, 2.7, .003, 1000, 'sniper', { noise: 760, pierce: 9, kb: 200, rec: 12, crit: .15, pit: .75, slow: .06 }],
   vigil: ['Vigil', 'Sniper', 29, 1.05, 1.1, 10, 2.2, .008, 920, 'sniper', { noise: 640, burst: 2, pierce: 4, rec: 6, crit: .15, pit: 1.2, t: 'Fires two rounds at a time.' }],
   overpass: ['Overpass', 'Sniper', 35, 1, 1, 6, 2.4, .003, 1000, 'sniper', { noise: 660, pierce: 6, rec: 8, crit: .15, in: { giant: 35 }, pit: .9, t: 'Made for Brutes and bosses.' }],
-  lance: ['Lance', 'Sniper', 40, 1, 1, 7, 2.5, 0, 1000, 'rail', { noise: 540, pierce: 99, kb: 100, rec: 8, kind: 'rail', pit: 1.2, t: 'A rail bolt that passes through everything.' }],
+  lance: ['Lance', 'Sniper', 40, 1.15, 1, 7, 2.5, 0, 1000, 'rail', { noise: 540, pierce: 99, kb: 100, rec: 8, kind: 'rail', pit: 1.2, t: 'A rail bolt that passes through everything.' }],
   lastword: ['Last Word', 'Sniper', 46, 1.1, .85, 5, 2.4, .002, 1000, 'sniper', { noise: 700, pierce: 8, kb: 130, rec: 10, crit: .22, in: { boom: 60 }, pit: .85, t: 'Bodies it drops tend to explode.' }],
   // machine guns
   ploughman: ['Ploughman', 'Machine gun', 8, 1, 8.5, 90, 3.3, .06, 600, 'lmg', { noise: 560, slow: .1, pierce: 1, pit: .85 }],
@@ -61,7 +61,7 @@ const N = {
   undertaker: ['Undertaker', 'Machine gun', 39, 1.05, 11, 180, 4, .06, 640, 'lmg', { noise: 620, slow: .15, pierce: 2, in: { leech: .8 }, pit: 1.05, t: 'Heals you a little with each kill.' }],
   landslide: ['Landslide', 'Machine gun', 45, 1.1, 27, 400, 5, .1, 580, 'mini', { noise: 680, slow: .26, spin: .9, pierce: 2, pit: .9 }],
   // launchers
-  backhand: ['Backhand', 'Launcher', 11, .8, .9, 1, 1.15, .01, 700, 'thump', { noise: 660, kind: 'rocket', blast: 100, rec: 8, pit: .8, t: 'One rocket at a time.' }],
+  backhand: ['Backhand', 'Launcher', 11, 1.05, .9, 1, 1.15, .01, 700, 'thump', { noise: 660, kind: 'rocket', blast: 100, rec: 8, pit: .8, t: 'One rocket at a time.' }],
   hailstone: ['Hailstone', 'Launcher', 17, .92, 1.5, 6, 2.8, .03, 520, 'thump', { noise: 520, kind: 'nade', blast: 92, rec: 5, in: { frost: 45 }, pit: 1.3, t: 'Grenades that freeze.' }],
   swarmer: ['Swarmer', 'Launcher', 25, 1, .8, 16, 2.9, .3, 720, 'thump', { noise: 600, kind: 'rocket', burst: 4, home: 1, blast: 62, rec: 3, pit: 1.4, t: 'Four small missiles that chase their targets.' }],
   sledge: ['Sledge', 'Launcher', 31, 1.1, .85, 4, 3.2, .01, 760, 'thump', { noise: 720, kind: 'rocket', blast: 125, rec: 10, slow: .1, pit: .65 }],
@@ -73,7 +73,7 @@ const N = {
   bilegun: ['Bile Gun', 'Special', 22, .62, 15, 120, 2.8, .13, 250, 'flame', { noise: 260, kind: 'acid', pierce: 99, in: { venom: 80 }, pit: .7, t: 'Sprays poison that spreads from body to body.' }],
   ripper: ['Ripper', 'Special', 24, 1, 2.4, 14, 2.5, .02, 1150, 'rel1', { noise: 360, kind: 'saw', pierce: 7, bnc: 3, kb: 50, rec: 4, pit: .8, t: 'Saw blades that bounce off walls.' }],
   coilgun: ['Coilgun', 'Special', 27, 1, 2.6, 12, 2.4, .005, 900, 'rail', { noise: 440, kind: 'rail', pierce: 99, kb: 60, rec: 5, pit: 1.7, t: 'A fast, light rail gun.' }],
-  stormcaller: ['Stormcaller', 'Special', 33, .85, 6, 60, 2.6, .1, 380, 'arc', { noise: 320, kind: 'arc', jump: 6, pit: .75, t: 'Lightning that jumps six times.' }],
+  stormcaller: ['Stormcaller', 'Special', 33, 1, 6, 60, 2.6, .1, 380, 'arc', { noise: 320, kind: 'arc', jump: 6, pit: .75, t: 'Lightning that jumps six times.' }],
   heatray: ['Heat Ray', 'Special', 35, .92, 16, 110, 2.6, .01, 600, 'zap', { noise: 260, kind: 'beam', pierce: 3, bc: [2.2, 1.1, .3], in: { burn: 45 }, pit: 1, t: 'A beam that sets things alight.' }],
   buzzsaw: ['Buzzsaw', 'Special', 38, 1.05, 4.4, 24, 2.8, .05, 1200, 'rel1', { noise: 420, kind: 'saw', pierce: 9, bnc: 4, kb: 40, rec: 3, pit: 1.2, t: 'More blades, more bounces.' }],
   inferno: ['Inferno', 'Special', 40, 1.05, 20, 200, 3.2, .16, 270, 'flame', { noise: 340, kind: 'flame', pierce: 99, slow: .08, pit: .85 }],
@@ -89,7 +89,7 @@ for (const id in N) {
   if (cls === 'Sniper') { g.rof = +(rof * 1.35).toFixed(2); g.mag = Math.round(mag * 1.35); } // much of a big round is wasted on a small body, so they get more of them
 }
 // Rare builds of any gun, found at higher levels
-export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Blacksite', d: 'Never meant to leave the lab. +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +42% damage, +8% fire rate, +20% magazine and one more effect.', dmg: 1.42, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }, { n: 'Premium', d: 'Built to order. +36% damage, +10% fire rate and +25% magazine. It levels up with the soldier who carries it.', dmg: 1.36, rof: 1.1, mag: 1.25, crit: .05, c: '#e3b34c' }];
+export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Black', d: 'Only in Nightmare Crates. One more effect, +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +42% damage, +8% fire rate, +20% magazine and one more effect.', dmg: 1.42, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }, { n: 'Premium', d: 'Built to order. +36% damage, +10% fire rate and +25% magazine. It levels up with the soldier who carries it.', dmg: 1.36, rof: 1.1, mag: 1.25, crit: .05, c: '#e3b34c' }];
 // Guns only the shop sells, for credits. fx: built-in effects, s: which stats it comes with, always near the top of their range
 export const PREMLVL = 35, PREMIUM = {
   mortal: { n: 'Widowmaker', c: 250000, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },

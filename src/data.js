@@ -9,28 +9,30 @@ export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infecte
 const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + late(l) * .036, BITE = (l) => 1 + late(l) * .05;
 export const xpFor = (l) => Math.round(260 * Math.pow(l, 1.55));
 
+// m: damage and health. With the bonuses and effects each one comes with, every step up is worth about a quarter more
+// w: how often it drops on Normal, out of 100
 export const RAR = [
-  { n: 'Standard', c: '#cfcabb', m: 1, st: 0, w: 60 }, { n: 'Tuned', c: '#5fae57', m: 1.12, st: 1, w: 27 }, { n: 'Rare', c: '#4a8fd6', m: 1.25, st: 2, w: 13 },
-  { n: 'Epic', c: '#a45fe0', m: 1.42, st: 3, w: 4.6 }, { n: 'Legendary', c: '#f0962e', m: 1.62, st: 3, w: 1.2 }, { n: 'Relic', c: '#e2352a', m: 1.85, st: 4, w: .22 },
+  { n: 'Standard', c: '#cfcabb', m: 1, st: 0, w: 55 }, { n: 'Tuned', c: '#5fae57', m: 1.15, st: 1, w: 27 }, { n: 'Rare', c: '#4a8fd6', m: 1.21, st: 2, w: 12.5 },
+  { n: 'Epic', c: '#a45fe0', m: 1.38, st: 3, w: 4.3 }, { n: 'Legendary', c: '#f0962e', m: 1.54, st: 3, w: 1 }, { n: 'Relic', c: '#e2352a', m: 1.7, st: 4, w: .2 },
 ];
 // dmg per bullet at level 1, rof shots per second
 export const GUNS = {
   stub: { n: 'P9 Stub', cls: 'Pistol', lvl: 1, dmg: 15, rof: 4.4, mag: 15, rel: 1.15, spr: .035, rng: 460, noise: 330, snd: 'pistol', side: 1 },
   kestrel: { n: 'Kestrel .44', cls: 'Pistol', lvl: 5, dmg: 58, rof: 1.75, mag: 6, rel: 1.8, spr: .02, rng: 560, pierce: 1, noise: 470, snd: 'magnum', side: 1, kb: 60, rec: 5 },
   wasp: { n: 'Wasp SMG', cls: 'SMG', lvl: 1, dmg: 10, rof: 13, mag: 34, rel: 1.4, spr: .085, rng: 400, noise: 360, snd: 'smg' },
-  rattler: { n: 'Rattler Drum', cls: 'SMG', lvl: 6, dmg: 12, rof: 11.5, mag: 64, rel: 2.2, spr: .1, rng: 410, noise: 390, snd: 'smg' },
+  rattler: { n: 'Rattler Drum', cls: 'SMG', lvl: 6, dmg: 14.5, rof: 11.5, mag: 64, rel: 2.2, spr: .1, rng: 410, noise: 390, snd: 'smg' },
   vanguard: { n: 'Vanguard AR', cls: 'Rifle', lvl: 1, dmg: 18, rof: 8.6, mag: 30, rel: 1.75, spr: .045, rng: 560, noise: 470, snd: 'rifle' },
   marrow: { n: 'Marrow Burst', cls: 'Rifle', lvl: 8, dmg: 23, rof: 2.7, burst: 3, mag: 36, rel: 1.85, spr: .028, rng: 600, noise: 470, snd: 'rifle' },
-  halberd: { n: 'Halberd BR', cls: 'Rifle', lvl: 13, dmg: 42, rof: 4.5, mag: 20, rel: 2, spr: .025, rng: 680, pierce: 1, noise: 520, snd: 'heavy', rec: 3 },
+  halberd: { n: 'Halberd BR', cls: 'Rifle', lvl: 13, dmg: 48, rof: 4.5, mag: 20, rel: 2, spr: .025, rng: 680, pierce: 1, noise: 520, snd: 'heavy', rec: 3 },
   breacher: { n: 'Breacher 12', cls: 'Shotgun', lvl: 2, dmg: 13, pel: 9, rof: 1.3, mag: 7, rel: 2.1, spr: .17, rng: 300, noise: 540, snd: 'shotgun', kb: 120, rec: 6, shell: 1 },
-  twinjack: { n: 'Twinjack', cls: 'Shotgun', lvl: 7, dmg: 17, pel: 13, rof: 2.4, mag: 2, rel: 1.25, spr: .24, rng: 250, noise: 580, snd: 'shotgun', kb: 170, rec: 9, shell: 1 },
-  stormgate: { n: 'Stormgate', cls: 'Shotgun', lvl: 16, dmg: 9, pel: 7, rof: 3.5, mag: 22, rel: 2.7, spr: .19, rng: 290, noise: 560, snd: 'shotgun', kb: 60, rec: 4, shell: 1 },
-  longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 205, rof: 1.3, mag: 8, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
+  twinjack: { n: 'Twinjack', cls: 'Shotgun', lvl: 7, dmg: 14.5, pel: 13, rof: 2.4, mag: 2, rel: 1.25, spr: .24, rng: 250, noise: 580, snd: 'shotgun', kb: 170, rec: 9, shell: 1 },
+  stormgate: { n: 'Stormgate', cls: 'Shotgun', lvl: 16, dmg: 11, pel: 7, rof: 3.5, mag: 22, rel: 2.7, spr: .19, rng: 290, noise: 560, snd: 'shotgun', kb: 60, rec: 4, shell: 1 },
+  longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 165, rof: 1.3, mag: 8, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
   ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 430, rof: .84, mag: 5, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
   mule: { n: 'Mule MG', cls: 'Machine gun', lvl: 4, dmg: 16, rof: 10, mag: 110, rel: 3.5, spr: .065, rng: 600, noise: 560, snd: 'lmg', slow: .10, pierce: 1 },
   gravedigger: { n: 'Gravedigger', cls: 'Machine gun', lvl: 18, dmg: 12, rof: 21, mag: 260, rel: 4.4, spr: .09, rng: 560, noise: 620, snd: 'mini', slow: .22, spin: .7, pierce: 1 },
   cinder: { n: 'Cinder', cls: 'Special', lvl: 10, dmg: 10, rof: 17, mag: 130, rel: 2.8, spr: .14, rng: 235, noise: 300, snd: 'flame', kind: 'flame', pierce: 99 },
-  arc: { n: 'Arc Lance', cls: 'Special', lvl: 14, dmg: 20, rof: 8, mag: 70, rel: 2.4, spr: .1, rng: 330, noise: 280, snd: 'arc', kind: 'arc' },
+  arc: { n: 'Arc Lance', cls: 'Special', lvl: 14, dmg: 24, rof: 8, mag: 70, rel: 2.4, spr: .1, rng: 330, noise: 280, snd: 'arc', kind: 'arc' },
   thumper: { n: 'Thumper', cls: 'Special', lvl: 12, dmg: 120, rof: 1.35, mag: 6, rel: 2.9, spr: .03, rng: 520, noise: 640, snd: 'thump', kind: 'nade', blast: 88, rec: 6 },
   sunspike: { n: 'Sunspike', cls: 'Special', lvl: 20, dmg: 62, rof: 3.7, mag: 26, rel: 2.5, spr: .02, rng: 640, noise: 380, snd: 'plasma', kind: 'plasma', blast: 46 },
 };
@@ -74,15 +76,13 @@ export const GSTAT = { dmg: ['Damage', 6, 14, '%'], rof: ['Fire rate', 5, 12, '%
 export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], spd: ['Move speed', 2, 5, '%'], regen: ['Regeneration', .1, .3, '%/s'], cd: ['Ability recharge', 4, 9, '%'], nade: ['Grenade damage', 8, 20, '%'], tur: ['Turret damage', 8, 20, '%'], luck: ['Loot luck', 5, 14, '%'], rel: ['Reload speed', 4, 10, '%'], crit: ['Critical chance', 2, 4, '%'], dmg: ['Damage', 3, 7, '%'] };
 
 // ---------------------------------------------------------------- classes
-// Everybody can carry this one, from level 1
-const FIELD = { id: 'shockf', n: 'Shock Field', cd: 32, d: 'For 8 seconds lightning jumps from you to the infected around you, hurting and stunning them.' };
 export const CLASSES = {
   assault: { n: 'Assault', who: 'Juno Vale', line: 'Fast, loud, first through the door.', hp: 1, spd: 1.06, start: 'vanguard',
-    ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 55% faster, move faster and never reload.' }, { id: 'airstrike', n: 'Fire Mission', sk: 'ab2', cd: 48, d: 'Calls a line of shells down in front of you.' }, { id: 'hotzone', n: 'Hot Zone', cd: 34, sk: 'ab3', d: 'A ring of fire bursts out around you and burns for 7 seconds.' }, { id: 'slow', n: 'Dead Time', cd: 44, sk: 'ab4', d: 'Slows every infected to a crawl for 5 seconds.' }, FIELD] },
+    ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 55% faster, move faster and never reload.' }, { id: 'airstrike', n: 'Fire Mission', sk: 'ab2', cd: 48, d: 'Calls a line of shells down in front of you.' }, { id: 'hotzone', n: 'Hot Zone', cd: 34, sk: 'ab3', d: 'A ring of fire bursts out around you and burns for 7 seconds.' }, { id: 'slow', n: 'Dead Time', cd: 44, sk: 'ab4', d: 'Slows every infected to a crawl for 5 seconds.' }] },
   medic: { n: 'Medic', who: 'Pax Oduya', line: 'Keeps everyone standing.', hp: .95, spd: 1.02, start: 'wasp',
-    ab: [{ id: 'field', n: 'Nano Field', cd: 28, d: 'Drops a healing field for 9 seconds. Infected inside it are slowed.' }, { id: 'purge', n: 'Purge Wave', sk: 'ab2', cd: 40, d: 'A shockwave that throws the horde back, poisons it and heals the squad.' }, { id: 'shot', n: 'Adrenaline Shot', cd: 34, sk: 'ab3', d: 'Heals you by half, then 7 seconds of +35% damage and faster feet.' }, { id: 'plague', n: 'Plague Cloud', cd: 38, sk: 'ab4', d: 'Launches a huge toxic cloud that lasts 8 seconds.' }, FIELD] },
+    ab: [{ id: 'field', n: 'Nano Field', cd: 28, d: 'Drops a healing field for 9 seconds. Infected inside it are slowed.' }, { id: 'purge', n: 'Purge Wave', sk: 'ab2', cd: 40, d: 'A shockwave that throws the horde back, poisons it and heals the squad.' }, { id: 'shot', n: 'Adrenaline Shot', cd: 34, sk: 'ab3', d: 'Heals you by half, then 7 seconds of +35% damage and faster feet.' }, { id: 'plague', n: 'Plague Cloud', cd: 38, sk: 'ab4', d: 'Launches a huge toxic cloud that lasts 8 seconds.' }] },
   heavy: { n: 'Heavy', who: 'Boone Karras', line: 'Slow to arrive. Slower to leave.', hp: 1.3, spd: .92, start: 'mule',
-    ab: [{ id: 'bulwark', n: 'Bulwark', cd: 32, d: 'Plants a shield dome for 9 seconds. Nothing gets in, and shots go out.' }, { id: 'barrage', n: 'Barrage', sk: 'ab2', cd: 42, d: 'Fires 12 homing rockets at the biggest threats.' }, { id: 'stampede', n: 'Stampede', cd: 30, sk: 'ab3', d: 'Charge for 3 seconds. Nothing hurts you and everything in the way goes flying.' }, { id: 'mines', n: 'Minefield', cd: 36, sk: 'ab4', d: 'Scatters 9 mines around you.' }, FIELD] },
+    ab: [{ id: 'bulwark', n: 'Bulwark', cd: 32, d: 'Plants a shield dome for 9 seconds. Nothing gets in, and shots go out.' }, { id: 'barrage', n: 'Barrage', sk: 'ab2', cd: 42, d: 'Fires 12 homing rockets at the biggest threats.' }, { id: 'stampede', n: 'Stampede', cd: 30, sk: 'ab3', d: 'Charge for 3 seconds. Nothing hurts you and everything in the way goes flying.' }, { id: 'mines', n: 'Minefield', cd: 36, sk: 'ab4', d: 'Scatters 9 mines around you.' }] },
 };
 // [id, name, what one rank does, max rank, stats per rank, points needed in the branch]
 export const TREES = {
@@ -176,7 +176,15 @@ export const MISSIONS = [
   { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 26, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
 ];
 export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
-export const CRATES = { field: { n: 'Field Crate', cost: 350, d: 'One item. Standard or better.', luck: 0, min: 0, n2: 1 }, military: { n: 'Military Crate', cost: 1400, d: 'Two items. One is Rare or better.', luck: 1.2, min: 2, n2: 2 }, black: { n: 'Black Crate', cost: 5200, d: 'Three items. One is Epic or better.', luck: 3, min: 3, n2: 3 } };
+// first: chances for the first item, rest: for the others. Standard, Tuned, Rare, Epic, Legendary, Relic
+export const CRATES = {
+  field: { n: 'Field Crate', cost: 350, d: 'One item of any kind.', n2: 1, first: [50, 30, 15, 4, .9, .1], rest: [50, 30, 15, 4, .9, .1] },
+  military: { n: 'Military Crate', cost: 1400, d: 'Two items. One is Rare or better.', n2: 2, first: [0, 0, 76, 20, 3.6, .4], rest: [30, 36, 25, 7.5, 1.3, .2] },
+  black: { n: 'Black Crate', cost: 5200, d: 'Three items. One is Epic or better.', n2: 3, first: [0, 0, 0, 80, 17.5, 2.5], rest: [0, 35, 42, 18, 4.4, .6] },
+  nightmare: { n: 'Nightmare Crate', d: 'A Black gun and one more item.', n2: 2, first: [0, 0, 55, 31, 11.5, 2.5], rest: [0, 0, 62, 29, 7.8, 1.2] },
+};
+// Chance of a Nightmare Crate for clearing a mission, by difficulty. The first clear always pays one
+export const NIGHT = [0, 0, .35, .5, .75];
 // Endless mode: choose one between waves
 export const PERKS = [
   ['p_dmg', 'Hot Loads', '+18% damage', { dmg: 18 }], ['p_rof', 'Trigger Job', '+14% fire rate', { rof: 14 }], ['p_hp', 'Transfusion', '+25% health, and heal fully', { hp: 25 }], ['p_spd', 'Stims', '+9% move speed', { spd: 9 }], ['p_crit', 'Red Dot', '+9% critical chance', { crit: 9 }], ['p_cd', 'Capacitor', '-16% ability recharge', { cd: 16 }], ['p_rel', 'Speed Loader', '+25% reload speed', { rel: 25 }], ['p_nade', 'Satchel', '+1 grenade now, +25% grenade damage', { nade: 25, nadeN: 1 }], ['p_tur', 'Field Engineer', '+1 turret now, +25% turret damage', { tur: 25, turN: 1 }], ['p_arm', 'Scrap Plate', '+8 armour', { arm: 8 }], ['p_regen', 'Clotting Agent', '+0.8% health per second', { regen: .8 }], ['p_squad', 'Drill Sergeant', '+30% squad damage', { squad: 30 }], ['p_blast', 'Bigger Boom', '+20% blast radius', { blast: 20 }], ['p_critd', 'Hollow Tips', '+45% critical damage', { critd: 45 }],

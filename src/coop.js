@@ -5,7 +5,7 @@ import * as Link from './link.js';
 import { ZED, CLASSES, NADES, TURRETS } from './data.js';
 import { save, man, eqItems, soldierStats, gunStats } from './items.js';
 import { TAU, clamp, damp, rng, lerp, angDiff, turnTo, dist2 } from './util.js';
-const { Room, send, fast } = Link, P = Game.prototype, VER = 1, KN = ['bullet', 'blast', 'fire', 'poison', 'shock', 'cold', 'self'], KZ = Object.keys(ZED), HOLD = .11;
+const { Room, send, fast } = Link, P = Game.prototype, VER = 2, KN = ['bullet', 'blast', 'fire', 'poison', 'shock', 'cold', 'self'], KZ = Object.keys(ZED), HOLD = .11;
 const r2 = (v) => Math.round(v * 100) / 100, r0 = (v) => Math.round(v), at = (g, pid) => g.actors.find((a) => a.pid === pid);
 const pack = (o) => { const q = {}; for (const k in o) { const v = o[k]; if (v === undefined || v === null || typeof v === 'function' || k === 'sent' || k === 'tgt') continue; q[k] = typeof v === 'number' ? r2(v) : Array.isArray(v) ? v.map((x) => typeof x === 'number' ? r2(x) : x) : v; } return q; };
 // ---------------------------------------------------------------- the room

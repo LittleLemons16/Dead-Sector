@@ -4,7 +4,7 @@ import { GUN3D, K } from './guns3d.js';
 import { pi, sm, ri, he } from './guns3d2.js';
 import { rand, TAU } from './util.js';
 const GOLD = 0xd9a63a, DK = 0x121317, BONE = 0xe4dcc4, H = Math.PI / 2;
-export const lookOf = (it) => it.v === 4 && GUN3D['P_' + it.g] ? 'P_' + it.g : it.g;
+export const lookOf = (it) => it.v === 4 && GUN3D['P_' + it.g] ? 'P_' + it.g : it.v === 2 ? 'B_' + it.g : it.g;
 
 // ---------------------------------------------------------------- models
 const lamp = (m, x, y, z, l, w, h, c) => { K.glow(m).box(x, y, z, l, w, h, c, 0); }, both = (f) => { f(-1); f(1); };
@@ -60,6 +60,8 @@ ri('livewire', { c: 0x2b3a44, f: 0x6b3f22, wood: 1, L: 13, g: 8, B: 15, r: 1.5, 
 { const G = GUN3D.livewire, base = G.f; G.f = (m, a) => { base(m, a); K.met(m); for (let i = 0; i < 5; i++) m.cyl([18.5 + i * 3.3, 0, 3.1], [20 + i * 3.3, 0, 3.1], 2.9 - i * .16, 2.9 - i * .16, 0xc07a34, 14); // copper coils, a glass tube, the lever
   lamp(m, 24.5, 0, 6.1, 15, .8, .5, 0x7fe4ff); both((s) => lamp(m, 3, s * 1.75, 3.2, 8, .3, 2, 0x7fe4ff)); K.glow(m).cyl([-1, 0, 6.6], [8, 0, 6.6], 1.25, 1.25, 0x9feaff, 10); K.met(m); for (const x of [-1.6, 3, 8]) m.cyl([x, 0, 6.6], [x + 1, 0, 6.6], 1.6, 1.6, 0xc07a34, 12);
   for (let i = 0; i < 12; i++) { const p = i / 12 * TAU, q = (i + 1) / 12 * TAU; m.cyl([1 + Math.cos(p) * 5, 0, -3.4 + Math.sin(p) * 2.6], [1 + Math.cos(q) * 5, 0, -3.4 + Math.sin(q) * 2.6], .6, .6, 0xc07a34, 6); } both((s) => spike(m, [33, s * 1.6, 3.1], [39.5, s * 3, 3.1], .8, 0xc3ccd2)); }; }
+// The Black version of every gun: the same model in polished black, with its lights left on
+for (const k of Object.keys(GUN3D)) if (k[1] !== '_') { const G = GUN3D[k]; GUN3D['B_' + k] = { ...G, f(m, a) { const V = m.v, n = V.length; G.f(m, a); for (let i = n; i < V.length; i += 9) { const c = V[i + 6]; if (V[i + 8] === PLAIN && V[i + 7] === 0 || c === a) continue; const l = ((c >> 16) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) / 255, q = Math.round(9 + l * 30); V[i + 6] = q << 16 | q + 1 << 8 | q + 4; V[i + 7] = Math.max(V[i + 7], .75); V[i + 8] = METAL; } } }; }
 export const STYLE = {
   livewire: { k: 'livewire', c: [.5, 1.5, 2.1], d: [1.5, 2, 2.1], glow: [[4, 18], [26, 22]], snd: [.4, .05] },
   mortal: { k: 'mortal', c: [2.1, .22, .18], d: [2, 1.4, 1.2], glow: [[5, 26], [18, 14]], snd: [.4, .04] },
