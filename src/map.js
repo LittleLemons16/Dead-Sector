@@ -13,10 +13,10 @@ const N8 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1
 
 // materials: [ground a, b, c, d, wall, wall top, metal, wood, second wall]
 export const THEMES = {
-  streets: { name: 'Ashgrove', mats: [0, 1, 7, 3, 8, 11, 13, 16, 9], H: 56, wallCol: 0x9a8f86, topCol: 0xb8b8bd, amb: [.30, .32, .37], moon: [.27, .30, .37], fogC: [.42, .5, .62], fog: [.18, .006, .003, 0], wet: [.9, 1, 3.1, 8.4], grade: [.86, .97, 1.12], exp: 1.32, rain: 1, goo: [.5, .8, .15] },
+  streets: { name: 'Ashgrove', mats: [0, 1, 7, 3, 8, 11, 13, 16, 9], H: 56, wallCol: 0x9a8f86, topCol: 0xb8b8bd, amb: [.34, .33, .31], moon: [.29, .29, .29], fogC: [.5, .5, .48], fog: [.12, .006, .003, 0], wet: [.9, 1, 3.1, 8.4], grade: [1.030, 1, .93], exp: 1.36, rain: 1, goo: [.5, .8, .15] },
   pines: { name: 'Blackpine', mats: [4, 2, 7, 15, 12, 4, 13, 16, 16], H: 48, wallCol: 0x9a9aa0, topCol: 0x8c9099, amb: [.24, .28, .36], moon: [.22, .26, .35], fogC: [.6, .68, .8], fog: [.24, .010, .004, 0], wet: [0, 0, 0, 0], grade: [.88, .97, 1.13], exp: 1.2, snow: 1, goo: [.5, .8, .15] },
-  lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.34, .37, .37], moon: [.12, .14, .145], fogC: [.35, .46, .42], fog: [.12, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.32, dust: 1, goo: [.35, .95, .25] },
-  docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.37, .42, .46], moon: [.31, .37, .43], fogC: [.42, .54, .6], fog: [.18, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.86, 1, 1.1], exp: 1.34, rain: .6, sea: 1, goo: [.45, .85, .3] },
+  lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.32, .37, .39], moon: [.12, .14, .145], fogC: [.35, .46, .42], fog: [.12, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.18, dust: 1, goo: [.35, .95, .25] },
+  docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.39, .41, .41], moon: [.33, .36, .38], fogC: [.42, .54, .6], fog: [.18, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.97, 1, 1.010], exp: 1.36, rain: .6, sea: 1, goo: [.45, .85, .3] },
 };
 
 export class GameMap {
@@ -58,16 +58,18 @@ export class GameMap {
     const { tw, tH, t, f, cw } = this;
     for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) { const k = t[y * tw + x]; if (k === 1 || k === 5) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) f[(y * 2 + b) * cw + x * 2 + a] = k === 5 ? MOVE : MOVE | WALL | SHOT; }
   }
+  // Anywhere you cannot walk goes black a step past the wall, so the way through is the only thing lit
+  far(x, y) { const { tw, tH, t } = this; let d = 9; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const i = x + a, j = y + b; if (i < 0 || j < 0 || i >= tw || j >= tH || t[j * tw + i] === 1) continue; d = Math.min(d, Math.max(Math.abs(a), Math.abs(b))); } return d; }
   wallMesh() {
     const { tw, tH, t, wh } = this, m = this.stat, th = this.th, solid = (x, y) => x < 0 || y < 0 || x >= tw || y >= tH || t[y * tw + x] === 1, W = th.wallCol, r = rng(this.seed + 5), rocky = this.theme === 'pines';
     for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) {
       if (t[y * tw + x] !== 1 || (this.skip && this.skip[y * tw + x])) continue; const k = y * tw + x, h = wh[k], x0 = x * T, y0 = y * T, x1 = x0 + T, y1 = y0 + T, cab = this.cab && this.cab[k];
       let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (!solid(x + a, y + b)) { near = true; break; } 
-      const side = cab ? 7 : L_WALL, sc = cab ? 0x8a6a48 : W; m.style(side, .3);
+      const dk = cab ? 1 : (rocky ? [1, .13, .04] : [1, .3, .1])[this.far(x, y)] || .02, top = shade(th.topCol, dk); const side = cab ? 7 : L_WALL, sc = cab ? 0x8a6a48 : W; m.style(side, .3);
       for (const [dx, dy, a, b] of [[1, 0, [x1, y0], [x1, y1]], [-1, 0, [x0, y1], [x0, y0]], [0, 1, [x1, y1], [x0, y1]], [0, -1, [x0, y0], [x1, y0]]]) { const nx = x + dx, ny = y + dy; let nh = 0; if (solid(nx, ny)) { if (nx < 0 || ny < 0 || nx >= tw || ny >= tH) continue; nh = wh[ny * tw + nx]; if (nh >= h) continue; } m.quad([a[0], a[1], nh], [b[0], b[1], nh], [b[0], b[1], h], [a[0], a[1], h], sc, [dx, dy, 0]); }
-      if (rocky && !cab) { m.style(L_TOP, .3); const q = (i, j) => { let e = false; for (const [a, b] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]]) if (!solid(a, b) || (this.cab && this.cab[b * tw + a])) e = true; const n = rng(i * 7919 + j * 104729 + this.seed)(); return [i * T + (e ? 0 : (n - .5) * 10), j * T, e ? h : 48 + n * 18]; }; const A = q(x, y), B = q(x + 1, y), Cc = q(x + 1, y + 1), D = q(x, y + 1); m.tri(A, B, Cc, th.topCol); m.tri(A, Cc, D, th.topCol); }
-      else { m.style(cab ? 7 : L_TOP, .12); m.quad([x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h], cab ? 0x5c4a36 : th.topCol, [0, 0, 1]); const cp = cab ? 0x7a5c3c : this.theme === 'lab' ? 0x6d7a78 : 0x6b6660; m.style(L_FLAT, .15); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) m.box(x0 + 20 + dx * 17, y0 + 20 + dy * 17, h + 1.4, dx ? 6 : 40, dy ? 6 : 40, 3.4, shade(cp, .9 + r() * .16), .7); }
-      if (this.theme === 'streets' && near && r() < .02 && solid(x + 1, y) && solid(x, y + 1) && solid(x - 1, y) && solid(x, y - 1)) { m.style(L_MET, .4).box(x0 + 20, y0 + 20, h + 8, 30, 26, 16, 0x8d9195, 1.4); m.cyl([x0 + 20, y0 + 20, h + 16], [x0 + 20, y0 + 20, h + 17], 9, 9, 0x2b2f33, 14); }
+      if (rocky && !cab) { m.style(L_TOP, .3); const q = (i, j) => { let e = false; for (const [a, b] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]]) if (!solid(a, b) || (this.cab && this.cab[b * tw + a])) e = true; const n = rng(i * 7919 + j * 104729 + this.seed)(); return [i * T + (e ? 0 : (n - .5) * 10), j * T, e ? h : 48 + n * 18]; }; const A = q(x, y), B = q(x + 1, y), Cc = q(x + 1, y + 1), D = q(x, y + 1); m.tri(A, B, Cc, top); m.tri(A, Cc, D, top); }
+      else { m.style(cab ? 7 : L_TOP, .12); m.quad([x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h], cab ? 0x5c4a36 : top, [0, 0, 1]); const cp = cab ? 0x7a5c3c : this.theme === 'lab' ? 0x6d7a78 : 0x6b6660; m.style(L_FLAT, .15); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) m.box(x0 + 20 + dx * 17, y0 + 20 + dy * 17, h + 1.4, dx ? 6 : 40, dy ? 6 : 40, 3.4, shade(cp, .9 + r() * .16), .7); }
+      if (this.theme === 'streets' && near && r() < 0 && solid(x + 1, y) && solid(x, y + 1) && solid(x - 1, y) && solid(x, y - 1)) { m.style(L_MET, .4).box(x0 + 20, y0 + 20, h + 8, 30, 26, 16, 0x8d9195, 1.4); m.cyl([x0 + 20, y0 + 20, h + 16], [x0 + 20, y0 + 20, h + 17], 9, 9, 0x2b2f33, 14); }
     }
   }
   groundMaps() {

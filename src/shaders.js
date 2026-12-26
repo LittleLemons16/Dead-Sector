@@ -64,7 +64,7 @@ void main(){
   } else if(uId==14){ // lab wall panel
     vec2 q=u*vec2(4.,2.),f=fract(q); float j=smoothstep(.0,.03,min(f.x,1.-f.x)); c=vec3(.50,.53,.53)*(.75+.35*n)*mix(.4,1.,j); float bnd=step(.30,f.y)*step(f.y,.40); c=mix(c,vec3(.45,.13,.09)*(.7+.4*n),bnd*.9); c*=1.-.35*smoothstep(.5,.75,F(u*vec2(1.,1.),5.)); h=.4+.35*j; g=.35;
   } else if(uId==15){ // gravel
-    vec3 v=V(u,30.); vec3 w=V(u+.4,54.); c=mix(vec3(.23,.22,.21),vec3(.43,.41,.38),v.z)*(.6+.5*n)*smoothstep(.75,.2,v.x); h=.2+.65*smoothstep(.65,.1,v.x)+.1*(1.-w.x); g=.1;
+    vec3 v=V(u,30.); vec3 w=V(u+.4,54.); c=mix(vec3(.23,.22,.21),vec3(.43,.41,.38),v.z)*(.6+.5*n)*mix(.55,1.,smoothstep(.75,.2,v.x)); h=.3+.3*smoothstep(.65,.1,v.x)+.1*(1.-w.x); g=.1;
   } else if(uId==16){ // bark / wood, neutral brown
     float gr=N(vec2(u.x*70.,u.y*12.),1000.); c=vec3(.5)*(.55+.8*gr)*(.8+.3*n); h=.2+.7*gr; g=.03;
   } else if(uId==17){ // carpet
@@ -105,7 +105,7 @@ void main(){
   float b=smoothstep(.20,.30,d.r+dn*step(.02,d.r)), s=smoothstep(.0,.9,d.g), o=smoothstep(.2,.32,d.b+dn*step(.02,d.b));
   b*=1.-sea*.86; s*=1.-sea; o*=1.-sea;
   c=mix(c,c*vec3(.16,.14,.13),s*.93); g*=1.-s*.7;
-  vec3 bc=mix(vec3(.17,.010,.009),vec3(.055,.004,.005),smoothstep(.25,.85,d.r)); c=mix(c,bc*(.8+.5*big),b*.94); g=mix(g,.72,b*.85); 
+  vec3 bc=mix(vec3(.17,.010,.009),vec3(.055,.004,.005),smoothstep(.25,.85,d.r)); float dry=smoothstep(.04,.24,d.g); bc=mix(bc,vec3(.060,.016,.012),dry); c=mix(c,bc*(.8+.5*big),b*(.94-.22*dry)); g=mix(g,.72-.5*dry,b*.85); 
   if(b>.01){ float dx=texture(uDecal,m+vec2(px.x,0.)).r-d.r,dy=texture(uDecal,m+vec2(0.,px.y)).r-d.r; n=mix(n,n*.4-vec2(dx,dy)*3.,b); }
   c=mix(c,uGoo*.45,o*.9); g=mix(g,1.,o);
   float ao=texture(uAO,m).r; c*=mix(.26,1.,ao);
@@ -179,7 +179,7 @@ vec2 sh(float r){ return texelFetch(uSh,ivec2(int(clamp(r,0.,511.)),int(vS.x)),0
 void main(){ vec2 uv=gl_FragCoord.xy/uRes; vec4 n=texture(uNr,uv); float h=n.b*HMAX; float w=1.-h/Z0; vec2 nd=uv*2.-1.; vec2 P=uCam.xy+vec2(nd.x,-nd.y)*w/uCam.zw;
   vec2 d=P-vP.xy; float r=length(d); if(r>vP.w) discard; float a=1.-r/vP.w; float q0=r/vP.w; float f=a*a*(3.-2.*a)/(1.+2.4*q0*q0); 
   vec2 dn=d/max(r,.001); float ang=0.;
-  if(vD.w>-1.5){ float ca=dot(dn,vec2(cos(vD.x),sin(vD.x))); f*=smoothstep(vD.w,vD.z,ca)*(.8+.4*smoothstep(vD.z,1.,ca))*smoothstep(4.,70.,r); if(f<.002) discard; }
+  if(vD.w>-1.5){ float ca=dot(dn,vec2(cos(vD.x),sin(vD.x))); f*=smoothstep(vD.w,vD.z,ca)*(.8+.4*smoothstep(vD.z,1.,ca))*smoothstep(16.,120.,r); if(f<.002) discard; }
   float s=1.;
   if(vS.x>=0.){ float an=atan(dn.y,dn.x)-vS.y; an-=6.2831853*floor(an/6.2831853); float ray=an*vS.z-.5; bool top=h>44.&&length(n.xy*2.-1.)<.7; float bias=3.5+r*3./vS.z+(top?34.:0.); 
     float soft=vS.w; float wl=0.,lo=0.; int T=uTaps; for(int i=0;i<T;i++){ float o2=(float(i)-float(T-1)*.5)*soft; vec2 q=sh(ray+o2); float dw=r-bias-q.x; wl+=top?smoothstep(0.,-34.,dw)*step(dw,0.):step(dw,0.); lo+=1.-smoothstep(0.,10.,r-q.y); }

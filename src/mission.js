@@ -5,6 +5,7 @@ import { C, MOVE, SHOT, LOW, WALL } from './map.js';
 import { propMesh } from './props.js';
 import { P } from './assets.js';
 import { capR, useAmmo, dps, eqItems, makeGun, makeArmor, save, store, addXp, man, growPremium, rollBox } from './items.js';
+import * as It from './items.js';
 import { TAU, clamp, rand, pick, damp, dist2, rng, turnTo, weighted } from './util.js';
 
 const HARD = SETS.map((q, i) => q.hard ? i : -1).filter((i) => i >= 0);
@@ -140,6 +141,9 @@ export const Mission = {
   // What leaving right now would pay, kept in the save while a mission runs
   // Bought ammo that was fired, by kind. Bought rounds go first; ammo found on the way only lasts for this mission
   fired() { const o = {}; for (const g of this.p.guns) if (g.lo) o[g.g.cls] = (o[g.g.cls] || 0) + Math.min(g.lo.n, Math.max(0, g.lo.n + ((g.lo.f || 0) - g.res - 1) / g.lo.r)); return o; },
+  // Buying rounds in the field: a spare load you already own is free, otherwise it costs credits
+  ammoDeal() { const g = this.gun(this.p); if (!g.lo) return null; const c = g.g.cls, held = this.p.guns.reduce((t, q) => t + (q.lo && q.g.cls === c ? q.lo.n : 0), 0), own = It.ammoOf(c) - held > .98, cr = own ? 0 : It.ammoCost(1); return { g, c, own, cr, n: Math.floor(g.lo.r), ok: own || (It.AMAX - It.ammoOf(c) > .98 && save.cr + this.haul.cr >= cr) }; },
+  restock() { const d = this.ammoDeal(); if (!d || this.p.down) return; if (!d.ok) { this.sfx('empty', this.p, .6); this.say(It.AMAX - It.ammoOf(d.c) > .98 ? 'Not enough credits' : 'You own all the ammo you can'); return; } if (!d.own) { const own = Math.min(save.cr, d.cr); save.cr -= own; this.haul.cr -= d.cr - own; save.am[d.c] = It.ammoOf(d.c) + 1; It.store(); } d.g.lo.n += 1; d.g.res += d.n; this.sfx('cash', this.p, .6); },
   bank() { const H = this.haul, tb = 1 + (this.cfg.twB || 0), pb = tb * DIFFS[this.cfg.diff || 0].pay; if (this.cfg.attract || this.paid) return null; return { am: this.fired(), cls: man().cls, cr: Math.round(H.cr * pb), sc: Math.round(H.sc * pb), xp: Math.round(H.xp * tb), kills: H.kills, time: Math.round(this.t), wave: this.cfg.type === 'endless' ? this.wave : 0, items: H.items.concat(this.picks.filter((q) => q.k === 'item').map((q) => q.it)), crates: this.picks.reduce((o, q) => { if (q.k === 'crate') o[q.c] = (o[q.c] || 0) + 1; return o; }, { ...H.crates }) }; },
   // Pay everything out and save. Returns what the results screen shows.
   settle() {
