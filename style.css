@@ -220,3 +220,4 @@ body:has(:is(#hq,#title):not([hidden])) #ov{background:#101211}
 @media(max-width:780px) and (orientation:landscape){body.touch #gun .ar{display:none}body.touch #gun{left:calc(50% - 46px)}#gun #buy{min-width:54px;padding:0 6px;margin-left:4px}#gun .g img{width:74px}#gun .a{min-width:70px}#goal b,#goal p{font-size:16px}}
 #cash>svg{width:22px;height:22px;color:var(--gold);margin-right:-1px}#hp0 span b:first-child::before{content:"+";color:#8fd0a4;margin-right:2px}
 @media(max-width:560px),(max-width:700px) and (orientation:portrait){#radio,body.touch #radio{left:50%;max-width:88vw}}
+@media(max-width:560px),(max-width:700px) and (orientation:portrait){#title .row .btn:not(.red){flex:1 1 auto;min-width:0;padding-inline:10px;font-size:17px;white-space:nowrap}}
