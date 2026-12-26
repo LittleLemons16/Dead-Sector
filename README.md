@@ -5,11 +5,12 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 ## What is in it
 
 - Three soldiers (assault, medic, heavy), each with 21 skills and four abilities. You carry two abilities at a time. Play solo, or bring the other two as AI squadmates.
-- 12 missions over three maps: hold out, escort, purge nests, escape and three boss fights. Plus a daily mission and endless waves with perks.
+- 16 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and four boss fights. Plus a daily mission and endless waves with perks.
+- Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
-- Eleven kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
+- Twelve kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves with surprises: lights out, only runners, double credits and more.
 - Goals that pay credits and crates, a guide to every infected, and your records.
 - Normal, Hard and Nightmare. The harder ones add random twists such as blackout or acid rain.
@@ -50,8 +51,10 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/arsenal.js` | More guns, gun builds, ammunition and armour sets |
 | `src/game.js` | Soldiers, shooting, abilities, turrets, squad AI, drawing |
 | `src/horde.js` | Infected behaviour, bosses, damage |
+| `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
-| `src/map.js`, `src/props.js` | Map generation, pathfinding, scenery |
+| `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
+| `src/map.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
 | `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |

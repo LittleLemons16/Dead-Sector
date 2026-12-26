@@ -5,6 +5,8 @@ export const VERSION = '1.0';
 export const MAXLVL = 50;
 export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
 export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
+// Good gear and skills stack up faster than levels do, so the infected gain a little extra from level 11 on
+const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + late(l) * .036, BITE = (l) => 1 + late(l) * .05;
 export const xpFor = (l) => Math.round(260 * Math.pow(l, 1.55));
 
 export const RAR = [
@@ -23,8 +25,8 @@ export const GUNS = {
   breacher: { n: 'Breacher 12', cls: 'Shotgun', lvl: 2, dmg: 13, pel: 9, rof: 1.3, mag: 7, rel: 2.1, spr: .17, rng: 300, noise: 540, snd: 'shotgun', kb: 120, rec: 6, shell: 1 },
   twinjack: { n: 'Twinjack', cls: 'Shotgun', lvl: 7, dmg: 17, pel: 13, rof: 2.4, mag: 2, rel: 1.25, spr: .24, rng: 250, noise: 580, snd: 'shotgun', kb: 170, rec: 9, shell: 1 },
   stormgate: { n: 'Stormgate', cls: 'Shotgun', lvl: 16, dmg: 9, pel: 7, rof: 3.5, mag: 22, rel: 2.7, spr: .19, rng: 290, noise: 560, snd: 'shotgun', kb: 60, rec: 4, shell: 1 },
-  longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 205, rof: .95, mag: 6, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
-  ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 430, rof: .62, mag: 4, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
+  longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 205, rof: 1.3, mag: 8, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
+  ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 430, rof: .84, mag: 5, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
   mule: { n: 'Mule MG', cls: 'Machine gun', lvl: 4, dmg: 16, rof: 10, mag: 110, rel: 3.5, spr: .065, rng: 600, noise: 560, snd: 'lmg', slow: .10, pierce: 1 },
   gravedigger: { n: 'Gravedigger', cls: 'Machine gun', lvl: 18, dmg: 12, rof: 21, mag: 260, rel: 4.4, spr: .09, rng: 560, noise: 620, snd: 'mini', slow: .22, spin: .7, pierce: 1 },
   cinder: { n: 'Cinder', cls: 'Special', lvl: 10, dmg: 10, rof: 17, mag: 130, rel: 2.8, spr: .14, rng: 235, noise: 300, snd: 'flame', kind: 'flame', pierce: 99 },
@@ -113,11 +115,14 @@ export const ZED = {
   stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 178, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 7, sp: 1 },
   burner: { n: 'Burner', hp: 78, dmg: 15, spd: 108, r: 13, xp: 22, cr: 11, w: 1, atk: 30, at: .55, min: 9, sp: 1 },
   carrier: { n: 'Carrier', hp: 270, dmg: 22, spd: 60, r: 19, xp: 36, cr: 16, w: 2.6, atk: 38, at: .7, min: 12, sp: 1 },
+  reeler: { n: 'Reeler', hp: 150, dmg: 17, spd: 82, r: 14, xp: 30, cr: 15, w: 1.6, atk: 32, at: .6, min: 8, sp: 1 },
   brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1 },
   foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
   antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
-  choir: { n: 'The Choir', hp: 24000, dmg: 34, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
+  choir: { n: 'The Choir', hp: 19500, dmg: 26, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
+  dredger: { n: 'The Dredger', hp: 25500, dmg: 26, spd: 74, r: 48, xp: 1700, cr: 1350, w: 160, atk: 96, at: .8, boss: 1 },
 };
+export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger' };
 // Marked infected: an ordinary one with a trait, a coloured ring and better loot
 export const MARKS = {
   swift: { n: 'Swift', d: 'Runs half again as fast.', c: [.35, 1.5, 1.9], hp: 1.4, spd: 1.5 }, thick: { n: 'Thick', d: 'Takes three times as much to put down.', c: [1.8, 1.25, .35], hp: 3.2, spd: .94 },
@@ -127,7 +132,8 @@ export const MARKS = {
 export const ABOUT = {
   shambler: 'Slow, but never alone. Do not let a crowd close around you.', runner: 'Fast and weak. Shoot these before the slow ones.', crawler: 'Low and quick, and comes in pairs.', spitter: 'Spits acid from far away. Keep moving, then go for it.', bloater: 'Bursts into gas when it dies. Pop it inside a crowd, far from you.',
   screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front. Get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
-  brute: 'Lines up, then charges. Step aside and it hits the wall and stops.', foreman: 'Charges, slams the ground and throws rubble. Walls daze it.', antler: 'Leaps at you and calls in a whiteout. Move when the ring appears.', choir: 'Its ward drops when the cantors die. Then hit it with everything.',
+  reeler: 'Throws a hook on a line and drags you in. Shoot it hard to make it let go.',
+  brute: 'Lines up, then charges. Step aside and it hits the wall and stops.', foreman: 'Charges, slams the ground and throws rubble. Walls daze it.', antler: 'Leaps at you and calls in a whiteout. Move when the ring appears.', choir: 'Its ward drops when the cantors die. Then hit it with everything.', dredger: 'Slams its claw, throws up waves and dives. Step through the gap in a wave, and run when the ground ring appears.',
 };
 // Some endless waves are different: [id, name, how many come, compared with normal]
 export const EVENTS = [['rush', 'Only runners', .8], ['tide', 'A crawler tide', .55], ['dark', 'The lights are out', 1], ['marks', 'Marked ones', .9], ['pay', 'Double credits', 1], ['heavy', 'Two brutes', .7]];
@@ -138,23 +144,27 @@ export const TWISTS = {
 };
 export const DIFFS = [{ n: 'Normal', lv: 0, k: 1, loot: 1 }, { n: 'Hard', lv: 3, k: 1.35, loot: 1.6 }, { n: 'Nightmare', lv: 7, k: 1.8, loot: 2.5 }];
 export const CHAPTERS = [
-  { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' },
+  { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.' },
 ];
 export const MISSIONS = [
   { id: 'm1', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 95, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
   { id: 'm2', ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
   { id: 'm3', ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
   { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 7, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
-  { id: 'm5', ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 9, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
-  { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 11, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
-  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 13, len: 130, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
-  { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 15, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
-  { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 4, lvl: 17, brief: 'Four breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
-  { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 19, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },
-  { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 5, lvl: 21, brief: 'Five growths in the walls of the lower ward. They have started to sing.' },
-  { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 24, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
+  { id: 'm5', ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 8, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
+  { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 10, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
+  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 11, len: 130, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
+  { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 13, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
+  { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 4, lvl: 14, brief: 'Four breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
+  { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 16, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },
+  { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 5, lvl: 17, brief: 'Five growths in the walls of the lower ward. They have started to sing.' },
+  { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 19, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
+  { id: 'm13', ch: 3, n: 'Stragglers', type: 'rescue', num: 3, lvl: 20, brief: 'The cure has to cross the water, and the last ship is tied up at Saltmouth. Three of its crew are hiding on the docks. Find them and walk them out.' },
+  { id: 'm14', ch: 3, n: 'Low Tide', type: 'nests', num: 5, lvl: 22, brief: 'The tide went out and left five growths along the quay. Nothing sails while they are breathing.' },
+  { id: 'm15', ch: 3, n: 'Harbour Lights', type: 'escape', num: 4, lvl: 23, brief: 'The channel is black. Light the four beacons so the ship can steer out, then get back to the pickup.' },
+  { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 25, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
 ];
-export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
+export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
 export const CRATES = { field: { n: 'Field Crate', cost: 350, d: 'One item. Standard or better.', luck: 0, min: 0, n2: 1 }, military: { n: 'Military Crate', cost: 1400, d: 'Two items. One is Rare or better.', luck: 1.2, min: 2, n2: 2 }, black: { n: 'Black Crate', cost: 5200, d: 'Three items. One is Epic or better.', luck: 3, min: 3, n2: 3 } };
 // Endless mode: choose one between waves
 export const PERKS = [
@@ -164,4 +174,4 @@ export const PERKS = [
 export const BOOSTS = {
   dmg: { n: 'Double damage', t: 12, c: [2, .45, .25] }, ammo: { n: 'Endless ammo', t: 11, c: [1.8, 1.25, .35] }, iron: { n: 'Iron skin', t: 11, c: [1.1, 1.3, 1.5] }, cold: { n: 'Deep freeze', t: 5, c: [.45, 1.2, 1.9] },
 };
-export const TIPS = ['Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Selling is slow money. Scrapping feeds your upgrades.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Special ammunition is free. Pick it in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.'];
+export const TIPS = ['Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Selling is slow money. Scrapping feeds your upgrades.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Special ammunition is free. Pick it in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.', 'A Reeler winds up before it throws. Step sideways and the hook misses. If it lands, shoot the Reeler to get free.', 'Survivors follow you. Clear the road first, then bring them through.', 'A survivor who is down can still be helped up. Stand next to them.', 'While the Choir is warded it cannot move. Take the cantors one by one.', 'Sniper rounds that kill keep going. Line them up.'];

@@ -85,6 +85,7 @@ for (const id in N) {
   const [n, cls, lvl, p, rof, mag, rel, spr, rng, snd, x] = N[id], g = MORE[id] = { n, cls, lvl, rof, mag, rel, spr, rng, snd, ...x }, b = g.burst || 1, cr = (g.crit || 0) + .05;
   const wide = /flame|cryo|acid|nade|rocket|plasma|rail|arc|saw/.test(g.kind || '') ? .8 : 1, T = curve(lvl) * p * wide * (g.side ? .55 : 1), cyc = mag / (rof * b) + rel;
   g.dmg = +(T * cyc / ((g.pel || 1) * mag) / (1 + cr * .8) / (1 + Math.min(g.pierce || 0, 3) * .12) / (g.blast ? 1.4 : 1)).toPrecision(3);
+  if (cls === 'Sniper') { g.rof = +(rof * 1.35).toFixed(2); g.mag = Math.round(mag * 1.35); } // much of a big round is wasted on a small body, so they get more of them
 }
 // Rare builds of any gun, found at higher levels
 export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Blacksite', d: 'Never meant to leave the lab. +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }];

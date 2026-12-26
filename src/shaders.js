@@ -85,7 +85,8 @@ export const GROUND_VS = HEAD + `
 uniform vec4 uCam; out vec2 vW; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.; vW=uCam.xy+vec2(p.x,-p.y)/uCam.zw; gl_Position=vec4(p,1.,1.); }`;
 export const GROUND_FS = HEAD + NOISE + `
 in vec2 vW; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN;
-uniform sampler2DArray uMatC,uMatN; uniform sampler2D uSplat,uAO,uDecal; uniform vec4 uLay,uMap; uniform vec4 uWet; uniform float uT; uniform vec3 uGoo;
+uniform sampler2DArray uMatC,uMatN; uniform sampler2D uSplat,uAO,uDecal; uniform vec4 uLay,uMap; uniform vec4 uWet; uniform float uT; uniform float uSea; uniform vec3 uGoo;
+float wave(vec2 p){ return vn(p+vec2(uT*.35,uT*.16))+.55*vn(p*2.3+vec2(-uT*.5,uT*.38))+.3*vn(p*5.1+vec2(uT*.7,-uT*.9)); }
 void main(){
   vec2 m=(vW-uMap.xy)/uMap.zw; vec2 u=vW/160.; vec4 w=texture(uSplat,m); 
   vec4 n0=texture(uMatN,vec3(u,uLay.x)),n1=texture(uMatN,vec3(u*1.07+.3,uLay.y)),n2=texture(uMatN,vec3(u,uLay.z)),n3=texture(uMatN,vec3(u*.93+.6,uLay.w));
@@ -93,12 +94,16 @@ void main(){
   vec3 c=texture(uMatC,vec3(u,uLay.x)).rgb*k.x+texture(uMatC,vec3(u*1.07+.3,uLay.y)).rgb*k.y+texture(uMatC,vec3(u,uLay.z)).rgb*k.z+texture(uMatC,vec3(u*.93+.6,uLay.w)).rgb*k.w;
   vec4 nn=n0*k.x+n1*k.y+n2*k.z+n3*k.w; vec2 n=nn.xy*2.-1.; float g=nn.z,h=dot(hh,k);
   float big=vn(vW*.006)*.5+vn(vW*.021+9.)*.5; c*=.72+.56*big;
+  // open water: dark, slow swell, and a pale line where it meets the quay
+  float sea=uSea>0.?smoothstep(.45,.6,w.w):0.;
+  if(sea>0.){ vec2 q=vW*.026; float e=.12,a=wave(q); vec2 d=vec2(wave(q+vec2(e,0.))-a,wave(q+vec2(0.,e))-a)/e; float f=smoothstep(.98,.62,w.w+.10*(a-.9)); c=mix(c,mix(vec3(.024,.074,.092),vec3(.055,.15,.165),smoothstep(.7,1.35,a))+vec3(.16,.2,.2)*f*smoothstep(.55,1.2,vn(vW*.12+uT*.4)+f*.4),sea); g=mix(g,.93,sea); n=mix(n,-d*.42,sea); }
   // puddles
-  if(uWet.x>0.){ float p=smoothstep(.56,.66,fbm(vW*.011+uWet.zw)+(.5-h)*.22-.10*(1.-uWet.x)); g=mix(g+.22*uWet.x,1.,p); c*=mix(1.-.22*uWet.x,.36,p); n*=1.-p;
+  if(uWet.x>0.){ float p=smoothstep(.56,.66,fbm(vW*.011+uWet.zw)+(.5-h)*.22-.10*(1.-uWet.x)); p*=1.-sea; g=mix(g+.22*uWet.x,1.,p); c*=mix(1.-.22*uWet.x,.36,p); n*=1.-p; p=max(p,sea*.8);
     if(p>.05&&uWet.y>0.){ vec2 q=vW*.085,i=floor(q); vec2 r=vec2(0.); for(int a=0;a<2;a++){ vec2 e=i+float(a)*.5; vec2 o=h22(floor(q+float(a)*.5)+float(a)*19.); float t=fract(uT*1.3+o.x*7.); vec2 d=fract(q+float(a)*.5)-.5-(o-.5)*.5; float l=length(d); r+=d/(l+.01)*sin((l-t*.5)*48.)*smoothstep(.07,.0,abs(l-t*.5))*(1.-t); } n+=r*.55*p*uWet.y; } }
   // blood, scorch and goo that stay for the whole mission
   vec4 d=texture(uDecal,m); vec2 px=1./vec2(textureSize(uDecal,0)); float dn=(vn(vW*.45)-.5)*.16+(h-.5)*.18;
   float b=smoothstep(.20,.30,d.r+dn*step(.02,d.r)), s=smoothstep(.0,.9,d.g), o=smoothstep(.2,.32,d.b+dn*step(.02,d.b));
+  b*=1.-sea*.86; s*=1.-sea; o*=1.-sea;
   c=mix(c,c*vec3(.16,.14,.13),s*.93); g*=1.-s*.7;
   vec3 bc=mix(vec3(.17,.010,.009),vec3(.055,.004,.005),smoothstep(.25,.85,d.r)); c=mix(c,bc*(.8+.5*big),b*.94); g=mix(g,.72,b*.85); 
   if(b>.01){ float dx=texture(uDecal,m+vec2(px.x,0.)).r-d.r,dy=texture(uDecal,m+vec2(0.,px.y)).r-d.r; n=mix(n,n*.4-vec2(dx,dy)*3.,b); }

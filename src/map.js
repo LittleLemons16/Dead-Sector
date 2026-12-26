@@ -3,6 +3,7 @@ import { rng, clamp, TAU, dist2 } from './util.js';
 import { Mesh, M4, shade } from './mesh.js';
 import { PROPS, pine, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props.js';
 import { RAYS } from './gl.js';
+import { docks } from './docks.js';
 
 export const T = 40, C = 20;
 export const MOVE = 1, WALL = 2, SHOT = 4, LOW = 8;
@@ -14,12 +15,13 @@ export const THEMES = {
   streets: { name: 'Ashgrove', mats: [0, 1, 7, 3, 8, 11, 13, 16, 9], H: 56, wallCol: 0x9a8f86, topCol: 0xb8b8bd, amb: [.12, .14, .19], moon: [.11, .14, .21], fogC: [.42, .5, .62], fog: [.30, .006, .003, 0], wet: [.9, 1, 3.1, 8.4], grade: [.86, .97, 1.12], exp: 1.32, rain: 1, goo: [.5, .8, .15] },
   pines: { name: 'Blackpine', mats: [4, 2, 7, 15, 12, 4, 13, 16, 16], H: 48, wallCol: 0x9a9aa0, topCol: 0x8c9099, amb: [.10, .125, .18], moon: [.10, .13, .20], fogC: [.6, .68, .8], fog: [.42, .010, .004, 0], wet: [0, 0, 0, 0], grade: [.88, .97, 1.13], exp: 1.2, snow: 1, goo: [.5, .8, .15] },
   lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.15, .17, .175], moon: [.045, .055, .058], fogC: [.35, .46, .42], fog: [.20, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.32, dust: 1, goo: [.35, .95, .25] },
+  docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.105, .14, .185], moon: [.10, .145, .21], fogC: [.42, .54, .6], fog: [.40, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.86, 1, 1.1], exp: 1.34, rain: .6, sea: 1, goo: [.45, .85, .3] },
 };
 
 export class GameMap {
   constructor(theme, seed, tw, th) {
     this.theme = theme; this.seed = seed; this.th = THEMES[theme]; this.tw = tw; this.tH = th; this.w = tw * T; this.h = th * T; this.cw = tw * 2; this.ch = th * 2; this.nC = this.cw * this.ch;
-    this.t = new Uint8Array(tw * th).fill(1); // 0 floor, 1 wall, 2 weak wall, 3 outside solid
+    this.t = new Uint8Array(tw * th).fill(1); // 0 floor, 1 wall, 2 weak wall, 5 water
     this.g = new Uint8Array(tw * th); this.res = new Uint8Array(tw * th); this.wh = new Uint8Array(tw * th).fill(this.th.H);
     this.f = new Uint8Array(this.nC); this.own = new Int16Array(this.nC).fill(-1); this.things = []; this.lights = []; this.fires = []; this.rooms = []; this.lamps = []; this.lows = [];
     this.stat = new Mesh(); this.tall = new Mesh(); this.r = rng(seed); this.version = 0;
@@ -49,12 +51,12 @@ export class GameMap {
   // ---- turn tiles into collision cells and geometry
   finishTiles() {
     const { tw, tH, t, f, cw } = this;
-    for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) if (t[y * tw + x] === 1) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) f[(y * 2 + b) * cw + x * 2 + a] = MOVE | WALL | SHOT;
+    for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) { const k = t[y * tw + x]; if (k === 1 || k === 5) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) f[(y * 2 + b) * cw + x * 2 + a] = k === 5 ? MOVE : MOVE | WALL | SHOT; }
   }
   wallMesh() {
     const { tw, tH, t, wh } = this, m = this.stat, th = this.th, solid = (x, y) => x < 0 || y < 0 || x >= tw || y >= tH || t[y * tw + x] === 1, W = th.wallCol, r = rng(this.seed + 5), rocky = this.theme === 'pines';
     for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) {
-      if (t[y * tw + x] !== 1) continue; const k = y * tw + x, h = wh[k], x0 = x * T, y0 = y * T, x1 = x0 + T, y1 = y0 + T, cab = this.cab && this.cab[k];
+      if (t[y * tw + x] !== 1 || (this.skip && this.skip[y * tw + x])) continue; const k = y * tw + x, h = wh[k], x0 = x * T, y0 = y * T, x1 = x0 + T, y1 = y0 + T, cab = this.cab && this.cab[k];
       let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (!solid(x + a, y + b)) { near = true; break; } 
       const side = cab ? 7 : L_WALL, sc = cab ? 0x8a6a48 : W; m.style(side, .3);
       for (const [dx, dy, a, b] of [[1, 0, [x1, y0], [x1, y1]], [-1, 0, [x0, y1], [x0, y0]], [0, 1, [x1, y1], [x0, y1]], [0, -1, [x0, y0], [x1, y0]]]) { const nx = x + dx, ny = y + dy; let nh = 0; if (solid(nx, ny)) { if (nx < 0 || ny < 0 || nx >= tw || ny >= tH) continue; nh = wh[ny * tw + nx]; if (nh >= h) continue; } m.quad([a[0], a[1], nh], [b[0], b[1], nh], [b[0], b[1], h], [a[0], a[1], h], sc, [dx, dy, 0]); }
@@ -72,7 +74,7 @@ export class GameMap {
   }
   makeAO() {
     const w = this.cw * 2, h = this.ch * 2, a = new Float32Array(w * h), b = new Float32Array(w * h); this.aoW = w; this.aoH = h;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const f = this.f[(y >> 1) * this.cw + (x >> 1)]; a[y * w + x] = f & WALL ? 1 : f & LOW ? .8 : f & MOVE ? .5 : 0; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const f = this.f[(y >> 1) * this.cw + (x >> 1)]; a[y * w + x] = f & WALL ? 1 : f & LOW ? .8 : f & SHOT || (f & MOVE && this.t[(y >> 2) * this.tw + (x >> 2)] !== 5) ? .5 : 0; }
     for (let p = 0; p < 2; p++) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = -2; k <= 2; k++) s += a[y * w + clamp(x + k, 0, w - 1)]; b[y * w + x] = s / 5; } for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = -2; k <= 2; k++) s += b[clamp(y + k, 0, h - 1) * w + x]; a[y * w + x] = s / 5; } }
     this.ao = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) this.ao[i] = 255 * clamp(1 - a[i] * 1.25, 0, 1);
   }
@@ -201,7 +203,7 @@ function lab(m) {
   m.dress = () => { rooms(m, { any: ['desk', 'crate', 'shelf'], lamp: [.95, 1.1, 1.12], p: .88 }); const hall = (x, y) => m.g[m.ti(x, y)] === 3; for (let k = 0, n = 0; k < 900 && n < 22; k++) { const x = r.int(3, tw - 4), y = r.int(3, tH - 4); if (!hall(x, y) || !m.isF(x, y) || m.lights.some((l) => dist2(l.x, l.y, x * T, y * T) < 300 ** 2)) continue; const red = r.chance(.33); m.lights.push({ x: (x + .5) * T, y: (y + .5) * T, z: 52, r: red ? 260 : 330, c: red ? [1.3, .12, .08] : [.9, 1.05, 1.05], fl: red ? 'pulse' : r.chance(.35) ? 'bad' : 0, bulb: 1 }); n++; }
     m.scatter('gurney', 6, hall); m.scatter('crate', 10, hall); m.scatter('barrel', 9, hall); m.scatter('boards', 6, hall); m.scatter('steel', 6, hall); m.scatter('trash', 10, hall); };
 }
-const GEN = { streets, pines, lab };
+const GEN = { streets, pines, lab, docks: (m) => docks(m, { building, rooms, T, C }) };
 
 // Build a whole map. need: how many objective sites; wide: the route must fit the rover.
 export function makeMap(theme, seed, need = 5, wide = false) {

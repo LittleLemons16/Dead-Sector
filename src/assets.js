@@ -1,5 +1,5 @@
 // Bakes every character into the sprite atlas and draws the particle texture.
-import { ZTYPES, zombie, heroTorso, heroLegs, gib, GIBS, turret, thing } from './models.js';
+import { ZTYPES, zombie, civ, heroTorso, heroLegs, gib, GIBS, turret, thing } from './models.js';
 import { Mesh } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import { BOOSTS } from './data.js';
@@ -8,10 +8,10 @@ export const WALKN = 10, ATKN = 5, LEGN = 10, RELN = 4;
 const N = 2048;
 
 // Shelf packer: cells are allocated in rows inside a layer.
-class Shelf { constructor(l) { this.l = l; this.reset(); } reset() { this.x = this.y = this.h = 0; } get(s) { if (this.x + s > N) { this.x = 0; this.y += this.h; this.h = 0; } if (this.y + s > N) return null; const p = [this.x, this.y]; this.x += s; this.h = Math.max(this.h, s); return p; } }
+class Shelf { constructor(l, y0 = 0, end = N) { this.l = l; this.y0 = y0; this.end = end; this.reset(); } reset() { this.x = this.h = 0; this.y = this.y0; } get(s) { if (this.x + s > N) { this.x = 0; this.y += this.h; this.h = 0; } if (this.y + s > this.end) return null; const p = [this.x, this.y]; this.x += s; this.h = Math.max(this.h, s); return p; } }
 
 export class Atlas {
-  constructor(r) { this.r = r; this.k = r.quality ? 1 : .5; r.initAtlas(3); this.base = new Shelf(0); this.hero = new Shelf(1); this.big = new Shelf(2); this.z = {}; this.heroes = new Map(); this.s = {}; }
+  constructor(r) { this.r = r; this.k = r.quality ? 1 : .5; r.initAtlas(3); this.base = new Shelf(0); this.hero = new Shelf(1, 0, 1200); this.more = new Shelf(1, 1200); this.big = new Shelf(2); this.z = {}; this.heroes = new Map(); this.s = {}; }
   cell(sh, size, ext, mesh, grime, cx = 0) { const p = sh.get(size); if (!p) { console.warn('atlas full'); return { u: 0, v: 0, s: 0, l: 0, w: 1, cx: 0 }; } this.r.bake(mesh, sh.l, p[0], p[1], size, ext, grime, cx); return { u: (p[0] + 1) / N, v: (p[1] + 1) / N, s: (size - 2) / N, l: sh.l, w: ext * 2 * (size - 2) / size, cx }; }
   // jobs are spread over frames so the loading bar moves
   *baseJobs() {
@@ -23,12 +23,13 @@ export class Atlas {
     this.s.nest = this.cell(this.big, 224, 50, nest(), [.3, 1, 1, 2]); this.bakeZ(this.big, 'brute'); yield;
     for (const k of ['sentry', 'flame', 'tesla', 'frost', 'marks', 'mortar', 'medic', 'venom', 'gatling']) this.s['t_' + k] = this.cell(this.big, 96, 30, turret(k, 'top'), [0, 1, 0, 0]); this.s.t_base = this.cell(this.big, 96, 22, turret('sentry', 'base'), [0, 1, 0, 0]);
     this.s.rover = this.cell(this.big, 128, 40, thing('rover'), [0, 1, 0, 0]); this.s.dome = this.cell(this.big, 64, 15, thing('dome'), [0, 1, 0, 0]); this.s.rock = this.cell(this.big, 64, 20, thing('rock'), [0, 1, 0, 0]); this.s.spike = this.cell(this.big, 96, 26, thing('spike'), [0, 1, 0, 0]); yield; for (const k of ['burner', 'carrier']) { this.bakeZ(this.big, k); yield; } this.bigMark = [this.big.x, this.big.y, this.big.h];
+    this.bakeZ(this.more, 'reeler'); yield; this.s.civ = [0, 1, 2].map((v) => { const c = (m, t) => this.cell(this.more, 96, 28, civ(v, m, t), [0, 1, 0, v]); return { walk: Array.from({ length: 8 }, (_, i) => c('walk', i / 8)), hide: c('hide', 0), down: c('down', 0) }; });
   }
   bakeZ(sh, k) {
     const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] };
     for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; for (let i = 0; i < WALKN; i++) w.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < ATKN; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (ATKN + 1)), g, Z.cx)); const big = Z.ext > 50; for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.42, 1, 1, v])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
   }
-  boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b of ['foreman', 'choir', 'antler']) delete this.z[b]; if (k) this.bakeZ(this.big, k); this.bossK = k; }
+  boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); this.bossK = k; }
   // Everyone in the squad, with the guns they carry on this mission.
   resetHeroes() { this.hero.reset(); this.heroes.clear(); }
   actor(cls, gun, acc) {

@@ -160,7 +160,7 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, g.gf); gl.viewport(0, 0, this.w, this.h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
     // ground
     gl.disable(gl.DEPTH_TEST); this.bindTex(0, this.matC, 1); this.bindTex(1, this.matN, 1); this.bindTex(2, this.splat); this.bindTex(3, this.ao); this.bindTex(4, this.decal);
-    this.use('ground', { uCam: cam, uMatC: 0, uMatN: 1, uSplat: 2, uAO: 3, uDecal: 4, uLay: this.lay4, uMap: this.map4, uWet: e.wet, uT: t, uGoo: e.goo }); this.full();
+    this.use('ground', { uCam: cam, uMatC: 0, uMatN: 1, uSplat: 2, uAO: 3, uDecal: 4, uLay: this.lay4, uMap: this.map4, uWet: e.wet, uT: t, uGoo: e.goo, uSea: e.sea || 0 }); this.full();
     // things lying on the floor and characters
     const sprites = (b) => { if (!b.n) return; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); this.bindTex(0, this.atA, 1); this.bindTex(1, this.atN, 1); this.use('sprite', { uCam: cam, uA: 0, uN: 1 }); this.inst(b); gl.disable(gl.BLEND); };
     sprites(this.low);

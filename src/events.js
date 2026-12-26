@@ -8,7 +8,7 @@ import { TAU, clamp, rand, pick, dist2, rng } from './util.js';
 
 const FALL = 2.3, INBOUND = 4.6, OPEN = 3.4, STAY = 55;
 export const Events = {
-  newEvents() { this.bst = {}; this.bstL = -99; this.sup = null; this.supN = 0; this.supT = this.cfg.type === 'endless' || this.cfg.attract ? 1e9 : rand(50, 72); },
+  newEvents() { this.civ = []; this.bst = {}; this.bstL = -99; this.sup = null; this.supN = 0; this.supT = this.cfg.type === 'endless' || this.cfg.attract ? 1e9 : rand(50, 72); },
 
   // ---- power-ups
   boosted(k) { const b = this.bst[k]; return !!b && b.t > 0; },
