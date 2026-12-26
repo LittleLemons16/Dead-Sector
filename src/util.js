@@ -25,5 +25,5 @@ export const rand = (a, b) => a + Math.random() * (b - a);
 export const pick = (a) => a[(Math.random() * a.length) | 0];
 export const weighted = (list, w, r = Math.random) => { let t = 0; for (const x of list) t += w(x); let v = r() * t; for (const x of list) { v -= w(x); if (v <= 0) return x; } return list[list.length - 1]; };
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US');
+export const fmt = (n) => n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? +(n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US');
 export const hex = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
