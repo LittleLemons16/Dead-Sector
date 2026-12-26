@@ -34,6 +34,7 @@ const N = {
   // shotguns
   coach: ['Coach Gun', 'Shotgun', 4, 1, 1.8, 2, 1.35, .15, 320, 'shotgun', { pel: 10, noise: 560, kb: 150, rec: 8, shell: 1, pit: .95 }],
   sawtooth: ['Sawtooth', 'Shotgun', 6, 1, 1.6, 5, 1.9, .28, 230, 'shotgun', { pel: 12, noise: 560, kb: 130, rec: 7, shell: 1, pit: 1.1, t: 'Cut short. Very wide spread.' }],
+  livewire: ['Live Wire', 'Shotgun', 8, 1.15, 2.4, 8, 1.7, .13, 380, 'shotgun', { pel: 8, noise: 500, kb: 110, rec: 6, in: { chain: 90 }, pit: 1.35, t: 'A lever-action that fires electricity. It leaps from body to body.' }],
   hayloft: ['Hayloft', 'Shotgun', 10, 1.05, 1.7, 8, 2.2, .13, 360, 'shotgun', { pel: 9, noise: 550, kb: 110, rec: 6, shell: 1 }],
   furnace: ['Furnace 12', 'Shotgun', 14, .95, 1.5, 7, 2.2, .17, 300, 'shotgun', { pel: 9, noise: 560, kb: 90, rec: 6, shell: 1, in: { burn: 60 }, pit: .85, t: 'Incendiary shells.' }],
   slugger: ['Slugger', 'Shotgun', 19, 1.1, 1.5, 6, 2.1, .015, 560, 'shotgun', { noise: 600, pierce: 3, kb: 220, rec: 9, shell: 1, crit: .1, pit: .75, t: 'One heavy slug instead of a spread.' }],

@@ -55,7 +55,13 @@ GUN3D.P_popcorn.muz = [31, 3]; GUN3D.P_coilgun.muz = [46, 3];
 // ---------------------------------------------------------------- shots
 // c main light, d second light, glow: where the gun itself shines (x along the gun, size)
 const FIRE = [[.4, 1.5, 2], [2, 1.5, .4], [.7, 2, .6], [2, .6, 1.5], [2, .45, .3]];
+// Live Wire: not a premium gun, but it has a look and shots of its own too
+ri('livewire', { c: 0x2b3a44, f: 0x6b3f22, wood: 1, L: 13, g: 8, B: 15, r: 1.5, st: 4, si: 0, ac: 0, lh: 15 });
+{ const G = GUN3D.livewire, base = G.f; G.f = (m, a) => { base(m, a); K.met(m); for (let i = 0; i < 5; i++) m.cyl([18.5 + i * 3.3, 0, 3.1], [20 + i * 3.3, 0, 3.1], 2.9 - i * .16, 2.9 - i * .16, 0xc07a34, 14); // copper coils, a glass tube, the lever
+  lamp(m, 24.5, 0, 6.1, 15, .8, .5, 0x7fe4ff); both((s) => lamp(m, 3, s * 1.75, 3.2, 8, .3, 2, 0x7fe4ff)); K.glow(m).cyl([-1, 0, 6.6], [8, 0, 6.6], 1.25, 1.25, 0x9feaff, 10); K.met(m); for (const x of [-1.6, 3, 8]) m.cyl([x, 0, 6.6], [x + 1, 0, 6.6], 1.6, 1.6, 0xc07a34, 12);
+  for (let i = 0; i < 12; i++) { const p = i / 12 * TAU, q = (i + 1) / 12 * TAU; m.cyl([1 + Math.cos(p) * 5, 0, -3.4 + Math.sin(p) * 2.6], [1 + Math.cos(q) * 5, 0, -3.4 + Math.sin(q) * 2.6], .6, .6, 0xc07a34, 6); } both((s) => spike(m, [33, s * 1.6, 3.1], [39.5, s * 3, 3.1], .8, 0xc3ccd2)); }; }
 export const STYLE = {
+  livewire: { k: 'livewire', c: [.5, 1.5, 2.1], d: [1.5, 2, 2.1], glow: [[4, 18], [26, 22]], snd: [.4, .05] },
   mortal: { k: 'mortal', c: [2.1, .22, .18], d: [2, 1.4, 1.2], glow: [[5, 26], [18, 14]], snd: [.4, .04] },
   razorback: { k: 'razorback', c: [2, 1.35, .2], d: [.9, 1.9, .3], glow: [[17, 16], [-8, 14]], snd: [.2, .05] },
   redoubt: { k: 'redoubt', c: [.45, 1.15, 2.1], d: [2, 1.45, .5], glow: [[18, 18], [26, 22]], snd: [.3, .05] },
@@ -78,6 +84,7 @@ export function fired(G, a, g, x, y) {
   else if (k === 'redoubt') { ring(f, x + cs * 8, y + sn * 8, 8, 40, .14, s.d, .7); spray(f, x, y, an, .35, 3, 160, 380, .2, 11, s.d); }
   else if (k === 'overpass') { ring(f, x, y, 14, 120, .35, s.c); at(26, 'flash1', 90, s.c, .1); spray(f, x, y, an, .7, 14, 60, 420, .5, 14, s.c); for (const q of [-1, 1]) spray(f, x, y, an + q * 1.6, .3, 5, 80, 240, .35, 12, s.d); }
   else if (k === 'quadjack') { at(30, 'flash0', 84, s.c.map((v) => v * .6), .08); for (let i = n(f, 9); i--;) { const q = an + rand(-.32, .32), v = rand(120, 460); f.add('smoke' + (i & 1), x, y, 26, Math.cos(q) * v, Math.sin(q) * v, 6, rand(.35, .7), 14, rand(44, 70), .62, .9, 1.1, .34, 0, .6, 3); } spray(f, x, y, an, .4, 14, 160, 560, .5, 8, s.d, 'flake'); }
+  else if (k === 'livewire') { at(28, 'flash1', 70, s.c.map((v) => v * .6), .07); for (let i = n(f, 3); i--;) { const q = an + rand(-.3, .3), d = rand(70, 150); f.bolt(x, y, x + Math.cos(q) * d, y + Math.sin(q) * d, [.45, 1.3, 2], .1); } spray(f, x, y, an, .5, 8, 140, 480, .25, 11, s.d); if (a.human) G.later(.16, () => a.guns && G.gun(a) === g && a.relT <= 0 && G.sfx('rel1', a, .3, 1.25)); }
   else if (k === 'warhorse') { rate = CHORD[(g.sh >> 2) & 3]; for (const q of [-1, 1]) f.add('flame' + (g.sh % 3), x - cs * 12, y - sn * 12, 28, Math.cos(an + q * 1.1) * 150, Math.sin(an + q * 1.1) * 150, 8, .14, 24, 8, 2, .9, .25, .85, .8, 0, 0, an + q * 1.1); if (g.sh % 4 === 0) ring(f, x + cs * 14, y + sn * 14, 10, 62, .26, s.d, .55); }
   else if (k === 'popcorn') { spray(f, x, y, an, .4, 7, 90, 330, .35, 9, FIRE[g.sh % 5]); rate = 1 + (g.sh % 5) * .08; }
   else if (k === 'coilgun') { ring(f, x, y, 12, 90, .22, s.c); ring(f, x, y, 6, 58, .3, s.d); spray(f, x, y, an, .25, 10, 200, 620, .25, 14, s.c); }
@@ -92,6 +99,7 @@ export function drawShot(ad, b, t) {
   else if (k === 'redoubt') { go(1.2, 26, s.c, 0, .8); go(1, 9, [2, 2, 2]); go(.7, 6, s.d, 6); go(.7, 6, s.d, -6); ad('glow', b.x, b.y, 28, 0, 34, 34, s.c, .9); }
   else if (k === 'overpass') { go(1.6, 34, s.c, 0, .8); go(1.4, 12, [2.1, 2, 2.1]); ad('glow', b.x, b.y, 28, 0, 70, 70, s.c, 1); }
   else if (k === 'quadjack') { go(.8, 9, s.c); ad('chip', b.x, b.y, 28, an + ph, 13, 13, s.d, 1); }
+  else if (k === 'livewire') { go(1, 14, s.c, Math.sin(ph * 3 + b.x) * 4, .9); go(.8, 5, s.d, Math.sin(ph * 3 + b.x) * 4); }
   else if (k === 'warhorse') { go(1.2, 20, b.id & 1 ? s.c : [2.1, .5, .12], 0, .9); go(.8, 7, s.d); }
   else if (k === 'popcorn') { const c = FIRE[b.id % 5]; ad('glow', b.x, b.y, 28, 0, 46, 46, c, 1); ad('dot', b.x, b.y, 28, 0, 10, 10, [2, 2, 1.9], 1); go(1.6, 13, c, 0, .8); }
 }
@@ -110,6 +118,7 @@ export function struck(G, s, x, y, an) {
   const f = G.fx, k = s.k, back = an + Math.PI; if (k === 'quadjack') { if (Math.random() < .5 * f.dens) spray(f, x, y, back, .9, 3, 60, 240, .35, 9, s.d, 'chip'); return; }
   f.add('glow', x, y, 28, 0, 0, 0, .1, k === 'overpass' ? 110 : 52, 16, ...s.c, 1, 1);
   if (k === 'mortal') { const r = rand(0, 1); for (let i = 0; i < 6; i++) { const a = r + i * TAU / 6; f.add('streak', x + Math.cos(a) * 15, y + Math.sin(a) * 15, 27, Math.cos(a) * 40, Math.sin(a) * 40, 0, .22, 32, 30, ...s.c, .9, 1, 0, 0, a); } ring(f, x, y, 22, 40, .22, s.c); }
+  else if (k === 'livewire') { if (Math.random() < .5) { const a = rand(0, TAU), d = rand(24, 48); f.bolt(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, [.45, 1.3, 2], .1); } spray(f, x, y, back, .9, 1.5, 80, 260, .22, 9, s.d); }
   else if (k === 'redoubt') { for (let i = n(f, 1.4); i--;) { const a = rand(0, TAU), d = rand(26, 52); f.bolt(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, [.4, 1.1, 2], .1); } spray(f, x, y, back, .9, 2, 80, 260, .25, 10, s.d); }
   else if (k === 'overpass') { ring(f, x, y, 10, 74, .3, s.d); spray(f, x, y, an, .6, 8, 120, 420, .35, 13, s.c); }
   else spray(f, x, y, back, .8, 2, 80, 300, .25, 10, k === 'razorback' ? s.d : s.c);
@@ -119,6 +128,7 @@ export function slain(G, s, x, y) {
   const f = G.fx, k = s.k, now = G.t; if (now - (s.at || -1) < .05 && now >= s.at) return; s.at = now; // a crowd dying at once needs only one
   if (k === 'overpass' || k === 'mortal') { f.add('skull', x, y, 40, rand(-8, 8), -46, 20, k === 'overpass' ? 1 : .6, 24, 44, ...s.c, .9, 1, 0, 0, 0); spray(f, x, y, -H, 1.2, 6, 20, 120, .8, 18, s.c, 'glow', 1); ring(f, x, y, 14, 96, .35, s.c); }
   else if (k === 'razorback') { for (let i = n(f, 5); i--;) { const a = rand(0, TAU), v = rand(60, 150); f.add('flake', x, y, 34, Math.cos(a) * v, Math.sin(a) * v, rand(10, 40), rand(.4, .8), 6, 4, ...(i & 1 ? s.c : s.d), 1, 1, 0, 1, a, 14); } ring(f, x, y, 10, 56, .25, s.d, .6); }
+  else if (k === 'livewire') { ring(f, x, y, 10, 70, .25, s.c, .7); for (let i = n(f, 3); i--;) { const a = rand(0, TAU), d = rand(26, 54); f.bolt(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, [.45, 1.3, 2], .16); } }
   else if (k === 'redoubt') { ring(f, x, y, 12, 90, .3, s.d); spray(f, x, y, 0, Math.PI, 8, 90, 260, .4, 12, s.d); f.light(x, y, 40, 190, [.3, .8, 1.4], .14); }
   else if (k === 'quadjack') { ring(f, x, y, 16, 110, .32, s.c); spray(f, x, y, 0, Math.PI, 12, 90, 320, .6, 11, s.d, 'chip', 2); }
   else if (k === 'warhorse') { for (let i = n(f, 5); i--;) f.add('flame' + (i % 3), x + rand(-10, 10), y + rand(-10, 10), 30, rand(-20, 20), rand(-90, -30), 50, rand(.3, .6), 34, 10, 2, .9, .25, .8, .85, 0, 0, -H); spray(f, x, y, -H, .8, 5, 60, 220, .6, 9, s.d); }

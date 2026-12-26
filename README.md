@@ -7,7 +7,8 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Three soldiers (assault, medic, heavy) who level up in the middle of the fight, each with 21 skills and five abilities, Shock Field among them from the start. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
 - 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Big infected can turn up in any mission. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
-- 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
+- 88 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
+- Live Wire, a lever-action shotgun that fires electricity, is handed to you at level 8.
 - Eight premium guns in the shop, for credits only, from level 35. They cost a fortune, level up with you, and each has its own model, sound and shots.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
