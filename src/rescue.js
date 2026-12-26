@@ -19,7 +19,7 @@ export const Rescue = {
   // Everyone is found or gone: time to leave
   civCheck() { const L = this.civ; if (L.every((c) => c.st === 'lost')) return this.finish(false, 'Nobody made it'); if (!this.exitOn && !L.some((c) => c.st === 'hide')) this.openExit(L.some((c) => c.st === 'lost') ? 'That is everyone we can still help. Get to the pickup.' : this.L[2] || 'That is everyone. Bring them to the pickup.'); },
   freeCiv(c) {
-    c.st = 'follow'; c.lamp.off = true; this.say(`${c.n} is with you`, 'good'); this.sfx('good', c, .8); this.fx.add('ring', c.x, c.y, 8, 0, 0, 0, .4, 16, 120, .5, 1.4, .9, .8, 1); this.noise(c.x, c.y, 760); if (this.civ.filter((q) => q.st !== 'hide').length === 1) this.radio('Ines', this.L[1] || 'That is one. Keep them behind you.'); this.dr.on += .2; for (let k = 0; k < 2; k++) this.pack(4 + (this.lvl / 9 | 0)); this.goalT = 0; this.civCheck();
+    c.st = 'follow'; c.lamp.off = true; this.say(`${c.n} is with you`, 'good'); this.sfx('good', c, .8); this.fx.add('ring', c.x, c.y, 8, 0, 0, 0, .4, 16, 120, .5, 1.4, .9, .8, 1); this.noise(c.x, c.y, 760); if (this.civ.filter((q) => q.st !== 'hide').length === 1) this.radio('Ines', this.L[1] || 'That is one. Keep them behind you.'); this.dr.on += .1; this.pack(5 + (this.lvl / 9 | 0)); this.goalT = 0; this.civCheck();
   },
   hurtCiv(c, v) {
     if (c.st !== 'follow' || this.over || c.inv > 0) return; c.hp -= v; c.fl = 1; c.hitT = 0; this.fx.blood(c.x, c.y, rand(0, TAU), .6); this.sfx('hurt', c, .35, 1.25, .2); if (c.hp > 0) { if (c.hp < c.max * .45 && this.t - (c.warn || -9) > 9) { c.warn = this.t; this.say(`${c.n} is getting hurt`, 'bad'); } return; }

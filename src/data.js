@@ -6,8 +6,10 @@ export const MAXLVL = 100;
 export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
 export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
 // Good gear and skills stack up faster than levels do, so the infected gain a little extra from level 11 on
-const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + late(l) * .036, BITE = (l) => 1 + late(l) * .05;
-export const xpFor = (l) => Math.round(260 * Math.pow(l, 1.55));
+const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + late(l) * .036, BITE = (l) => 1 + late(l) * .036;
+// A won match is worth about MATCH(l) experience. Early levels take half a match, level 10 a whole one, level 20 a match and a half, level 35
+// two and a half, and it keeps growing
+const MATCH = (l) => 420 + 630 * l; export const xpFor = (l) => Math.round(MATCH(l) * (.4 + .06 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
 
 // m: damage and health. With the bonuses and effects each one comes with, every step up is worth about a quarter more
 // w: how often it drops on Normal, out of 100
@@ -29,11 +31,11 @@ export const GUNS = {
   twinjack: { n: 'Twinjack', cls: 'Shotgun', lvl: 7, dmg: 14.5, pel: 13, rof: 2.4, mag: 2, rel: 1.25, spr: .24, rng: 250, noise: 580, snd: 'shotgun', kb: 170, rec: 9, shell: 1 },
   stormgate: { n: 'Stormgate', cls: 'Shotgun', lvl: 16, dmg: 11, pel: 7, rof: 3.5, mag: 22, rel: 2.7, spr: .19, rng: 290, noise: 560, snd: 'shotgun', kb: 60, rec: 4, shell: 1 },
   longlight: { n: 'Longlight', cls: 'Sniper', lvl: 9, dmg: 165, rof: 1.3, mag: 8, rel: 2.3, spr: .004, rng: 950, pierce: 5, noise: 700, snd: 'sniper', kb: 90, rec: 9, crit: .15 },
-  ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 430, rof: .84, mag: 5, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
+  ironrail: { n: 'Ironrail', cls: 'Sniper', lvl: 22, dmg: 330, rof: 1.2, mag: 5, rel: 2.8, spr: 0, rng: 1000, pierce: 99, noise: 560, snd: 'rail', kb: 120, rec: 10, kind: 'rail' },
   mule: { n: 'Mule MG', cls: 'Machine gun', lvl: 4, dmg: 16, rof: 10, mag: 110, rel: 3.5, spr: .065, rng: 600, noise: 560, snd: 'lmg', slow: .10, pierce: 1 },
   gravedigger: { n: 'Gravedigger', cls: 'Machine gun', lvl: 18, dmg: 12, rof: 21, mag: 260, rel: 4.4, spr: .09, rng: 560, noise: 620, snd: 'mini', slow: .22, spin: .7, pierce: 1 },
   cinder: { n: 'Cinder', cls: 'Special', lvl: 10, dmg: 10, rof: 17, mag: 130, rel: 2.8, spr: .14, rng: 235, noise: 300, snd: 'flame', kind: 'flame', pierce: 99 },
-  arc: { n: 'Arc Lance', cls: 'Special', lvl: 14, dmg: 24, rof: 8, mag: 70, rel: 2.4, spr: .1, rng: 330, noise: 280, snd: 'arc', kind: 'arc' },
+  arc: { n: 'Arc Lance', cls: 'Special', lvl: 14, dmg: 20, rof: 8, mag: 70, rel: 2.4, spr: .1, rng: 330, noise: 280, snd: 'arc', kind: 'arc' },
   thumper: { n: 'Thumper', cls: 'Special', lvl: 12, dmg: 120, rof: 1.35, mag: 6, rel: 2.9, spr: .03, rng: 520, noise: 640, snd: 'thump', kind: 'nade', blast: 88, rec: 6 },
   sunspike: { n: 'Sunspike', cls: 'Special', lvl: 20, dmg: 62, rof: 3.7, mag: 26, rel: 2.5, spr: .02, rng: 640, noise: 380, snd: 'plasma', kind: 'plasma', blast: 46 },
 };
@@ -78,11 +80,11 @@ export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], sp
 
 // ---------------------------------------------------------------- classes
 export const CLASSES = {
-  assault: { n: 'Assault', who: 'Juno Vale', line: 'Fast, loud, first through the door.', hp: 1, spd: 1.06, start: 'vanguard',
+  assault: { n: 'Assault', who: 'Juno Vale', line: 'Fast, loud, first through the door.', hp: 1.14, spd: 1.06, start: 'vanguard',
     ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 55% faster, move faster and never reload.' }, { id: 'airstrike', n: 'Fire Mission', sk: 'ab2', cd: 48, d: 'Calls a line of shells down in front of you.' }, { id: 'hotzone', n: 'Hot Zone', cd: 34, sk: 'ab3', d: 'A ring of fire bursts out around you and burns for 7 seconds.' }, { id: 'slow', n: 'Dead Time', cd: 44, sk: 'ab4', d: 'Slows every infected to a crawl for 5 seconds.' }] },
-  medic: { n: 'Medic', who: 'Pax Oduya', line: 'Keeps everyone standing.', hp: .95, spd: 1.02, start: 'wasp',
+  medic: { n: 'Medic', who: 'Pax Oduya', line: 'Keeps everyone standing.', hp: 1.02, spd: 1.02, start: 'wasp',
     ab: [{ id: 'field', n: 'Nano Field', cd: 28, d: 'Drops a healing field for 9 seconds. Infected inside it are slowed.' }, { id: 'purge', n: 'Purge Wave', sk: 'ab2', cd: 40, d: 'A shockwave that throws the horde back, poisons it and heals the squad.' }, { id: 'shot', n: 'Adrenaline Shot', cd: 34, sk: 'ab3', d: 'Heals you by half, then 7 seconds of +35% damage and faster feet.' }, { id: 'plague', n: 'Plague Cloud', cd: 38, sk: 'ab4', d: 'Launches a huge toxic cloud that lasts 8 seconds.' }] },
-  heavy: { n: 'Heavy', who: 'Boone Karras', line: 'Slow to arrive. Slower to leave.', hp: 1.3, spd: .92, start: 'mule',
+  heavy: { n: 'Heavy', who: 'Boone Karras', line: 'Slow to arrive. Slower to leave.', hp: 1.45, spd: .92, start: 'mule',
     ab: [{ id: 'bulwark', n: 'Bulwark', cd: 32, d: 'Plants a shield dome for 9 seconds. Nothing gets in, and shots go out.' }, { id: 'barrage', n: 'Barrage', sk: 'ab2', cd: 42, d: 'Fires 12 homing rockets at the biggest threats.' }, { id: 'stampede', n: 'Stampede', cd: 30, sk: 'ab3', d: 'Charge for 3 seconds. Nothing hurts you and everything in the way goes flying.' }, { id: 'mines', n: 'Minefield', cd: 36, sk: 'ab4', d: 'Scatters 9 mines around you.' }] },
 };
 // [id, name, what one rank does, max rank, stats per rank, points needed in the branch]
@@ -124,12 +126,12 @@ export const ZED = {
   brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1, slam: 1 },
   bulwark: { n: 'Bulwark', hp: 1750, dmg: 44, spd: 74, r: 31, xp: 420, cr: 240, w: 30, atk: 64, at: .8, min: 7, elite: 1, slam: 1, plate: 1, mini: 1 },
   matron: { n: 'Matron', hp: 1650, dmg: 30, spd: 70, r: 28, xp: 420, cr: 240, w: 16, atk: 48, at: .8, min: 7, elite: 1, mini: 1 },
-  limb: { n: 'Arm', hp: 1000, dmg: 30, spd: 0, r: 22, xp: 60, cr: 30, w: 400, atk: 130, at: 1.05, min: 999, sp: 1 },
-  foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 900, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
-  antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 1100, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
-  choir: { n: 'The Choir', hp: 19500, dmg: 26, spd: 40, r: 50, xp: 1400, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
-  dredger: { n: 'The Dredger', hp: 25500, dmg: 26, spd: 74, r: 48, xp: 1700, cr: 1350, w: 160, atk: 96, at: .8, boss: 1 },
-  undertow: { n: 'The Undertow', hp: 26000, dmg: 28, spd: 0, r: 62, xp: 2600, cr: 2200, w: 900, atk: 96, at: 1, boss: 1 },
+  limb: { n: 'Arm', hp: 540, dmg: 30, spd: 0, r: 22, xp: 60, cr: 30, w: 400, atk: 130, at: 1.05, min: 999, sp: 1 },
+  foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 450, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
+  antler: { n: 'Old Antler', hp: 21000, dmg: 18, spd: 128, r: 42, xp: 550, cr: 850, w: 50, atk: 92, at: .6, boss: 1 },
+  choir: { n: 'The Choir', hp: 19500, dmg: 26, spd: 40, r: 50, xp: 700, cr: 1100, w: 200, atk: 88, at: .9, boss: 1 },
+  dredger: { n: 'The Dredger', hp: 25500, dmg: 26, spd: 74, r: 48, xp: 850, cr: 1350, w: 160, atk: 96, at: .8, boss: 1 },
+  undertow: { n: 'The Undertow', hp: 18000, dmg: 28, spd: 0, r: 62, xp: 1300, cr: 2200, w: 900, atk: 96, at: 1, boss: 1 },
 };
 export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger' };
 // Marked infected: an ordinary one with a trait, a coloured ring and better loot
@@ -159,22 +161,22 @@ export const CHAPTERS = [
 ];
 export const MISSIONS = [
   { id: 'm1', sm: 1, ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 45, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
-  { id: 'm2', sm: 1, ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
-  { id: 'm3', sm: 1, ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
-  { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 7, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
-  { id: 'm5', sm: 1, ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 8, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
-  { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 10, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
-  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 11, len: 60, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
-  { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 13, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
-  { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 4, lvl: 14, brief: 'Four breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
-  { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 16, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },
-  { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 5, lvl: 17, brief: 'Five growths in the walls of the lower ward. They have started to sing.' },
-  { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 19, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
-  { id: 'm13', ch: 3, n: 'Stragglers', type: 'rescue', num: 3, lvl: 20, brief: 'The cure has to cross the water, and the last ship is tied up at Saltmouth. Three of its crew are hiding on the docks. Find them and walk them out.' },
-  { id: 'm14', ch: 3, n: 'Low Tide', type: 'nests', num: 4, lvl: 22, brief: 'The tide went out and left four growths along the quay. Nothing sails while they are breathing.' },
-  { id: 'm15', ch: 3, n: 'Harbour Lights', type: 'escape', num: 4, lvl: 23, brief: 'The channel is black. Light the four beacons so the ship can steer out, then get back to the pickup.' },
-  { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 25, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
-  { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 26, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
+  { id: 'm2', sm: 1, ch: 0, n: 'Dead Letter', type: 'nests', lvl: 2, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
+  { id: 'm3', sm: 1, ch: 0, n: 'Long Haul', type: 'escort', lvl: 4, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
+  { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 5, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
+  { id: 'm5', sm: 1, ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 6, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
+  { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 8, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
+  { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 9, len: 60, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
+  { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 10, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
+  { id: 'm9', ch: 2, n: 'Going Down', type: 'escape', num: 4, lvl: 11, brief: 'Four breakers stand between you and the lower floors of Site Seven. The lights are on. Nobody turned them on.' },
+  { id: 'm10', ch: 2, n: 'Chain of Custody', type: 'escort', lvl: 12, brief: 'The rover carries the original culture. If it dies in here, there is no cure. Walk it out.' },
+  { id: 'm11', ch: 2, n: 'Sterile Field', type: 'nests', num: 4, lvl: 13, brief: 'Four growths in the walls of the lower ward. They have started to sing.' },
+  { id: 'm12', ch: 2, n: 'The Choir', type: 'boss', boss: 'choir', lvl: 14, brief: 'Eleven researchers locked themselves in on the first night. They are still in there. They are one thing now.' },
+  { id: 'm13', ch: 3, n: 'Stragglers', type: 'rescue', num: 3, lvl: 15, brief: 'The cure has to cross the water, and the last ship is tied up at Saltmouth. Three of its crew are hiding on the docks. Find them and walk them out.' },
+  { id: 'm14', ch: 3, n: 'Low Tide', type: 'nests', num: 3, lvl: 16, brief: 'The tide went out and left three growths along the quay. Nothing sails while they are breathing.' },
+  { id: 'm15', ch: 3, n: 'Harbour Lights', type: 'escape', num: 4, lvl: 17, brief: 'The channel is black. Light the four beacons so the ship can steer out, then get back to the pickup.' },
+  { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 18, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
+  { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 19, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
 ];
 // How fast the infected walk at a level: slow at first, full speed from level 14
 export const PACE = (l) => Math.min(1, .74 + l * .019);
@@ -186,8 +188,8 @@ export const AMMOC = [60, 70]; // price of a full load of ammo: a fixed part, an
 export const CRATES = {
   steel: { s: 'Steel', w: 45, f: [58, 33, 9, 0, 0, 0], col: [0x73787b, 0xd6dadb] },
   titanium: { s: 'Titanium', w: 20, f: [22, 46, 29, 3, 0, 0], col: [0x8fa6b3, 0x3fa9d8] },
-  molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [1600, 1600], col: [0x4c6a52, 0x7fd08a] },
-  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [3200, 3200], col: [0x35598c, 0x7db8ff] },
+  molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [2500, 2500], col: [0x4c6a52, 0x7fd08a] },
+  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [5000, 5000], col: [0x35598c, 0x7db8ff] },
   neodymium: { s: 'Neodymium', w: 5.5, f: [0, 0, 54, 38, 7.5, .5], col: [0x5f3f8c, 0xc79bff] },
   promethium: { s: 'Promethium', w: 3.1, f: [0, 0, 25, 57, 16.5, 1.5], col: [0x9c5424, 0xffb14d] },
   thulium: { s: 'Thulium', w: 1, f: [0, 0, 0, 58, 37, 5], col: [0x8c2a2a, 0xff8a7a] },

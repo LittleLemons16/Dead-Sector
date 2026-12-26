@@ -16,8 +16,8 @@ const N = {
   mosquito: ['Mosquito', 'SMG', 9, .95, 14, 48, 1.4, .07, 420, 'smg', { noise: 95, pit: 1.6, crit: .06, t: 'Built-in suppressor. Sleeping infected stay asleep.' }],
   tallow: ['Tallow .45', 'SMG', 11, 1.05, 8.5, 36, 1.6, .06, 430, 'pistol', { noise: 400, kb: 60, pit: .8, t: 'Slow, heavy rounds that shove.' }],
   buzzcut: ['Buzzcut', 'SMG', 16, 1.05, 22, 66, 1.7, .13, 340, 'smg', { noise: 430, pit: 1.4 }],
-  switchblade: ['Switchblade', 'SMG', 21, 1.05, 4, 54, 1.5, .035, 480, 'smg', { noise: 410, burst: 4, pit: 1.1, t: 'Four-round bursts, tight and fast.' }],
-  locust: ['Locust', 'SMG', 27, .9, 13, 45, 1.8, .09, 410, 'smg', { noise: 370, in: { venom: 55 }, pit: .9, t: 'Poison rounds. The rot spreads when they die.' }],
+  switchblade: ['Switchblade', 'SMG', 21, 1.18, 4, 54, 1.5, .035, 480, 'smg', { noise: 410, burst: 4, pit: 1.1, t: 'Four-round bursts, tight and fast.' }],
+  locust: ['Locust', 'SMG', 27, 0.86, 13, 45, 1.8, .09, 410, 'smg', { noise: 370, in: { venom: 55 }, pit: .9, t: 'Poison rounds. The rot spreads when they die.' }],
   razorback: ['Razorback', 'SMG', 33, 1, 14, 48, 1.7, .06, 500, 'rifle', { noise: 440, pierce: 2, pit: 1.35 }],
   cicada: ['Cicada', 'SMG', 41, 1.05, 18, 90, 2.3, .09, 430, 'smg', { noise: 420, in: { frenzy: 4 }, pit: 1.1, t: 'Speeds up with every kill.' }],
   // rifles
@@ -26,7 +26,7 @@ const N = {
   corsair: ['Corsair', 'Rifle', 10, 1.05, 8, 40, 2, .055, 560, 'rifle', { noise: 500, rec: 2, pit: .85 }],
   longmarch: ['Longmarch', 'Rifle', 15, 1.1, 3.3, 12, 1.9, .01, 780, 'heavy', { noise: 540, pierce: 2, crit: .1, rec: 4 }],
   tusk: ['Tusk .50', 'Rifle', 19, 1.05, 5, 18, 2.2, .04, 600, 'heavy', { noise: 580, kb: 120, rec: 4, pit: .8, t: 'Hits hard enough to knock infected back.' }],
-  cloudburst: ['Cloudburst', 'Rifle', 23, 1.1, 1.9, 60, 2, .05, 580, 'rifle', { noise: 500, burst: 8, pit: 1.15, t: 'Eight-round bursts.' }],
+  cloudburst: ['Cloudburst', 'Rifle', 23, 1.22, 1.9, 60, 2, .05, 580, 'rifle', { noise: 500, burst: 8, pit: 1.15, t: 'Eight-round bursts.' }],
   coldsnap: ['Coldsnap', 'Rifle', 28, .92, 8.5, 34, 1.9, .045, 580, 'rifle', { noise: 420, in: { frost: 12 }, pit: 1.3, t: 'Chills, then freezes solid.' }],
   palisade: ['Palisade', 'Rifle', 32, 1, 9, 75, 2.8, .055, 600, 'rifle', { noise: 500, pierce: 1, slow: .05, pit: .9 }],
   redoubt: ['Redoubt', 'Rifle', 37, 1.05, 7.4, 30, 1.8, .03, 640, 'heavy', { noise: 520, in: { exec: 55 }, pit: 1.1, t: 'Finishes off the badly wounded.' }],
@@ -39,14 +39,14 @@ const N = {
   furnace: ['Furnace 12', 'Shotgun', 14, .95, 1.5, 7, 2.2, .17, 300, 'shotgun', { pel: 9, noise: 560, kb: 90, rec: 6, shell: 1, in: { burn: 60 }, pit: .85, t: 'Incendiary shells.' }],
   slugger: ['Slugger', 'Shotgun', 19, 1.1, 1.5, 6, 2.1, .015, 560, 'shotgun', { noise: 600, pierce: 3, kb: 220, rec: 9, shell: 1, crit: .1, pit: .75, t: 'One heavy slug instead of a spread.' }],
   mauler: ['Mauler', 'Shotgun', 25, 1, 4.2, 20, 2.6, .2, 280, 'shotgun', { pel: 8, noise: 580, kb: 60, rec: 4, shell: 1, pit: 1.2 }],
-  frostbite: ['Frostbite', 'Shotgun', 31, .92, 2, 9, 2.1, .18, 300, 'shotgun', { pel: 9, noise: 500, kb: 70, rec: 5, shell: 1, in: { frost: 22 }, pit: 1.35, t: 'Freezes a whole crowd at close range.' }],
+  frostbite: ['Frostbite', 'Shotgun', 31, 0.86, 2, 9, 2.1, .18, 300, 'shotgun', { pel: 9, noise: 500, kb: 70, rec: 5, shell: 1, in: { frost: 22 }, pit: 1.35, t: 'Freezes a whole crowd at close range.' }],
   quadjack: ['Quadjack', 'Shotgun', 36, 1.1, 3, 4, 1.7, .22, 270, 'shotgun', { pel: 14, noise: 640, kb: 190, rec: 10, shell: 1, pit: .8, t: 'Four barrels, four trigger pulls.' }],
   thunderhead: ['Thunderhead', 'Shotgun', 44, 1, 2.6, 12, 2.3, .16, 340, 'shotgun', { pel: 10, noise: 620, kb: 100, rec: 6, shell: 1, in: { chain: 22 }, t: 'Every blast can throw lightning.' }],
   // snipers
   deerfield: ['Deerfield', 'Sniper', 5, 1, 1.1, 5, 2.1, .006, 900, 'sniper', { noise: 640, pierce: 3, kb: 70, rec: 7, crit: .12, pit: 1.1 }],
   whisper: ['Whisper', 'Sniper', 13, .95, 1.3, 7, 2, .004, 880, 'sniper', { noise: 110, pierce: 3, rec: 6, crit: .2, pit: 1.6, t: 'Suppressed. Kills without waking the rest.' }],
   needle: ['Needle', 'Sniper', 17, 1, 2.6, 12, 2.2, .008, 860, 'heavy', { noise: 580, pierce: 4, rec: 5, crit: .12, pit: 1.25 }],
-  broadside: ['Broadside', 'Sniper', 26, 1.1, .75, 5, 2.7, .003, 1000, 'sniper', { noise: 760, pierce: 9, kb: 200, rec: 12, crit: .15, pit: .75, slow: .06 }],
+  broadside: ['Broadside', 'Sniper', 26, 1.1, .95, 5, 2.7, .003, 1000, 'sniper', { noise: 760, pierce: 9, kb: 200, rec: 12, crit: .15, pit: .75, slow: .06 }],
   vigil: ['Vigil', 'Sniper', 29, 1.05, 1.1, 10, 2.2, .008, 920, 'sniper', { noise: 640, burst: 2, pierce: 4, rec: 6, crit: .15, pit: 1.2, t: 'Fires two rounds at a time.' }],
   overpass: ['Overpass', 'Sniper', 35, 1, 1, 6, 2.4, .003, 1000, 'sniper', { noise: 660, pierce: 6, rec: 8, crit: .15, in: { giant: 35 }, pit: .9, t: 'Made for Brutes and bosses.' }],
   lance: ['Lance', 'Sniper', 40, 1.15, 1, 7, 2.5, 0, 1000, 'rail', { noise: 540, pierce: 99, kb: 100, rec: 8, kind: 'rail', pit: 1.2, t: 'A rail bolt that passes through everything.' }],
@@ -63,9 +63,9 @@ const N = {
   // launchers
   backhand: ['Backhand', 'Launcher', 11, 1.05, .9, 1, 1.15, .01, 700, 'thump', { noise: 660, kind: 'rocket', blast: 100, rec: 8, pit: .8, t: 'One rocket at a time.' }],
   hailstone: ['Hailstone', 'Launcher', 17, .92, 1.5, 6, 2.8, .03, 520, 'thump', { noise: 520, kind: 'nade', blast: 92, rec: 5, in: { frost: 45 }, pit: 1.3, t: 'Grenades that freeze.' }],
-  swarmer: ['Swarmer', 'Launcher', 25, 1, .8, 16, 2.9, .3, 720, 'thump', { noise: 600, kind: 'rocket', burst: 4, home: 1, blast: 62, rec: 3, pit: 1.4, t: 'Four small missiles that chase their targets.' }],
+  swarmer: ['Swarmer', 'Launcher', 25, 1.1, .8, 16, 2.9, .3, 720, 'thump', { noise: 600, kind: 'rocket', burst: 4, home: 1, blast: 62, rec: 3, pit: 1.4, t: 'Four small missiles that chase their targets.' }],
   sledge: ['Sledge', 'Launcher', 31, 1.1, .85, 4, 3.2, .01, 760, 'thump', { noise: 720, kind: 'rocket', blast: 125, rec: 10, slow: .1, pit: .65 }],
-  popcorn: ['Popcorn', 'Launcher', 36, 1, 4.6, 24, 3, .11, 480, 'thump', { noise: 620, kind: 'nade', blast: 58, rec: 3, pit: 1.6, t: 'Full-auto baby grenades.' }],
+  popcorn: ['Popcorn', 'Launcher', 36, 1.18, 4.6, 24, 3, .11, 480, 'thump', { noise: 620, kind: 'nade', blast: 58, rec: 3, pit: 1.6, t: 'Full-auto baby grenades.' }],
   doorbell: ['Doorbell', 'Launcher', 42, 1.05, 1.5, 8, 3.1, .02, 760, 'thump', { noise: 700, kind: 'rocket', blast: 100, rec: 7, in: { ram: 40 }, slow: .1, pit: .75, t: 'Rockets that stun whatever survives.' }],
   // special weapons
   prism: ['Prism', 'Special', 15, .95, 14, 80, 2.2, .01, 560, 'zap', { noise: 220, kind: 'beam', pierce: 2, bc: [2, .35, .3], pit: 1.5, t: 'A cutting beam. No travel time.' }],
@@ -73,12 +73,12 @@ const N = {
   bilegun: ['Bile Gun', 'Special', 22, .62, 15, 120, 2.8, .13, 250, 'flame', { noise: 260, kind: 'acid', pierce: 99, in: { venom: 80 }, pit: .7, t: 'Sprays poison that spreads from body to body.' }],
   ripper: ['Ripper', 'Special', 24, 1, 2.4, 14, 2.5, .02, 1150, 'rel1', { noise: 360, kind: 'saw', pierce: 7, bnc: 3, kb: 50, rec: 4, pit: .8, t: 'Saw blades that bounce off walls.' }],
   coilgun: ['Coilgun', 'Special', 27, 1, 2.6, 12, 2.4, .005, 900, 'rail', { noise: 440, kind: 'rail', pierce: 99, kb: 60, rec: 5, pit: 1.7, t: 'A fast, light rail gun.' }],
-  stormcaller: ['Stormcaller', 'Special', 33, 1, 6, 60, 2.6, .1, 380, 'arc', { noise: 320, kind: 'arc', jump: 6, pit: .75, t: 'Lightning that jumps six times.' }],
+  stormcaller: ['Stormcaller', 'Special', 33, 0.78, 6, 60, 2.6, .1, 380, 'arc', { noise: 320, kind: 'arc', jump: 6, pit: .75, t: 'Lightning that jumps six times.' }],
   heatray: ['Heat Ray', 'Special', 35, .92, 16, 110, 2.6, .01, 600, 'zap', { noise: 260, kind: 'beam', pierce: 3, bc: [2.2, 1.1, .3], in: { burn: 45 }, pit: 1, t: 'A beam that sets things alight.' }],
   buzzsaw: ['Buzzsaw', 'Special', 38, 1.05, 4.4, 24, 2.8, .05, 1200, 'rel1', { noise: 420, kind: 'saw', pierce: 9, bnc: 4, kb: 40, rec: 3, pit: 1.2, t: 'More blades, more bounces.' }],
   inferno: ['Inferno', 'Special', 40, 1.05, 20, 200, 3.2, .16, 270, 'flame', { noise: 340, kind: 'flame', pierce: 99, slow: .08, pit: .85 }],
-  starfall: ['Starfall', 'Special', 46, 1.05, 5, 36, 2.6, .03, 660, 'plasma', { noise: 420, kind: 'plasma', blast: 52, pit: .9 }],
-  undertow: ['Undertow', 'Special', 48, 1, 1.5, 9, 2.7, .01, 620, 'plasma', { noise: 460, kind: 'plasma', blast: 84, in: { pull: 100 }, rec: 6, pit: .55, t: 'Drags the crowd in, then bursts.' }],
+  starfall: ['Starfall', 'Special', 46, 1.24, 5, 36, 2.6, .03, 660, 'plasma', { noise: 420, kind: 'plasma', blast: 52, pit: .9 }],
+  undertow: ['Undertow', 'Special', 48, 1.18, 1.5, 9, 2.7, .01, 620, 'plasma', { noise: 460, kind: 'plasma', blast: 84, in: { pull: 100 }, rec: 6, pit: .55, t: 'Drags the crowd in, then bursts.' }],
 };
 export const curve = (l) => 94 + 6.6 * Math.min(l, 20) + 1.6 * Math.max(0, l - 20);
 export const MORE = {};
@@ -92,14 +92,14 @@ for (const id in N) {
 export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Black', d: 'The best there is. +65% damage, +10% fire rate, +20% magazine, +5% critical chance and one more effect.', da: 'The best there is. +35% health and armour, and one more effect.', dmg: 1.65, rof: 1.1, mag: 1.2, crit: .05, arm: 1.35, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +30% damage, +8% fire rate, +20% magazine and one more effect.', dmg: 1.3, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }, { n: 'Premium', d: 'Built to order. +25% damage, +10% fire rate and +25% magazine. It levels up with the soldier who carries it.', dmg: 1.25, rof: 1.1, mag: 1.25, crit: .05, c: '#e3b34c' }];
 // Guns only the shop sells, for credits. fx: built-in effects, s: which stats it comes with, always near the top of their range
 export const PREMLVL = 35, PREMIUM = {
-  mortal: { n: 'Widowmaker', c: 400000, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
-  razorback: { n: 'Hornet Queen', c: 500000, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
-  redoubt: { n: 'Kingsguard', c: 600000, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
-  overpass: { n: 'Long Goodbye', c: 700000, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
-  quadjack: { n: 'Four Winds', c: 800000, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
-  warhorse: { n: 'Iron Choir', c: 950000, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
-  popcorn: { n: 'New Year', c: 1200000, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
-  coilgun: { n: 'Skyline', c: 1500000, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
+  mortal: { n: 'Widowmaker', c: 800000, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
+  razorback: { n: 'Hornet Queen', c: 1000000, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
+  redoubt: { n: 'Kingsguard', c: 1200000, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
+  overpass: { n: 'Long Goodbye', c: 1400000, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
+  quadjack: { n: 'Four Winds', c: 1600000, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
+  warhorse: { n: 'Iron Choir', c: 1900000, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
+  popcorn: { n: 'New Year', c: 2400000, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
+  coilgun: { n: 'Skyline', c: 3000000, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
 };
 
 // Special ammunition. Uses the same stock, each with a drawback.

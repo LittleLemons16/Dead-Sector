@@ -4,7 +4,7 @@ import { save } from './items.js';
 import { C, WALL } from './map.js';
 import { TAU, clamp, rand, pick, dist2, angDiff, turnTo } from './util.js';
 
-const OPEN = 11, REACH = 138, MINI = ['bulwark', 'matron'];
+const OPEN = 14, REACH = 138, MINI = ['bulwark', 'matron'];
 export const Giants = {
   // ---- one big infected somewhere in the mission
   // Rare the first time through a mission on Normal
