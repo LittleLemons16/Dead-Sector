@@ -92,14 +92,14 @@ for (const id in N) {
 export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Black', d: 'Only in Nightmare Crates. One more effect, +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +42% damage, +8% fire rate, +20% magazine and one more effect.', dmg: 1.42, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }, { n: 'Premium', d: 'Built to order. +36% damage, +10% fire rate and +25% magazine. It levels up with the soldier who carries it.', dmg: 1.36, rof: 1.1, mag: 1.25, crit: .05, c: '#e3b34c' }];
 // Guns only the shop sells, for credits. fx: built-in effects, s: which stats it comes with, always near the top of their range
 export const PREMLVL = 35, PREMIUM = {
-  mortal: { n: 'Widowmaker', c: 250000, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
-  razorback: { n: 'Hornet Queen', c: 320000, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
-  redoubt: { n: 'Kingsguard', c: 380000, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
-  overpass: { n: 'Long Goodbye', c: 420000, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
-  quadjack: { n: 'Four Winds', c: 480000, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
-  warhorse: { n: 'Iron Choir', c: 560000, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
-  popcorn: { n: 'New Year', c: 700000, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
-  coilgun: { n: 'Skyline', c: 900000, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
+  mortal: { n: 'Widowmaker', c: 400000, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
+  razorback: { n: 'Hornet Queen', c: 500000, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
+  redoubt: { n: 'Kingsguard', c: 600000, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
+  overpass: { n: 'Long Goodbye', c: 700000, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
+  quadjack: { n: 'Four Winds', c: 800000, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
+  warhorse: { n: 'Iron Choir', c: 950000, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
+  popcorn: { n: 'New Year', c: 1200000, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
+  coilgun: { n: 'Skyline', c: 1500000, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
 };
 
 // Special ammunition. Free to use, each with a price.

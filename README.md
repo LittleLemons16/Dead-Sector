@@ -5,16 +5,17 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 ## What is in it
 
 - Three soldiers (assault, medic, heavy) who level up in the middle of the fight, each with 21 skills and four abilities. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
-- 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Big infected can turn up in any mission. Plus a daily mission and endless waves with perks.
+- 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Every mission ends with a boss. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - 88 guns in eight kinds and six rarity tiers, plus Redline versions and a Black version of every gun that only comes from Nightmare Crates, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - A Collection with every gun in every rarity and version, its numbers and where to get it. Crates show their odds.
+- Weapons and armour come only from crates. The boss at the end of a mission drops them, and the shop sells the first three kinds at a price that grows with your level. Harder missions drop more and better ones.
 - Eight premium guns in the shop, for credits only, from level 35. They cost a fortune, level up with you, and each has its own model, sound and shots.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
 - Twelve kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves with surprises: lights out, only runners, double credits and more.
-- Goals that pay credits and crates, a guide to every infected, and your records.
+- Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. The harder ones add random twists such as blackout or acid rain, and the top two have gear found nowhere else. Soldiers go to level 100.
 - Take a special effect out of one gun or piece of armour and fit it to another.
 - Three contracts at a time, and a weekly event with its own rule.

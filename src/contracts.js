@@ -20,17 +20,17 @@ const JOBS = {
 export const conText = (j) => JOBS[j.t][2](j);
 function make(ban) {
   const K = Object.keys(JOBS).filter((k) => !ban.includes(k)); let v = Math.random() * K.reduce((a, k) => a + JOBS[k][0], 0), t = K[0]; for (const k of K) if ((v -= JOBS[k][0]) <= 0) { t = k; break; }
-  const j = { t, h: 0, ...JOBS[t][1]() }, l = top(); j.pay = { cr: Math.round((350 + l * 110) * j.d / 10) * 10, sc: Math.round((20 + l * 5) * j.d), [j.d >= 1.3 ? 'military' : 'field']: 1 }; return j;
+  const j = { t, h: 0, ...JOBS[t][1]() }, l = top(); j.pay = { cr: Math.round((650 + l * 130) * j.d / 10) * 10, sc: Math.round((30 + l * 6) * j.d) }; return j;
 }
-export function contracts() { const L = save.con = (Array.isArray(save.con) ? save.con : []).filter((j) => j && JOBS[j.t] && j.pay && (j.t !== 'kill' || ZED[j.k])); while (L.length < 3) L.push(make(L.map((j) => j.t))); return L; }
+export function contracts() { const L = save.con = (Array.isArray(save.con) ? save.con : []).filter((j) => j && JOBS[j.t] && j.pay && (j.t !== 'kill' || ZED[j.k])); for (const { pay } of L) for (const [k, v] of [['field', 350], ['military', 1400]]) if (pay[k]) { pay.cr += v; delete pay[k]; } while (L.length < 3) L.push(make(L.map((j) => j.t))); return L; }
 export const conReady = () => contracts().filter((j) => j.h >= j.n).length;
 export function conSwap(i) { const L = contracts(); if (L[i].h < L[i].n) L[i] = make(L.map((j) => j.t)); }
-export function conClaim(i) { const L = contracts(), j = L[i]; if (!j || j.h < j.n) return null; save.cr += j.pay.cr; save.sc += j.pay.sc; for (const k of ['field', 'military']) if (j.pay[k]) save.crates[k] += j.pay[k]; save.st.con = (save.st.con || 0) + 1; L[i] = make(L.map((q) => q.t)); return j.pay; }
+export function conClaim(i) { const L = contracts(), j = L[i]; if (!j || j.h < j.n) return null; save.cr += j.pay.cr; save.sc += j.pay.sc; save.st.con = (save.st.con || 0) + 1; L[i] = make(L.map((q) => q.t)); return j.pay; }
 
 export const Contracts = {
   conAdd(t, k, n = 1) { if (this.cfg.attract || !save.con || !save.con.length) return; for (const j of save.con) if (j.t === t && (j.k === undefined || j.k === k) && j.h < j.n) { j.h = Math.min(j.n, j.h + n); if (j.h >= j.n) { this.say('Contract done: ' + conText(j), 'good'); this.sfx('good', this.p, .6); } } },
   conKill(z, o) {
-    const D = ZED[z.k]; this.conAdd('kill', z.k); if (D.boss) this.conAdd('boss'); if (D.boss || D.elite) this.conAdd('big'); if (!o.a || !o.a.human) return;
+    const D = ZED[z.k]; this.conAdd('kill', z.k); if (D.boss || z.end) this.conAdd('boss'); if (D.boss || D.elite) this.conAdd('big'); if (!o.a || !o.a.human) return;
     if (o.kind === 'blast') this.conAdd('boom'); if (o.crit) this.conAdd('crit'); if (o.g && o.g.g && !o.tur) this.conAdd('cls', o.g.g.cls);
   },
   conEnd() { const c = this.cfg; if (c.type === 'endless') return; this.conAdd('type', c.type); if (!this.stats.downs) this.conAdd('clean'); if (this.stats.main === undefined && c.week !== 'arms') this.conAdd('side'); },

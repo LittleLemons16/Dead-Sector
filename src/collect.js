@@ -30,7 +30,7 @@ export const Collect = {
     const g = GUNS[k], from = Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
     if (v === 2) return `Only in Nightmare Crates, won on Nightmare and harder. Every one holds a Black gun. ${pct(shares(CRATES.nightmare.first)[r])} of those are ${RAR[r].n}.`;
     if (v === 3) return 'Only on Extinction and Zero Hour, and only Epic or better.';
-    const q = `Turns up from level ${v ? Math.max(12, from) : from}, in missions and crates.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${pct(shares(RAR.map((x) => x.w))[r])} of what drops on Normal is ${RAR[r].n}.`;
+    const q = `Turns up from level ${v ? Math.max(12, from) : from}, in crates from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${pct(shares(CRATES.field.first)[r])} of what a Field Crate holds is ${RAR[r].n}.`;
   },
   gcls(c) { this.gc = c; this.hq(); }, gun(k) { this.gg = k; this.keepScroll(() => this.hq()); },
   gver(v) { this.gv = +v; this.keepScroll(() => this.hq()); }, grar(r) { this.gr = +r; this.keepScroll(() => this.hq()); }, glvl(i) { this.gl = +i; this.keepScroll(() => this.hq()); },
