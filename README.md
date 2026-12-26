@@ -10,7 +10,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Ammo is bought with credits, one stock for each kind of gun: tap an equipped gun in Loadout to buy more. Sidearms never run out.
 - 88 guns in eight kinds and six rarity tiers, plus Redline versions and a Black version of every gun and armour set, the best gear in the game, that only comes from Black Strongboxes, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - A Collection with every gun in every rarity and version, its numbers and where to get it. Strongboxes show their odds.
-- Weapons and armour come only from strongboxes, one item in each. There are nine kinds, from Steel to Black. The boss at the end of a mission drops them, and the shop sells the first four kinds at a price that grows with your level. Harder missions drop more.
+- Weapons and armour come only from strongboxes, one item in each. There are nine kinds, from Steel to Black. The boss at the end of a mission drops them, and the shop sells only Molybdenum and Iridium, at a high price that grows with your level. Harder missions drop more.
 - Eight premium guns in the shop, for credits only, from level 35. They cost a fortune, level up with you, and each has its own model, sound and shots.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.

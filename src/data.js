@@ -184,10 +184,10 @@ export const AMMOC = [60, 70]; // price of a full load of ammo: a fixed part, an
 // Strongboxes hold one item each. w: how often a boss drops that kind, out of 100. f: chances for the item inside, Standard, Tuned,
 // Rare, Epic, Legendary, Relic. c: shop price at level 0, and what each level adds; the others only come from bosses
 export const CRATES = {
-  steel: { s: 'Steel', w: 45, f: [58, 33, 9, 0, 0, 0], c: [200, 200], col: [0x73787b, 0xd6dadb] },
-  titanium: { s: 'Titanium', w: 20, f: [22, 46, 29, 3, 0, 0], c: [400, 400], col: [0x8fa6b3, 0x3fa9d8] },
-  molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [800, 800], col: [0x4c6a52, 0x7fd08a] },
-  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [1500, 1500], col: [0x35598c, 0x7db8ff] },
+  steel: { s: 'Steel', w: 45, f: [58, 33, 9, 0, 0, 0], col: [0x73787b, 0xd6dadb] },
+  titanium: { s: 'Titanium', w: 20, f: [22, 46, 29, 3, 0, 0], col: [0x8fa6b3, 0x3fa9d8] },
+  molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [1600, 1600], col: [0x4c6a52, 0x7fd08a] },
+  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [3200, 3200], col: [0x35598c, 0x7db8ff] },
   neodymium: { s: 'Neodymium', w: 5.5, f: [0, 0, 54, 38, 7.5, .5], col: [0x5f3f8c, 0xc79bff] },
   promethium: { s: 'Promethium', w: 3.1, f: [0, 0, 25, 57, 16.5, 1.5], col: [0x9c5424, 0xffb14d] },
   thulium: { s: 'Thulium', w: 1, f: [0, 0, 0, 58, 37, 5], col: [0x8c2a2a, 0xff8a7a] },
