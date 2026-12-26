@@ -102,7 +102,7 @@ export const PREMLVL = 35, PREMIUM = {
   coilgun: { n: 'Skyline', c: 1500000, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
 };
 
-// Special ammunition. Free to use, each with a price.
+// Special ammunition. Uses the same stock, each with a drawback.
 export const AMMO = {
   ball: { n: 'Standard', d: 'No frills, no drawbacks.', lvl: 1, s: {} }, hollow: { n: 'Hollow Point', d: '+35% critical damage, +4% critical chance, -8% damage.', lvl: 4, s: { critd: 35, crit: 4, dmg: -8 } }, ap: { n: 'Armour Piercing', d: 'Goes through 2 more bodies. -6% damage.', lvl: 8, s: { pierce: 2, dmg: -6 } },
   hot: { n: 'Incendiary', d: 'Sets infected on fire. -10% magazine.', lvl: 12, s: { mag: -10 }, fx: { burn: 30 } }, cold: { n: 'Cryo Tip', d: 'Chills and can freeze. -10% damage.', lvl: 17, s: { dmg: -10 }, fx: { frost: 8 } }, tox: { n: 'Toxic', d: 'Poison that spreads on death. -8% fire rate.', lvl: 22, s: { rof: -8 }, fx: { venom: 35 } },

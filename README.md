@@ -7,6 +7,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Three soldiers (assault, medic, heavy) who level up in the middle of the fight, each with 21 skills and four abilities. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
 - 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Every mission ends with a boss. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
+- Ammo is bought with credits, one stock for each kind of gun. Sidearms never run out.
 - 88 guns in eight kinds and six rarity tiers, plus Redline versions and a Black version of every gun and armour set, the best gear in the game, that only comes from Black Crates, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - A Collection with every gun in every rarity and version, its numbers and where to get it. Crates show their odds.
 - Weapons and armour come only from crates. The boss at the end of a mission drops them, and the shop sells the first three kinds at a price that grows with your level. Harder missions drop more and better ones.
