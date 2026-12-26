@@ -211,7 +211,7 @@ export const CLASSLOOK = {
 const BASE = Object.fromEntries(Object.entries(CLASSLOOK).map(([k, v]) => [k, { ...v }]));
 // Colour a soldier by the armour sets they wear.
 export function dress(cls, E = {}) {
-  const c = (it) => it ? SETS[it.k === undefined ? Math.max(0, Math.min(3, it.l / 12 | 0)) : it.k] : null, L = CLASSLOOK[cls], B = BASE[cls], v = c(E.vest), h = c(E.helmet), p = c(E.pants); Object.assign(L, B); L.sp = v ? [.9, 1, 1.12, 1.26][v.sh] : 1;
+  const c = (it) => { if (!it) return null; const s = SETS[it.k === undefined ? Math.max(0, Math.min(3, it.l / 12 | 0)) : it.k]; return it.v ? { n: s.n + 'B', sh: s.sh, c: 0x2a2c31 } : s; }, L = CLASSLOOK[cls], B = BASE[cls], v = c(E.vest), h = c(E.helmet), p = c(E.pants); Object.assign(L, B); L.sp = v ? [.9, 1, 1.12, 1.26][v.sh] : 1;
   if (v) { L.plate = v.c; L.pack = shade(v.c, .62); } if (h) L.helm = shade(h.c, 1.08); if (p) L.cloth = shade(p.c, .72); return [v, h, p].map((s) => s ? s.n : '').join();
 }
 const helmet = (h, L, cls) => {

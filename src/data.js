@@ -183,14 +183,13 @@ export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nest
 export const CRATES = {
   field: { n: 'Field Crate', c: [400, 380], d: 'Two items of any kind.', n2: 2, first: [50, 30, 15, 4, .9, .1], rest: [50, 30, 15, 4, .9, .1] },
   military: { n: 'Military Crate', c: [900, 850], d: 'Three items. One is Rare or better.', n2: 3, first: [0, 0, 76, 20, 3.6, .4], rest: [30, 36, 25, 7.5, 1.3, .2] },
-  black: { n: 'Black Crate', c: [2400, 2200], d: 'Three items. One is Epic or better.', n2: 3, first: [0, 0, 0, 80, 17.5, 2.5], rest: [0, 35, 42, 18, 4.4, .6] },
-  nightmare: { n: 'Nightmare Crate', d: 'A Black gun and one more item.', n2: 2, first: [0, 0, 55, 31, 11.5, 2.5], rest: [0, 0, 62, 29, 7.8, 1.2] },
+  black: { n: 'Black Crate', d: 'A Black gun or Black armour, and one more item.', n2: 2, first: [0, 0, 0, 62, 30, 8], rest: [0, 0, 55, 33, 10, 2] },
 };
-export const CTIER = { field: 1, military: 2, black: 5, nightmare: 3 }; // the colour each crate glows in
-// What the boss at the end of a mission drops, by difficulty: how many crates, and the chances of Field, Military and Black
-export const SPOILS = [[1, [60, 34, 6]], [2, [42, 46, 12]], [2, [12, 60, 28]], [3, [0, 58, 42]], [3, [0, 35, 65]]];
-export const BLKLVL = 10; // Black Crates start here, together with Epic
-// Chance that one of them is a Nightmare Crate. The first clear always has one
+export const CTIER = { field: 1, military: 2, black: 5 }; // the colour each crate glows in
+// What the boss at the end of a mission drops, by difficulty: how many crates, and the chances of Field and Military
+export const SPOILS = [[1, [65, 35]], [2, [42, 58]], [2, [0, 1]], [3, [0, 1]], [3, [0, 1]]];
+export const NIGHTLVL = 35; // the soldier level Nightmare and harder open at
+// Chance that one of them is a Black Crate, found nowhere else. The first clear always has one
 export const NIGHT = [0, 0, .35, .5, .75];
 // Endless mode: choose one between waves
 export const PERKS = [

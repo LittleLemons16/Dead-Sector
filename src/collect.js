@@ -1,9 +1,9 @@
 // The Collection: every gun in the game, in every rarity and every version, with its numbers and where it comes from.
-import { GUNS, RAR, VAR, GCLS, SETS, ARMOR, CRATES, PREMIUM, PREMLVL, FX, MAXLVL } from './data.js';
+import { GUNS, RAR, VAR, GCLS, SETS, ARMOR, CRATES, PREMIUM, PREMLVL, NIGHTLVL, FX, MAXLVL } from './data.js';
 import * as It from './items.js';
 import { save, man } from './items.js';
 import { fmt } from './util.js';
-const f1 = (v) => String(Math.round(v * 10) / 10), VN = ['Normal', 'Redline', 'Black', 'Last Light'], LOW = [0, 2, 2, 3, 4], bit = (r, v) => 1 << (v ? 5 + v : r);
+const f1 = (v) => String(Math.round(v * 10) / 10), VN = ['Normal', 'Redline', 'Black', 'Last Light'], LOW = [0, 2, 3, 3, 4], bit = (r, v) => 1 << (v ? 5 + v : r);
 const pct = (v) => (v >= 10 ? Math.round(v) : v >= 1 ? f1(v) : v.toFixed(2)) + '%', shares = (w) => { const t = w.reduce((a, b) => a + b, 0); return w.map((v) => v / t * 100); };
 const show = (k, r, v, l) => v === 4 ? It.makePremium(k, l) : { t: 'gun', g: k, l, r, s: {}, fx: [], up: 0, ...(v ? { v } : {}) };
 
@@ -28,17 +28,17 @@ export const Collect = {
   extra(r, v) { const s = RAR[r].st, e = It.fxCount(r) + (v > 1 ? 1 : 0), p = [s && `${s} random bonus${s > 1 ? 'es' : ''}`, e && `${e} special effect${e > 1 ? 's' : ''}`].filter(Boolean); return p.length ? `Each one you find also has ${p.join(' and ')}, on top of these numbers.` : 'Comes with no bonuses.'; },
   where(k, r, v) {
     const g = GUNS[k], from = Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
-    if (v === 2) return `Only in Nightmare Crates, won on Nightmare and harder. Every one holds a Black gun. ${pct(shares(CRATES.nightmare.first)[r])} of those are ${RAR[r].n}.`;
+    if (v === 2) return `Only in Black Crates, from bosses on Nightmare and harder. Those open at level ${NIGHTLVL}. ${pct(shares(CRATES.black.first)[r])} of Black gear is ${RAR[r].n}.`;
     if (v === 3) return 'Only on Extinction and Zero Hour, and only Epic or better.';
     const q = `Turns up from level ${v ? Math.max(12, from) : from}, in crates from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${RAR[r].lv > man().lvl ? `${RAR[r].n} guns start at level ${RAR[r].lv}.` : `${pct(shares(It.oddsAt(CRATES.field.first, man().lvl))[r])} of what a Field Crate holds is ${RAR[r].n}.`}`;
   },
   gcls(c) { this.gc = c; this.hq(); }, gun(k) { this.gg = k; this.keepScroll(() => this.hq()); },
   gver(v) { this.gv = +v; this.keepScroll(() => this.hq()); }, grar(r) { this.gr = +r; this.keepScroll(() => this.hq()); }, glvl(i) { this.gl = +i; this.keepScroll(() => this.hq()); },
   sets(m) {
-    const S = It.soldierStats(m); return SETS.map((s, k) => ({ s, k })).sort((a, b) => a.s.lvl - b.s.lvl).map(({ s, k }) => { const n = S.sets[k] || 0, own = It.PARTS.map((p) => save.bag.some((i) => i.t === p && It.setOf(i) === k)); return `<div class="aset"><h3>${s.n}<small>${s.hard && !own.some(Boolean) ? 'Extinction and Zero Hour only' : m.lvl + 2 < s.lvl ? 'Drops from level ' + Math.max(1, s.lvl - 1) : n ? `Wearing ${n} of 5` : `You own ${own.filter(Boolean).length} of 5`}</small></h3><div class="five">${It.PARTS.map((p, q) => `<img class="${own[q] ? '' : 'dim'}" alt="${s.n} ${ARMOR[p].n}${own[q] ? '' : ', not found yet'}" src="${this.pic({ t: p, k, r: 0 })}">`).join('')}</div><p class="${n >= 3 ? 'got' : ''}">3 pieces: ${s.d3}</p><p class="${n >= 5 ? 'got' : ''}">5 pieces: ${s.d5}</p></div>`; }).join('');
+    const S = It.soldierStats(m); return `<p class="dim">Every set also comes in Black, with 35% more health and armour. Only in Black Crates, from bosses on Nightmare and harder.</p>` + SETS.map((s, k) => ({ s, k })).sort((a, b) => a.s.lvl - b.s.lvl).map(({ s, k }) => { const n = S.sets[k] || 0, own = It.PARTS.map((p) => save.bag.some((i) => i.t === p && It.setOf(i) === k)); return `<div class="aset"><h3>${s.n}<small>${s.hard && !own.some(Boolean) ? 'Extinction and Zero Hour only' : m.lvl + 2 < s.lvl ? 'Drops from level ' + Math.max(1, s.lvl - 1) : n ? `Wearing ${n} of 5` : `You own ${own.filter(Boolean).length} of 5`}</small></h3><div class="five">${It.PARTS.map((p, q) => `<img class="${own[q] ? '' : 'dim'}" alt="${s.n} ${ARMOR[p].n}${own[q] ? '' : ', not found yet'}" src="${this.pic({ t: p, k, r: 0 })}">`).join('')}</div><p class="${n >= 3 ? 'got' : ''}">3 pieces: ${s.d3}</p><p class="${n >= 5 ? 'got' : ''}">5 pieces: ${s.d5}</p></div>`; }).join('');
   },
   // What a crate can hold, in plain numbers
   odds(k) {
-    const c = CRATES[k], l = man().lvl, A = shares(It.oddsAt(c.first, l)), B = shares(It.oddsAt(c.rest, l)), nx = RAR.filter((r) => l < r.lv), two = c.n2 > 1; this.over(`<div class="box sm od"><h2 class="st">${c.n}</h2><p class="dim">${c.d}</p><table><tr><th></th><th>${two ? k === 'nightmare' ? 'Black gun' : 'First item' : 'Chance'}</th>${two ? `<th>${c.n2 > 2 ? 'The others' : 'Other item'}</th>` : ''}</tr>${RAR.map((r, i) => `<tr><td style="color:color-mix(in srgb,${r.c} 72%,#fff)">${r.n}</td><td>${A[i] ? pct(A[i]) : 'None'}</td>${two ? `<td>${B[i] ? pct(B[i]) : 'None'}</td>` : ''}</tr>`).join('')}</table>${nx.length ? `<p class="dim">Your level: ${l}. ${nx.map((r) => `${r.n} starts at ${r.lv}`).join(', ')}.</p>` : ''}<button class="btn bone" data-do="close">Done</button></div>`, 'close');
+    const c = CRATES[k], l = man().lvl, A = shares(It.oddsAt(c.first, l)), B = shares(It.oddsAt(c.rest, l)), nx = RAR.filter((r) => l < r.lv), two = c.n2 > 1; this.over(`<div class="box sm od"><h2 class="st">${c.n}</h2><p class="dim">${c.d}</p><table><tr><th></th><th>${two ? k === 'black' ? 'Black gear' : 'First item' : 'Chance'}</th>${two ? `<th>${c.n2 > 2 ? 'The others' : 'Other item'}</th>` : ''}</tr>${RAR.map((r, i) => `<tr><td style="color:color-mix(in srgb,${r.c} 72%,#fff)">${r.n}</td><td>${A[i] ? pct(A[i]) : 'None'}</td>${two ? `<td>${B[i] ? pct(B[i]) : 'None'}</td>` : ''}</tr>`).join('')}</table>${nx.length ? `<p class="dim">Your level: ${l}. ${nx.map((r) => `${r.n} starts at ${r.lv}`).join(', ')}.</p>` : ''}<button class="btn bone" data-do="close">Done</button></div>`, 'close');
   },
 };

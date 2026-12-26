@@ -1,5 +1,5 @@
 // What the squad is there to do: objectives, the spawn director, loot, endless waves and rewards.
-import { BLKLVL, DIFFS, SPOILS, NIGHT, SETS, ZED, G, HG, TOUGH, MARKS, EVENTS, PERKS, MISSIONS, CLASSES, xpFor, CRATES, BOSSOF } from './data.js';
+import { NIGHTLVL, DIFFS, SPOILS, NIGHT, SETS, ZED, G, HG, TOUGH, MARKS, EVENTS, PERKS, MISSIONS, CLASSES, xpFor, CRATES, BOSSOF } from './data.js';
 import { contracts } from './contracts.js';
 import { C, MOVE, SHOT, LOW, WALL } from './map.js';
 import { propMesh } from './props.js';
@@ -90,11 +90,11 @@ export const Mission = {
   tough(z, sec) { const E = eqItems(man()), g = this.cfg.week === 'arms' ? E.side : E.a || E.side; if (!z || !g) return; const d = dps(g) * (1 + (this.p.S.dmg || 0) / 100) * (this.cfg.week === 'arms' ? 4 : 1) * Math.max(1, this.actors.filter((a) => a.human || a.net).length); z.hp = z.max = Math.max(z.max, d * sec); },
   // Which crates this player gets
   crateList() {
-    const c = this.cfg, E = c.type === 'endless', q = Math.max(0, E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0), [n, w] = SPOILS[q], K = ['field', 'military', 'black'], top = man().lvl < BLKLVL ? 1 : 2, X = save.bx, luck = (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0);
-    if (c.daily && save.daily !== c.daily && X.d !== c.daily) { X.d = c.daily; return [K[top]]; } if (c.weekNo && save.week !== c.weekNo && X.w !== c.weekNo) { X.w = c.weekNo; return [K[top], K[top]]; }
+    const c = this.cfg, E = c.type === 'endless', q = Math.max(0, E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0), [n, w] = SPOILS[q], K = ['field', 'military'], X = save.bx, luck = (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0);
+    if (c.daily && save.daily !== c.daily && X.d !== c.daily) { X.d = c.daily; return ['military']; } if (c.weekNo && save.week !== c.weekNo && X.w !== c.weekNo) { X.w = c.weekNo; return ['military', 'military']; }
     const main = !E && !c.daily && !c.weekNo, id = c.id + '.' + q, first = main && !(save.done[c.id] || [])[q] && !X[id]; if (first) X[id] = 1;
     // Story bosses and first clears do not drop more, they drop better
-    const L = []; for (let i = 0; i < n; i++) { let k = weighted([0, 1, 2], (j) => w[j]) + (Math.random() * 100 < luck ? 1 : 0); if (!i && c.type === 'boss') k++; if (!i && first) k = Math.max(1, k); L.push(K[Math.min(top, k)]); } if (main && NIGHT[q] && (first || Math.random() < NIGHT[q])) L[n - 1] = 'nightmare'; return L;
+    const L = []; for (let i = 0; i < n; i++) { let k = weighted([0, 1], (j) => w[j]) + (Math.random() * 100 < luck ? 1 : 0); if (!i && c.type === 'boss') k++; if (!i && first) k = Math.max(1, k); L.push(K[Math.min(1, k)]); } if (main && NIGHT[q] && man().lvl >= NIGHTLVL && (first || Math.random() < NIGHT[q] + luck / 200)) L[n - 1] = 'black'; return L;
   },
   spoils(x, y) {
     for (const c of this.crateList()) this.drop('crate', x, y, { c }); const d = this.cfg.diff || 0; if (d >= 3 && this.cfg.type !== 'endless' && Math.random() < (d > 3 ? .6 : .35)) { const l = clamp(man().lvl, 1, 100), r = capR(Math.random() < .3 ? 5 : 4, l); if (r > 2) this.drop('item', x, y, { it: Math.random() < .55 ? makeGun(l, r, undefined, 3) : makeArmor(l, r, undefined, Math.random() < .5 ? HARD[0] : HARD[1]) }); } this.sfx('rar3', this.p, .6);
