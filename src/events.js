@@ -34,7 +34,7 @@ export const Events = {
     else if (s.t > 3 && s.st > 1 && !s.fin) { s.fin = 1; this.supT = this.cfg.type === 'endless' || this.supN > 2 ? 1e9 : rand(80, 115); } if (s.fin && this.supT <= 0) this.sup = null;
   },
   openSupply(s) {
-    s.st = 2; s.t = 0; s.lamp.c = [.3, .36, .42]; s.lamp.r = 170; save.st.sup = (save.st.sup || 0) + 1; this.sfx('equip', s, 1, .6); this.sfx('good', s, .7); this.fx.add('ring', s.x, s.y, 10, 0, 0, 0, .5, 20, 170, .4, 1, 1.7, .8, 1);
+    s.st = 2; s.t = 0; s.lamp.c = [.3, .36, .42]; s.lamp.r = 170; save.st.sup = (save.st.sup || 0) + 1; this.conAdd('sup'); this.sfx('equip', s, 1, .6); this.sfx('good', s, .7); this.fx.add('ring', s.x, s.y, 10, 0, 0, 0, .5, 20, 170, .4, 1, 1.7, .8, 1);
     this.dropBoost(s.x, s.y); this.loot(s.x, s.y, 1, .5); for (let i = 0; i < 2; i++) this.drop('ammo', s.x, s.y); this.drop('med', s.x, s.y); for (let i = 0; i < 3; i++) this.drop('cash', s.x, s.y); const p = this.p; p.nades = Math.min(p.nadeM + 1, p.nades + 2); this.haul.xp += 40 * (1 + this.lvl * .12);
   },
   upEvents(dt) { for (const k in this.bst) { const b = this.bst[k]; if (b.t > 0 && (b.t -= dt) <= 0) this.sfx('down', this.p, .3, 1.6); } this.upSupply(dt); },

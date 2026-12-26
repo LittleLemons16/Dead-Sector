@@ -88,7 +88,7 @@ for (const id in N) {
   if (cls === 'Sniper') { g.rof = +(rof * 1.35).toFixed(2); g.mag = Math.round(mag * 1.35); } // much of a big round is wasted on a small body, so they get more of them
 }
 // Rare builds of any gun, found at higher levels
-export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Blacksite', d: 'Never meant to leave the lab. +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }];
+export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Blacksite', d: 'Never meant to leave the lab. +28% damage, +20% magazine and +5% critical chance.', dmg: 1.28, rof: 1, mag: 1.2, crit: .05, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +42% damage, +8% fire rate, +20% magazine and one more effect.', dmg: 1.42, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }];
 
 // Special ammunition. Free to use, each with a price.
 export const AMMO = {
@@ -106,4 +106,6 @@ export const SETS = [
   st('Foundry', 18, [1, 1.1], 0x8a5a2c, 2, '+20% turret damage', { tur: 20 }, '+1 turret', { turN: 1 }), st('Kiln', 22, [1, 1.05], 0x8a3626, 1, '+15% fire, poison and cold damage', { dot: 15 }, 'Hits also burn for 20%', { ammoBurn: 20 }),
   st('Quarantine', 26, [1.05, 1.1], 0xa8963c, 3, '+12% damage to specials and bosses', { spec: 12 }, '25% less damage from acid, gas and fire', { seal: 25 }), st('Gallows', 30, [.95, 1], 0x4a3f3a, 0, '+6% fire rate', { rof: 6 }, '+30% damage to nearly dead infected', { fin: 30 }),
   st('Static', 34, [1, 1], 0x3b6272, 2, '-10% ability recharge', { cd: 10 }, '+35% ability power', { abp: 35 }), st('Colossus', 39, [1.2, 1.35], 0x51575c, 3, '+10% health', { hp: 10 }, '+15 armour', { arm: 15 }), st('Revenant', 44, [1.05, 1.05], 0x5a2f3a, 3, '+10% damage', { dmg: 10 }, 'Get back up once per mission, and heal 1% per kill', { wind: 45, vamp: 1 }),
+  // hard: only found on the two hardest difficulties
+  { ...st('Ashen', 50, [1.2, 1.25], 0x8f8a80, 3, '+15% damage', { dmg: 15 }, '+12% fire rate and +10% critical chance', { rof: 12, crit: 10 }), hard: 1 }, { ...st('Halo', 50, [1.3, 1.45], 0xd8cfae, 2, '+18% health', { hp: 18 }, '+1% health per second and -20% ability recharge', { regen: 1, cd: 20 }), hard: 1 },
 ];

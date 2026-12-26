@@ -13,7 +13,9 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Twelve kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves with surprises: lights out, only runners, double credits and more.
 - Goals that pay credits and crates, a guide to every infected, and your records.
-- Normal, Hard and Nightmare. The harder ones add random twists such as blackout or acid rain.
+- Five difficulties, from Normal to Zero Hour. The harder ones add random twists such as blackout or acid rain, and the top two have gear found nowhere else. Soldiers go to level 100.
+- Take a special effect out of one gun or piece of armour and fit it to another.
+- Three contracts at a time, and a weekly event with its own rule.
 - No real-money purchases, no timers. Crates open instantly.
 
 ## Controls
@@ -53,6 +55,7 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/horde.js` | Infected behaviour, bosses, damage |
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
+| `src/contracts.js` | Contracts and the weekly event |
 | `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
 | `src/map.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |

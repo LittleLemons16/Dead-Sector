@@ -2,7 +2,7 @@
 import { MORE } from './arsenal.js';
 export { VAR, AMMO, SETS } from './arsenal.js';
 export const VERSION = '1.0';
-export const MAXLVL = 50;
+export const MAXLVL = 100;
 export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
 export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
 // Good gear and skills stack up faster than levels do, so the infected gain a little extra from level 11 on
@@ -35,6 +35,8 @@ export const GUNS = {
   sunspike: { n: 'Sunspike', cls: 'Special', lvl: 20, dmg: 62, rof: 3.7, mag: 26, rel: 2.5, spr: .02, rng: 640, noise: 380, snd: 'plasma', kind: 'plasma', blast: 46 },
 };
 Object.assign(GUNS, MORE); GUNS.thumper.cls = 'Launcher'; for (const [k, t] of [['thumper', 'Lobs grenades.'], ['ironrail', 'A rail bolt that passes through everything.'], ['cinder', 'A stream of burning fuel.'], ['arc', 'Lightning that jumps between bodies.'], ['sunspike', 'Plasma shots that burst.']]) GUNS[k].t = t;
+// How hard a kind of gun lands: thrown bodies, staggers, screen kick and sound
+export const FEEL = { Pistol: .5, SMG: .3, Rifle: .5, Shotgun: 1, Sniper: 1.25, 'Machine gun': .45, Launcher: 1.1, Special: .4 };
 export const GCLS = ['Pistol', 'SMG', 'Rifle', 'Shotgun', 'Sniper', 'Machine gun', 'Launcher', 'Special'];
 // Special effects that Rare and better guns roll. v = strength at normal roll.
 export const FX = {
@@ -142,7 +144,7 @@ export const TWISTS = {
   frenzy: { n: 'Frenzy', d: 'Infected are 30% faster but weaker.', r: .3 }, fog: { n: 'Dead Fog', d: 'You can barely see past your barrel.', r: .2 }, armored: { n: 'Hard Shell', d: 'Infected take 30% less damage and are worth more.', r: .35 },
   glass: { n: 'Glass', d: 'Everyone deals double damage. Everyone.', r: .3 }, regrow: { n: 'Regrowth', d: 'Wounded infected heal. Finish them.', r: .25 }, swarm: { n: 'Swarm', d: 'Half again as many infected, each a bit weaker.', r: .3 }, toxic: { n: 'Acid Rain', d: 'Standing in the open for too long burns.', r: .3 },
 };
-export const DIFFS = [{ n: 'Normal', lv: 0, k: 1, loot: 1 }, { n: 'Hard', lv: 3, k: 1.35, loot: 1.6 }, { n: 'Nightmare', lv: 7, k: 1.8, loot: 2.5 }];
+export const DIFFS = [{ n: 'Normal', lv: 0, k: 1, loot: 1 }, { n: 'Hard', lv: 3, k: 1.35, loot: 1.6 }, { n: 'Nightmare', lv: 7, k: 1.8, loot: 2.5 }, { n: 'Extinction', lv: 9, k: 2.2, loot: 3.4 }, { n: 'Zero Hour', lv: 11, k: 2.8, loot: 4.6 }];
 export const CHAPTERS = [
   { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.' },
 ];
