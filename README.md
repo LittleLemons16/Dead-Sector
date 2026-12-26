@@ -73,6 +73,7 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/map.js`, `src/zones.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
 | `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
+| `src/soldier.js` | The three soldiers: armour, helmets, gloves, boots, poses |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |
 | `src/link.js`, `src/coop.js` | Co-op: connecting the players; keeping their games in step |
 | `src/cloud.js`, `src/config.js`, `firestore.rules` | Accounts and the online save |
