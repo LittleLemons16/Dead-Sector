@@ -122,13 +122,15 @@ export class Renderer {
   // Draw a mesh from the side into a canvas; used for menu pictures.
   icon(mesh, w, h, cx, cz, halfW, grime = [0, 1, 0, 0], side = 1) {
     const gl = this.gl, S2 = Math.max(w, h) * 2, t = this.bakeTarget(S2), m = this.mesh(mesh);
-    if (!this._ic || this._ic.s !== S2) { const a = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); this._ic = { s: S2, f: this.fbo([a, n]) }; }
+    if (!this._ic || this._ic.s !== S2) { const a = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); if (this._ic) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); } this._ic = { s: S2, t: [a, n], f: this.fbo([a, n]) }; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, S2, S2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const k = 1 / (halfW * Math.max(w, h) / w); this.use('bake', { uView: [cx, cz, k, k], uSide: side, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this._ic.f); const s = S2 / 2; gl.viewport(0, 0, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uLit: [0, 0, s / 60, 1] }); this.full(); this.freeMesh(m);
     const px = new Uint8Array(w * h * 4); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels((s - w) / 2, (s - h) / 2, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c;
   }
+  // Gives back the room a very large picture needed
+  dropIcon(S2) { const gl = this.gl, B = this._bt && this._bt[S2]; if (B) { gl.deleteTexture(B.a); gl.deleteTexture(B.n); gl.deleteFramebuffer(B.f); delete this._bt[S2]; if (this.bakeT === B) this.bakeT = null; } if (this._ic && this._ic.s === S2) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); this._ic = null; } }
   setParticleTexture(canvas) { const gl = this.gl, t = this.ptex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
 
   // ---- size

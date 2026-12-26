@@ -68,6 +68,7 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/contracts.js` | Contracts and the weekly event |
 | `src/giants.js` | The Bulwark, the Matron and the Undertow |
 | `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
+| `src/art.js`, `src/aerial.js`, `src/gallery.js` | The pictures in the menus: scenes built from the game's 3D models, and each map seen from the air |
 | `src/map.js`, `src/zones.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
 | `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
