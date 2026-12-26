@@ -5,7 +5,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 ## What is in it
 
 - Three soldiers (assault, medic, heavy) who level up in the middle of the fight, each with 21 skills and four abilities. You carry two abilities at a time. Play solo, bring the other two as AI squadmates, or play with up to three friends online.
-- 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Every mission ends with a boss. Plus a daily mission and endless waves with perks.
+- 17 missions, each with its own fixed layout and one clear main road, over four places (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Every mission ends with a boss. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - Ammo is bought with credits, one stock for each kind of gun: tap an equipped gun in Loadout to buy more. Sidearms never run out.
 - 88 guns in eight kinds and six rarity tiers, plus Redline versions and a Black version of every gun and armour set, the best gear in the game, that only comes from Black Strongboxes, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
@@ -68,7 +68,7 @@ Accounts use the free tier of Firebase. To switch them on: make a Firebase proje
 | `src/contracts.js` | Contracts and the weekly event |
 | `src/giants.js` | The Bulwark, the Matron and the Undertow |
 | `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
-| `src/map.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
+| `src/map.js`, `src/zones.js`, `src/docks.js`, `src/props.js` | Map generation, pathfinding, scenery |
 | `src/gl.js`, `src/shaders.js` | Renderer, lighting and shadows |
 | `src/mesh.js`, `src/models.js`, `src/guns3d.js`, `src/guns3d2.js`, `src/assets.js` | Models and the sprite atlas made from them |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |

@@ -7,7 +7,7 @@ import { save, store } from './items.js';
 const NAMES = ['Tove', 'Marek', 'Osei', 'Lindqvist', 'Brandt'], FREE = 1.8, BLEED = 28, LIFE = 210;
 export const Rescue = {
   setRescue(S) {
-    const n = this.cfg.num || 3, at = [.25, .95, .6, .4, .8]; for (let i = 0; i < n && S.length; i++) {
+    const n = this.cfg.num || 3, at = [.2, .6, .95, .4, .8]; for (let i = 0; i < n && S.length; i++) {
       const s = S.splice(Math.min(S.length - 1, Math.floor(S.length * at[i % 5])), 1)[0], [x, y] = this.m.nearFree(s[0], s[1], 16), max = LIFE * HG(this.lvl), lamp = { x, y, z: 40, r: 210, c: [.5, 1.05, .75], fl: 'pulse' }; this.m.lights.push(lamp);
       this.civ.push({ civ: 1, i, v: i % 3, n: NAMES[i % 5], x, y, vx: 0, vy: 0, r: 12, hp: max, max, st: 'hide', t: 0, rev: 0, bleed: 0, face: rand(0, TAU), an: 0, fl: 0, hitT: 9, lamp }); this.pack(3, { at: [x + rand(-70, 70), y + rand(-70, 70)], awake: 0 });
     }

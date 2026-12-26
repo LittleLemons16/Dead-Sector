@@ -29,7 +29,7 @@ export class Game {
   *load(cfg) {
     this.on = false; this.cfg = cfg; this.lvl = cfg.lvl; this.tw = Object.fromEntries((cfg.twists || []).map((t) => [t, 1])); this.k = cfg.k || 1; yield ['Reading the map', .1];
     if (this.matK !== cfg.theme + this.r.quality) { this.r.setMaterials(THEMES[cfg.theme].mats); this.matK = cfg.theme + this.r.quality; } yield ['Raising walls', .3];
-    const m = this.m = makeMap(cfg.theme, cfg.seed, 7, cfg.type === 'escort'); this.r.setMap(m); this.fx.reset(); this.fx.map = m; for (const k in this.dyn) this.r.freeMesh(this.dyn[k]); this.dyn = {}; yield ['Lighting it badly', .5];
+    const m = this.m = makeMap(cfg.theme, cfg.seed, 7, cfg.type === 'escort', !!cfg.sm); this.r.setMap(m); this.fx.reset(); this.fx.map = m; for (const k in this.dyn) this.r.freeMesh(this.dyn[k]); this.dyn = {}; yield ['Lighting it badly', .5];
     this.F = { dir: new Uint16Array(m.nC), flank: new Uint16Array(m.nC), obj: new Uint16Array(m.nC), brk: new Uint16Array(m.nC), sq: new Uint16Array(m.nC) }; for (const k in this.F) this.F[k].fill(65535); this.extra = new Uint8Array(m.nC); this.ft = 0; this.fi = 0;
     this.at.boss(cfg.boss || (cfg.type === 'endless' ? BOSSOF[cfg.theme] : null)); yield ['Waking something up', .7];
     this.reachV = -1; this.endB = this.paid = this.won = this.holdPos = this.exT = this.genS = this.goalT = this.gn = this.mkSaid = 0; this.lure = this.shock = this.gf = this.gx = this.gy = this.way = this.we = this.weL = this.dkL = this.use = null; this.fuse = [];

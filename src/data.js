@@ -111,13 +111,13 @@ export const TURRETS = { sentry: { n: 'Sentry', d: 'Fast twin machine gun.', lvl
 // ---------------------------------------------------------------- the infected
 export const ZED = {
   shambler: { n: 'Shambler', hp: 46, dmg: 15, spd: 86, r: 13, xp: 6, cr: 3, w: 1, atk: 30, at: .62 },
-  runner: { n: 'Runner', hp: 32, dmg: 12, spd: 176, r: 12, xp: 8, cr: 4, w: .8, atk: 28, at: .45, min: 1 },
-  crawler: { n: 'Crawler', hp: 22, dmg: 9, spd: 134, r: 11, xp: 5, cr: 2, w: .7, atk: 27, at: .4, min: 2 },
-  spitter: { n: 'Spitter', hp: 56, dmg: 18, spd: 72, r: 13, xp: 16, cr: 8, w: 1, atk: 330, at: .8, min: 2, sp: 1 },
-  bloater: { n: 'Bloater', hp: 170, dmg: 26, spd: 50, r: 21, xp: 26, cr: 12, w: 2.6, atk: 40, at: .7, min: 3, sp: 1 },
-  screamer: { n: 'Screamer', hp: 88, dmg: 6, spd: 84, r: 12, xp: 30, cr: 14, w: .9, atk: 270, at: 1.5, min: 5, sp: 1 },
-  riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 6, sp: 1 },
-  stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 178, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 7, sp: 1 },
+  runner: { n: 'Runner', hp: 32, dmg: 12, spd: 150, r: 12, xp: 8, cr: 4, w: .8, atk: 28, at: .45, min: 4 },
+  crawler: { n: 'Crawler', hp: 22, dmg: 9, spd: 116, r: 11, xp: 5, cr: 2, w: .7, atk: 27, at: .4, min: 3 },
+  spitter: { n: 'Spitter', hp: 56, dmg: 18, spd: 72, r: 13, xp: 16, cr: 8, w: 1, atk: 330, at: .8, min: 5, sp: 1 },
+  bloater: { n: 'Bloater', hp: 170, dmg: 26, spd: 50, r: 21, xp: 26, cr: 12, w: 2.6, atk: 40, at: .7, min: 6, sp: 1 },
+  screamer: { n: 'Screamer', hp: 88, dmg: 6, spd: 84, r: 12, xp: 30, cr: 14, w: .9, atk: 270, at: 1.5, min: 7, sp: 1 },
+  riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 8, sp: 1 },
+  stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 164, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 9, sp: 1 },
   burner: { n: 'Burner', hp: 78, dmg: 15, spd: 108, r: 13, xp: 22, cr: 11, w: 1, atk: 30, at: .55, min: 9, sp: 1 },
   carrier: { n: 'Carrier', hp: 270, dmg: 22, spd: 60, r: 19, xp: 36, cr: 16, w: 2.6, atk: 38, at: .7, min: 12, sp: 1 },
   reeler: { n: 'Reeler', hp: 150, dmg: 17, spd: 82, r: 14, xp: 30, cr: 15, w: 1.6, atk: 32, at: .6, min: 8, sp: 1 },
@@ -158,11 +158,11 @@ export const CHAPTERS = [
   { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.' },
 ];
 export const MISSIONS = [
-  { id: 'm1', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 45, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
-  { id: 'm2', ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
-  { id: 'm3', ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
+  { id: 'm1', sm: 1, ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 45, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
+  { id: 'm2', sm: 1, ch: 0, n: 'Dead Letter', type: 'nests', lvl: 3, num: 3, brief: 'The relay found three growths under the streets. They are breeding. Burn all three.' },
+  { id: 'm3', sm: 1, ch: 0, n: 'Long Haul', type: 'escort', lvl: 5, brief: 'A medical rover is stuck with the only blood samples that matter. It drives itself, slowly. Keep it moving.' },
   { id: 'm4', ch: 0, n: 'The Foreman', type: 'boss', boss: 'foreman', lvl: 7, brief: 'Demolition crew chief Aldo Marsh came in to help on day two. He never put the wrecking ball down.' },
-  { id: 'm5', ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 8, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
+  { id: 'm5', sm: 1, ch: 1, n: 'Whiteout', type: 'escape', num: 3, lvl: 8, brief: 'The transport went down in Blackpine. Power up the three beacons, then run for the ridge.' },
   { id: 'm6', ch: 1, n: 'Cut the Roots', type: 'nests', num: 4, lvl: 10, brief: 'The nests are bigger here, and the trees around them are moving. Four of them. Take fire.' },
   { id: 'm7', ch: 1, n: 'Signal Fire', type: 'hold', lvl: 11, len: 60, brief: 'Command can pull survivors out if the generator holds through the storm. It has to hold.' },
   { id: 'm8', ch: 1, n: 'Old Antler', type: 'boss', boss: 'antler', lvl: 13, brief: 'Hunters left offerings for it before any of this. The infection only made it hungry.' },
@@ -176,6 +176,8 @@ export const MISSIONS = [
   { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 25, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
   { id: 'm17', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 26, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
 ];
+// How fast the infected walk at a level: slow at first, full speed from level 14
+export const PACE = (l) => Math.min(1, .74 + l * .019);
 export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
 // A won mission on Normal pays about 500 + 480 credits per level. Shop prices are set against that
 export const AMMOC = [60, 70]; // price of a full load of ammo: a fixed part, and a part for each soldier level
