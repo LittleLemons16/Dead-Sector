@@ -1,6 +1,6 @@
 // All game content and numbers live here. More guns, ammo and armour sets are in arsenal.js.
 import { MORE } from './arsenal.js';
-export { VAR, AMMO, SETS } from './arsenal.js';
+export { VAR, AMMO, SETS, PREMIUM, PREMLVL } from './arsenal.js';
 export const VERSION = '1.0';
 export const MAXLVL = 100;
 export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health

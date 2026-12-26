@@ -8,6 +8,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - 17 missions over four maps (a city, a snowed-in forest, a lab and a flooded harbour): hold out, escort, purge nests, escape, rescue survivors and five boss fights, one of them against something the size of a house. Big infected can turn up in any mission. Plus a daily mission and endless waves with perks.
 - Supply drops to fight over in the middle of a mission, and power-ups that big infected drop.
 - 87 guns in eight kinds and six rarity tiers, plus rare Redline and Blacksite builds, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
+- Eight premium guns in the shop, for credits only, from level 35. They cost a fortune and level up with you.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
 - Twelve kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.

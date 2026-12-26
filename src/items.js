@@ -1,5 +1,5 @@
 // Items, loot rolls, saving, and working out a soldier's final stats.
-import { GUNS, FX, AFX, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, MISSIONS, xpFor, MAXLVL } from './data.js';
+import { GUNS, FX, AFX, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
 import { pick, rand, weighted, clamp } from './util.js';
 
 const KEY = 'dead-sector-save-1';
@@ -12,13 +12,18 @@ const rollStats = (tab, n, skip = []) => { const keys = Object.keys(tab).filter(
 export const fxCount = (r) => r < 2 ? 0 : r < 4 ? 1 : r === 4 ? 2 : 3;
 export function rollFx(n, tab, ban = []) { const k = Object.keys(tab).filter((x) => !ban.includes(x)), out = []; while (out.length < n && k.length) { const id = k.splice((Math.random() * k.length) | 0, 1)[0]; out.push([id, round1(rand(.85, 1.2))]); } return out; }
 export function makeGun(lvl, rar, id, v) { const pool = Object.keys(GUNS).filter((k) => GUNS[k].lvl <= lvl + 1); id = id || weighted(pool, (k) => (GUNS[k].side ? .6 : 1) * (1 + GUNS[k].lvl * .05)); return { id: newId(), t: 'gun', g: id, l: lvl, r: rar, s: rollStats(GSTAT, RAR[rar].st), fx: rollFx(fxCount(rar) + (v > 1 ? 1 : 0), FX, Object.keys(GUNS[id].in || {})), up: 0, ...(v ? { v } : {}) }; }
+export function makePremium(k, lvl) { const P = PREMIUM[k], s = {}; for (const q of P.s) { const [, a, b] = GSTAT[q], v = a + (b - a) * .9; s[q] = b - a < 1 ? b : Math.round(v); } return { id: newId(), t: 'gun', g: k, l: lvl, r: 4, s, fx: P.fx.map((f) => [f, 1.15]), up: 0, v: 4 }; }
+export const canUse = (m, i) => i.v !== 4 || m.lvl >= PREMLVL; // a new soldier cannot borrow a premium gun
+export const ownsPremium = (k) => save.bag.some((i) => i.v === 4 && i.g === k);
+// Premium guns keep up with the soldier who carries them
+export function growPremium(m) { for (const sl of ['a', 'b', 'side']) { const i = item(m.eq[sl]); if (i && i.v === 4 && i.l < m.lvl) i.l = m.lvl; } }
 // Pieces of a set you already wear turn up more often, so sets can be finished.
 export function makeArmor(lvl, rar, slot, k, hard = 0) { slot = slot || pick(Object.keys(ARMOR)); if (k === undefined) { const m = man(), on = {}; if (m) for (const s of PARTS) { const i = item(m.eq[s]); if (i) on[setOf(i)] = 1; } k = weighted(SETS.map((_, i) => i).filter((i) => SETS[i].lvl <= lvl + 1 && (!SETS[i].hard || hard)), (i) => (SETS[i].hard ? 4 : 1) * (1 + SETS[i].lvl * .06) * (on[i] ? 3 : 1)); } return { id: newId(), t: slot, k, l: lvl, r: rar, s: rollStats(ASTAT, 1 + RAR[rar].st), fx: rar >= 3 ? rollFx(rar - 2, AFX) : [], up: 0 }; }
 export const makeItem = (lvl, luck = 0, min = 0, hard = 0) => { const r = rollRarity(luck, min), l = clamp(lvl + ((Math.random() * 3) | 0) - 1, 1, MAXLVL); if (Math.random() < .42) return makeArmor(l, r, undefined, undefined, hard); const v = hard && r >= 3 && Math.random() < .1 * hard ? 3 : r >= 3 && l >= 28 && Math.random() < .08 ? 2 : r >= 2 && l >= 12 && Math.random() < .12 ? 1 : 0; return makeGun(l, r, undefined, v); };
 export function openCrate(kind, lvl, luck = 0) { const c = CRATES[kind], out = []; for (let i = 0; i < c.n2; i++) out.push(makeItem(lvl, c.luck + luck, i === 0 ? c.min : 0)); return out; }
 
 export const PARTS = ['helmet', 'vest', 'gloves', 'pants', 'boots'], setOf = (it) => it.k === undefined ? clamp(it.l / 12 | 0, 0, 3) : it.k;
-export const itemName = (it) => it.t === 'gun' ? (it.v ? VAR[it.v].n + ' ' : '') + GUNS[it.g].n : SETS[setOf(it)].n + ' ' + ARMOR[it.t].n;
+export const itemName = (it) => it.t === 'gun' ? it.v === 4 ? PREMIUM[it.g].n : (it.v ? VAR[it.v].n + ' ' : '') + GUNS[it.g].n : SETS[setOf(it)].n + ' ' + ARMOR[it.t].n;
 // Every kill with a kind of gun counts towards mastering it: +3% damage per rank.
 export const MAST = [50, 200, 600, 1500, 4000, 10000], mastRank = (c) => MAST.filter((n) => ((save.mast || {})[c] || 0) >= n).length;
 export const upMul = (it) => 1 + it.up * .07;
@@ -31,7 +36,7 @@ export const armorStats = (it) => { const A = ARMOR[it.t], M = SETS[setOf(it)].m
 export const power = (it) => Math.round(it.t === 'gun' ? dps(it) * (GUNS[it.g].side ? 1.25 : GUNS[it.g].cls === 'Sniper' ? .7 : 1) : (armorStats(it).hp * 1.5 + armorStats(it).arm * 4 * HG(it.l)) * (1 + Object.keys(it.s).length * .08 + it.fx.length * .12));
 // The strongest gear you own for these slots, or null when you already wear it. Finished armour sets count for more.
 export function bestSet(m, slots) {
-  const out = {}; if (slots.includes('a')) { const G9 = save.bag.filter((i) => i.t === 'gun').sort((a, b) => power(b) - power(a)), main = G9.filter((i) => !GUNS[i.g].side), side = G9.find((i) => GUNS[i.g].side); if (main[0]) out.a = main[0].id; const two = main.find((i) => i !== main[0] && GUNS[i.g].cls !== GUNS[main[0].g].cls) || main[1]; if (two) out.b = two.id; if (side) out.side = side.id; if (out.b === m.eq.a && out.a === m.eq.b) return null; } else if (slots.includes('helmet')) {
+  const out = {}; if (slots.includes('a')) { const G9 = save.bag.filter((i) => i.t === 'gun' && canUse(m, i)).sort((a, b) => power(b) - power(a)), main = G9.filter((i) => !GUNS[i.g].side), side = G9.find((i) => GUNS[i.g].side); if (main[0]) out.a = main[0].id; const two = main.find((i) => i !== main[0] && GUNS[i.g].cls !== GUNS[main[0].g].cls) || main[1]; if (two) out.b = two.id; if (side) out.side = side.id; if (out.b === m.eq.a && out.a === m.eq.b) return null; } else if (slots.includes('helmet')) {
     const top = {}, by = {}; for (const i of save.bag) if (i.t !== 'gun') { if (!top[i.t] || power(i) > power(top[i.t])) top[i.t] = i; const s = by[setOf(i)] = by[setOf(i)] || {}; if (!s[i.t] || power(i) > power(s[i.t])) s[i.t] = i; }
     const score = (w) => { const n = {}; let t = 0; for (const s in w) { t += power(w[s]); n[setOf(w[s])] = (n[setOf(w[s])] || 0) + 1; } for (const k in n) t *= n[k] > 4 ? 1.25 : n[k] > 2 ? 1.1 : 1; return t; }; let best = top, bs = score(top); for (const k in by) { const ps = PARTS.filter((s) => by[k][s]).sort((a, b) => (power(top[a]) - power(by[k][a])) - (power(top[b]) - power(by[k][b]))); for (const n of [3, 5]) if (ps.length >= n) { const w = { ...top }; for (const s of ps.slice(0, n)) w[s] = by[k][s]; const v = score(w); if (v > bs) { bs = v; best = w; } } }
     const on = {}; for (const s of PARTS) { const i = item(m.eq[s]); if (i) on[s] = i; } if (score(on) >= bs) return null; for (const s in best) out[s] = best[s].id;
