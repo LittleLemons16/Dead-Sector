@@ -16,7 +16,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Twelve kinds of infected that flank, break walls and wake up to noise. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves with surprises: lights out, only runners, double credits and more.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
-- Five difficulties, from Normal to Zero Hour. The harder ones add random twists such as blackout or acid rain, and the top two have gear found nowhere else. Soldiers go to level 100.
+- Five difficulties, from Normal to Zero Hour. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.
 - Take a special effect out of one gun or piece of armour and fit it to another.
 - Three contracts at a time, and a weekly event with its own rule.
 - No real-money purchases, no timers. Crates open instantly.

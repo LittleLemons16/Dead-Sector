@@ -1,10 +1,10 @@
 // What the squad is there to do: objectives, the spawn director, loot, endless waves and rewards.
-import { DIFFS, SPOILS, NIGHT, SETS, ZED, G, HG, TOUGH, MARKS, EVENTS, PERKS, MISSIONS, CLASSES, xpFor, CRATES, BOSSOF } from './data.js';
+import { BLKLVL, DIFFS, SPOILS, NIGHT, SETS, ZED, G, HG, TOUGH, MARKS, EVENTS, PERKS, MISSIONS, CLASSES, xpFor, CRATES, BOSSOF } from './data.js';
 import { contracts } from './contracts.js';
 import { C, MOVE, SHOT, LOW, WALL } from './map.js';
 import { propMesh } from './props.js';
 import { P } from './assets.js';
-import { dps, eqItems, makeGun, makeArmor, save, store, addXp, man, growPremium } from './items.js';
+import { capR, dps, eqItems, makeGun, makeArmor, save, store, addXp, man, growPremium } from './items.js';
 import { TAU, clamp, rand, pick, damp, dist2, rng, turnTo, weighted } from './util.js';
 
 const HARD = SETS.map((q, i) => q.hard ? i : -1).filter((i) => i >= 0);
@@ -55,7 +55,6 @@ export const Mission = {
     for (const n of this.nests) { n.fl = Math.max(0, n.fl - dt * 6); const d = Math.min(...this.actors.map((a) => a === p || this.co ? Math.hypot(n.x - a.x, n.y - a.y) : 1e9)); if (d > 760) continue; n.sp -= dt * (n.hp < n.max ? 1.5 : 1); if (n.sp <= 0 && this.zeds.length < this.dr.cap + 20) { n.sp = rand(2.6, 4) - Math.min(1.2, this.lvl * .05); const k = Math.max(1, Math.round((2 + (Math.random() * 2 | 0)) * this.ease)); for (let i = 0; i < k; i++) { const a = rand(0, TAU); this.spawn(Math.random() < .4 ? 'crawler' : this.kindFor(), n.x + Math.cos(a) * 52, n.y + Math.sin(a) * 52, { awake: d < 520, rise: 1 }); } this.fx.pool(n.x + rand(-40, 40), n.y + rand(-40, 40), .7); this.sfx('splat', n, .4, .7, .3); } }
     if (T0 === 'hold' && this.core && !this.endB) { const c0 = this.clock; this.clock += dt; const L = this.cfg.len; this.dr.on = 1 + .35 * this.clock / L; if (c0 < L / 2 && this.clock >= L / 2) { this.radio('Ines', this.L[2] || 'Halfway. Keep it running.'); this.pack(3, {}); this.elite(); } if (c0 < L - 12 && this.clock >= L - 12) { this.say('Final push', 'bad'); this.sfx('alarm', p, .8); for (let i = 0; i < 4; i++) this.pack(5, {}); } if (this.clock >= L) { this.lastBoss(() => this.finish(true, 'Signal sent')); } if (Math.random() < dt * 3) this.fx.add('smoke0', this.core.x + 10, this.core.y - 8, 34, rand(-6, 6), -14, 30, 1.4, 10, 34, .2, .2, .2, .4, 0, 1); if (this.t - (this.core.hurtT || 0) > 5) this.core.hp = Math.min(this.core.max, this.core.hp + this.core.max * .02 * dt); if (this.t - (this.genS || 0) > .5) { this.genS = this.t; this.sfx('growl', this.core, .12, .7); } } if (T0 === 'escort') this.upRover(dt); if (T0 === 'endless') this.upWave(dt);
     if (this.exitOn) { const here = alive().length && !!this.by(...this.m.exit, 75), near = here && this.crew().every((a) => dist2(a.x, a.y, ...this.m.exit) < 170 * 170) && (!this.civ.length || this.civ.some((c) => c.st === 'follow')) && !this.civ.some((c) => c.st === 'follow' && dist2(c.x, c.y, ...this.m.exit) > 150 * 150); this.exT = clamp((this.exT || 0) + (near ? dt : -dt), 0, 2); if (here && dist2(p.x, p.y, ...this.m.exit) < 170 * 170) this.use = { x: this.m.exit[0], y: this.m.exit[1], k: this.exT / 2, l: near ? 'Leaving' : 'Waiting for the others' }; if (this.exT >= 2) this.finish(true, 'Extracted'); }
-    if (this.tw.toxic && this.m.g) { const g = this.m.g[this.m.ti(clamp(p.x / 40 | 0, 0, this.m.tw - 1), clamp(p.y / 40 | 0, 0, this.m.tH - 1))], out = g !== 2; this.toxT = clamp(this.toxT + (out ? dt : -dt * 3), 0, 16); if (out && this.toxT > 7 && !this.toxW) { this.toxW = 1; this.say('Acid rain. Get under a roof', 'bad'); } else if (this.toxT < 2) this.toxW = 0; if (this.toxT > 14) this.hurt(p, p.max * .03 * dt, p.x, p.y, 1); }
     if (this.cfg.week === 'arms' && this.p.nades < this.p.nadeM && (this.bigT = (this.bigT || 12) - dt) <= 0) { this.bigT = 12; this.p.nades++; }
     this.upMini(dt); if (this.cfg.week === 'heavy' && this.dr.on && (this.bigT -= dt) <= 0) { this.bigT = 16; if (this.zeds.reduce((n, z) => n + (z.k === 'brute'), 0) < 4) { const [x, y] = this.spot(280, 640); this.spawn('brute', x, y, { awake: 1, hp: .7 }); } }
     this.director(dt); this.goalT = (this.goalT || 0) - dt; if (this.goalT <= 0) { this.goalT = .25; this.goalStep(); this.guide(); }
@@ -84,18 +83,21 @@ export const Mission = {
   // ---- loot, damage to objectives
 // Every mission ends with something big, and it is the only thing in the game that drops crates
   lastBoss(then) {
-    if (this.endB) return; this.endB = 1; this.endF = then; this.miniT = 0; const k = this.lvl < 8 ? 'brute' : pick(['bulwark', 'matron']), [x, y] = this.spot(300, 660), z = this.spawn(k, x, y, { awake: 1, hp: k === 'brute' ? 4.6 : 4, dm: 1.15, set: { end: 1 } }); z.s *= 1.3; z.r += 7; this.tough(z, 24); this.bossZ = z; this.sfx('roar', this.p, 1, .6); this.shake(6); this.dr.on = .4;
+    if (this.endB) return; this.endB = 1; this.endF = then; this.miniT = 0; const k = this.lvl < 8 ? 'brute' : pick(['bulwark', 'matron']), [x, y] = this.spot(300, 660), z = this.spawn(k, x, y, { awake: 1, hp: k === 'brute' ? 4.6 : 4, dm: k === 'brute' ? .5 + this.lvl * .05 : 1.1, set: { end: 1 } }); z.s *= 1.3; z.r += 7; this.tough(z, 24); this.bossZ = z; this.sfx('roar', this.p, 1, .6); this.shake(6); this.dr.on = .4;
     if (this.core) { this.core.on = 0; for (const q of this.zeds) if (q.mode === 'obj') q.mode = 'dir'; } this.say(`${k === 'brute' ? 'A huge Brute' : 'A ' + ZED[k].n} is coming. Kill it for the crates`, 'bad'); if (!save.seen.lb) { save.seen.lb = 1; this.ev.push({ k: 'radio', who: 'Ines', t: 'The big ones carry the crates. Put it down.', end: 1 }); } this.goalT = 0;
   },
   // A boss always takes at least this many seconds of non-stop fire from your best gun, however good it is
   tough(z, sec) { const E = eqItems(man()), g = this.cfg.week === 'arms' ? E.side : E.a || E.side; if (!z || !g) return; const d = dps(g) * (1 + (this.p.S.dmg || 0) / 100) * (this.cfg.week === 'arms' ? 4 : 1) * Math.max(1, this.actors.filter((a) => a.human || a.net).length); z.hp = z.max = Math.max(z.max, d * sec); },
   // Which crates this player gets
   crateList() {
-    const c = this.cfg, E = c.type === 'endless', q = E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0, [n0, w] = SPOILS[Math.max(0, q)], K = Object.keys(CRATES), L = []; const n = n0 + (c.type === 'boss' ? 1 : 0) + (Math.random() * 100 < (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0) ? 1 : 0); for (let i = 0; i < n; i++) L.push(K[weighted([0, 1, 2], (k) => w[k])]); if (E) return L; const X = save.bx;
-    if (c.daily) { if (save.daily !== c.daily && X.d !== c.daily) { X.d = c.daily; L.push('black'); } } else if (c.weekNo) { if (save.week !== c.weekNo && X.w !== c.weekNo) { X.w = c.weekNo; L.push('black', 'black'); } } else { const id = c.id + '.' + q, first = !(save.done[c.id] || [])[q] && !X[id]; if (first) { X[id] = 1; L.push('military'); } if (NIGHT[q] && (first || Math.random() < NIGHT[q])) L.push('nightmare'); } return L;
+    const c = this.cfg, E = c.type === 'endless', q = Math.max(0, E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0), [n, w] = SPOILS[q], K = ['field', 'military', 'black'], top = man().lvl < BLKLVL ? 1 : 2, X = save.bx, luck = (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0);
+    if (c.daily && save.daily !== c.daily && X.d !== c.daily) { X.d = c.daily; return [K[top]]; } if (c.weekNo && save.week !== c.weekNo && X.w !== c.weekNo) { X.w = c.weekNo; return [K[top], K[top]]; }
+    const main = !E && !c.daily && !c.weekNo, id = c.id + '.' + q, first = main && !(save.done[c.id] || [])[q] && !X[id]; if (first) X[id] = 1;
+    // Story bosses and first clears do not drop more, they drop better
+    const L = []; for (let i = 0; i < n; i++) { let k = weighted([0, 1, 2], (j) => w[j]) + (Math.random() * 100 < luck ? 1 : 0); if (!i && c.type === 'boss') k++; if (!i && first) k = Math.max(1, k); L.push(K[Math.min(top, k)]); } if (main && NIGHT[q] && (first || Math.random() < NIGHT[q])) L[n - 1] = 'nightmare'; return L;
   },
   spoils(x, y) {
-    for (const c of this.crateList()) this.drop('crate', x, y, { c }); const d = this.cfg.diff || 0; if (d >= 3 && this.cfg.type !== 'endless' && Math.random() < (d > 3 ? .6 : .35)) { const l = clamp(man().lvl, 1, 100), r = Math.random() < .3 ? 5 : 4; this.drop('item', x, y, { it: Math.random() < .55 ? makeGun(l, r, undefined, 3) : makeArmor(l, r, undefined, Math.random() < .5 ? HARD[0] : HARD[1]) }); } this.sfx('rar3', this.p, .6);
+    for (const c of this.crateList()) this.drop('crate', x, y, { c }); const d = this.cfg.diff || 0; if (d >= 3 && this.cfg.type !== 'endless' && Math.random() < (d > 3 ? .6 : .35)) { const l = clamp(man().lvl, 1, 100), r = capR(Math.random() < .3 ? 5 : 4, l); if (r > 2) this.drop('item', x, y, { it: Math.random() < .55 ? makeGun(l, r, undefined, 3) : makeArmor(l, r, undefined, Math.random() < .5 ? HARD[0] : HARD[1]) }); } this.sfx('rar3', this.p, .6);
   },
   objHit(x, y, dx, dy, L, dmg) { for (const n of this.nests) { const t = clamp((n.x - x) * dx + (n.y - y) * dy, 0, L); if (dist2(x + dx * t, y + dy * t, n.x, n.y) < n.r * n.r) { this.hurtNest(n, dmg, x + dx * t, y + dy * t); return true; } } return false; },
   objBlast(x, y, R, dmg) { for (const n of this.nests.slice()) if (dist2(n.x, n.y, x, y) < (R + n.r) ** 2) this.hurtNest(n, dmg * 1.5, n.x, n.y); },

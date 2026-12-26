@@ -30,7 +30,7 @@ export const Collect = {
     const g = GUNS[k], from = Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
     if (v === 2) return `Only in Nightmare Crates, won on Nightmare and harder. Every one holds a Black gun. ${pct(shares(CRATES.nightmare.first)[r])} of those are ${RAR[r].n}.`;
     if (v === 3) return 'Only on Extinction and Zero Hour, and only Epic or better.';
-    const q = `Turns up from level ${v ? Math.max(12, from) : from}, in crates from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${pct(shares(CRATES.field.first)[r])} of what a Field Crate holds is ${RAR[r].n}.`;
+    const q = `Turns up from level ${v ? Math.max(12, from) : from}, in crates from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${RAR[r].lv > man().lvl ? `${RAR[r].n} guns start at level ${RAR[r].lv}.` : `${pct(shares(It.oddsAt(CRATES.field.first, man().lvl))[r])} of what a Field Crate holds is ${RAR[r].n}.`}`;
   },
   gcls(c) { this.gc = c; this.hq(); }, gun(k) { this.gg = k; this.keepScroll(() => this.hq()); },
   gver(v) { this.gv = +v; this.keepScroll(() => this.hq()); }, grar(r) { this.gr = +r; this.keepScroll(() => this.hq()); }, glvl(i) { this.gl = +i; this.keepScroll(() => this.hq()); },
@@ -39,6 +39,6 @@ export const Collect = {
   },
   // What a crate can hold, in plain numbers
   odds(k) {
-    const c = CRATES[k], A = shares(c.first), B = shares(c.rest), two = c.n2 > 1; this.over(`<div class="box sm od"><h2 class="st">${c.n}</h2><p class="dim">${c.d}</p><table><tr><th></th><th>${two ? k === 'nightmare' ? 'Black gun' : 'First item' : 'Chance'}</th>${two ? `<th>${c.n2 > 2 ? 'The others' : 'Other item'}</th>` : ''}</tr>${RAR.map((r, i) => `<tr><td style="color:color-mix(in srgb,${r.c} 72%,#fff)">${r.n}</td><td>${A[i] ? pct(A[i]) : 'None'}</td>${two ? `<td>${B[i] ? pct(B[i]) : 'None'}</td>` : ''}</tr>`).join('')}</table><button class="btn bone" data-do="close">Done</button></div>`, 'close');
+    const c = CRATES[k], l = man().lvl, A = shares(It.oddsAt(c.first, l)), B = shares(It.oddsAt(c.rest, l)), nx = RAR.filter((r) => l < r.lv), two = c.n2 > 1; this.over(`<div class="box sm od"><h2 class="st">${c.n}</h2><p class="dim">${c.d}</p><table><tr><th></th><th>${two ? k === 'nightmare' ? 'Black gun' : 'First item' : 'Chance'}</th>${two ? `<th>${c.n2 > 2 ? 'The others' : 'Other item'}</th>` : ''}</tr>${RAR.map((r, i) => `<tr><td style="color:color-mix(in srgb,${r.c} 72%,#fff)">${r.n}</td><td>${A[i] ? pct(A[i]) : 'None'}</td>${two ? `<td>${B[i] ? pct(B[i]) : 'None'}</td>` : ''}</tr>`).join('')}</table>${nx.length ? `<p class="dim">Your level: ${l}. ${nx.map((r) => `${r.n} starts at ${r.lv}`).join(', ')}.</p>` : ''}<button class="btn bone" data-do="close">Done</button></div>`, 'close');
   },
 };

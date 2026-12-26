@@ -1,5 +1,5 @@
 // Items, loot rolls, saving, and working out a soldier's final stats.
-import { GUNS, FX, AFX, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
+import { GUNS, FX, AFX, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, BLKLVL, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
 import { pick, rand, weighted, clamp } from './util.js';
 
 const KEY = 'dead-sector-save-1';
@@ -21,7 +21,11 @@ export function growPremium(m) { for (const sl of ['a', 'b', 'side']) { const i 
 export function makeArmor(lvl, rar, slot, k, hard = 0) { slot = slot || pick(Object.keys(ARMOR)); if (k === undefined) { const m = man(), on = {}; if (m) for (const s of PARTS) { const i = item(m.eq[s]); if (i) on[setOf(i)] = 1; } k = weighted(SETS.map((_, i) => i).filter((i) => SETS[i].lvl <= lvl + 1 && (!SETS[i].hard || hard)), (i) => (SETS[i].hard ? 4 : 1) * (1 + SETS[i].lvl * .06) * (on[i] ? 3 : 1)); } return { id: newId(), t: slot, k, l: lvl, r: rar, s: rollStats(ASTAT, 1 + RAR[rar].st), fx: rar >= 3 ? rollFx(rar - 2, AFX) : [], up: 0 }; }
 export const makeItem = (lvl, luck = 0, min = 0, hard = 0) => itemOf(lvl, rollRarity(luck, min), hard);
 function itemOf(lvl, r, hard = 0) { const l = clamp(lvl + ((Math.random() * 3) | 0) - 1, 1, MAXLVL); if (Math.random() < .42) return makeArmor(l, r, undefined, undefined, hard); const v = hard && r >= 3 && Math.random() < .1 * hard ? 3 : r >= 2 && l >= 12 && Math.random() < .12 ? 1 : 0; return makeGun(l, r, undefined, v); }
-export function openCrate(kind, lvl) { const c = CRATES[kind], out = [], roll = (w) => weighted([0, 1, 2, 3, 4, 5], (q) => w[q]); for (let n = 0; n < c.n2; n++) { const r = roll(n ? c.rest : c.first); out.push(kind === 'nightmare' && !n ? makeGun(clamp(lvl, 1, MAXLVL), r, undefined, 2) : itemOf(lvl, r)); } return out; }
+// Rarities a level has not reached yet count as the one below
+export const capR = (r, l) => { while (l < RAR[r].lv) r--; return r; };
+export const oddsAt = (w, l) => { const o = [0, 0, 0, 0, 0, 0]; w.forEach((v, r) => { o[capR(r, l)] += v; }); return o; };
+export const bestCrate = () => CRATES[man().lvl < BLKLVL ? 'military' : 'black'].n;
+export function openCrate(kind, lvl) { const c = CRATES[kind], out = [], roll = (w) => weighted([0, 1, 2, 3, 4, 5], (q) => w[q]); for (let n = 0; n < c.n2; n++) { const r = roll(oddsAt(n ? c.rest : c.first, lvl)); out.push(kind === 'nightmare' && !n ? makeGun(clamp(lvl, 1, MAXLVL), r, undefined, 2) : itemOf(lvl, r)); } return out; }
 
 export const PARTS = ['helmet', 'vest', 'gloves', 'pants', 'boots'], setOf = (it) => it.k === undefined ? clamp(it.l / 12 | 0, 0, 3) : it.k;
 export const itemName = (it) => it.t === 'gun' ? it.v === 4 ? PREMIUM[it.g].n : (it.v ? VAR[it.v].n + ' ' : '') + GUNS[it.g].n : SETS[setOf(it)].n + ' ' + ARMOR[it.t].n;
