@@ -113,11 +113,11 @@ export class Renderer {
     if (this.bakeT && this.bakeT.s === S2) return this.bakeT; const gl = this.gl; this._bt = this._bt || {}; if (!this._bt[S2]) { const a = this.tex(S2, S2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2, S2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); this._bt[S2] = { s: S2, a, n, f: this.fbo([a, n], true, S2, S2) }; } return this.bakeT = this._bt[S2];
   }
   // Draw a mesh from above into cell px,py (size s) of the atlas. ext = half width in world units.
-  bake(mesh, layer, px, py, s, ext, grime = [.3, 1, 1, 0], cx = 0, cy = 0) {
+  bake(mesh, layer, px, py, s, ext, grime = [.3, 1, 1, 0], cx = 0, cy = 0, shape = 0) {
     const gl = this.gl, t = this.bakeTarget(s * 2), m = this.mesh(mesh);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, s * 2, s * 2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.use('bake', { uView: [cx, cy, 1 / ext, 1 / ext], uSide: 0, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uLit: [px, py, s * 2 / (ext * 2) * .55, 0] }); this.full(); this.freeMesh(m);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uLit: [px, py, s * 2 / (ext * 2) * .55, shape ? -1 : 0] }); this.full(); this.freeMesh(m);
   }
   // Draw a mesh from the side into a canvas; used for menu pictures.
   icon(mesh, w, h, cx, cz, halfW, grime = [0, 1, 0, 0], side = 1) {

@@ -2,7 +2,7 @@
 import { Mesh, M4, CLOTH, CAMO, SKIN, METAL, PLAIN, shade } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
-import { SETS } from './arsenal.js';
+export { CLASSLOOK, dress, heroLegs, heroTorso, heroStand } from './soldier.js'; // the player's side
 const { sin, cos, PI } = Math;
 
 const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -202,56 +202,6 @@ export function civ(v, mode, t) {
   leg(m, 1, w, 5, 10, 3.6, L.pants, 0x1d1b19); leg(m, -1, w + PI, 5, 10, 3.6, L.pants, 0x1d1b19); m.style(CLOTH, .1).cap([-2, -4, 18], [-2, 4, 18], 5.2, 5.2, L.pants, 9); m.push(M4.rz(sw * .1)); m.ell(-1, 0, 24, 7, 9.6, 9, L.coat, 13); vest(1, 28); for (const s of [-1, 1]) arm(m, [1, s * 11, 31], [1 - s * sw * 5, s * 15, 24], [9 - s * sw * 8, s * 12, 21], 3, L.coat, L.skin, .25); m.pop(); hd(5, 0, 38, -sw * .06); return m;
 }
 
-// ---------------------------------------------------------------- the squad
-export const CLASSLOOK = {
-  assault: { cloth: 0x4b5138, plate: 0x3a4030, helm: 0x454b36, acc: 0xb8321f, skin: 0xb98a68, pack: 0x3b3d2d, w: 1 },
-  medic: { cloth: 0x5b6468, plate: 0xc4c1b4, helm: 0xcfccbf, acc: 0xb8321f, skin: 0x8a5a3c, pack: 0xc4c1b4, w: .95 },
-  heavy: { cloth: 0x2f3136, plate: 0x4d5257, helm: 0x3f4449, acc: 0xc79a22, skin: 0xc49a7a, pack: 0x2a2c30, w: 1.17 },
-};
-const BASE = Object.fromEntries(Object.entries(CLASSLOOK).map(([k, v]) => [k, { ...v }]));
-// Colour a soldier by the armour sets they wear.
-export function dress(cls, E = {}) {
-  const c = (it) => { if (!it) return null; const s = SETS[it.k === undefined ? Math.max(0, Math.min(3, it.l / 12 | 0)) : it.k]; return it.v ? { n: s.n + 'B', sh: s.sh, c: 0x2a2c31 } : s; }, L = CLASSLOOK[cls], B = BASE[cls], v = c(E.vest), h = c(E.helmet), p = c(E.pants); Object.assign(L, B); L.sp = v ? [.9, 1, 1.12, 1.26][v.sh] : 1;
-  if (v) { L.plate = v.c; L.pack = shade(v.c, .62); } if (h) L.helm = shade(h.c, 1.08); if (p) L.cloth = shade(p.c, .72); return [v, h, p].map((s) => s ? s.n : '').join();
-}
-const helmet = (h, L, cls) => {
-  h.style(cls === 'medic' ? CLOTH : CAMO, .16); h.ell(-.7, 0, 1.5, 7.3, 6.5, 6.6, L.helm, 20); h.ell(4.2, 0, 2.4, 3, 5, 2, shade(L.helm, .94), 12); h.style(CLOTH, .1); for (let i = 0; i < 14; i++) { const a = i * .449, b = a + .36; h.cap([-.7 + cos(a) * 7, sin(a) * 6.3, 2.6], [-.7 + cos(b) * 7, sin(b) * 6.3, 2.6], .62, .62, shade(L.helm, .55), 5); } h.cap([-6, 0, 5.6], [4.6, 0, 6.4], .5, .5, shade(L.helm, .62), 5); for (let i = 0; i < 6; i++) h.ell(-2 + cos(i * 1.05) * 3.6, sin(i * 1.05) * 3.2, 7.1, .6, .6, .3, shade(L.helm, .5), 6);
-  for (const s of [-1, 1]) { h.style(CLOTH, .25).ell(-.8, s * 6.1, -.6, 2.7, 1.5, 3, 0x24262a, 10); h.style(METAL, .4).box(.4, s * 6.5, 3, 6, .9, 1.2, 0x1c1e21, .2); for (let i = 0; i < 4; i++) h.box(-1.8 + i * 1.5, s * 6.9, 3, .6, .5, 1.3, 0x3a3d40, 0); } h.style(METAL, .5).cap([-3, 6.6, -1], [4.4, 4.4, -3.6], .32, .4, 0x15171a, 5); h.box(6.2, 0, 4.4, 1.6, 2.6, 2, 0x1c1e21, .3);
-  if (cls === 'heavy') { h.ell(2.8, 0, 0, 5.6, 6.6, 6, 0x33373c, 13); h.style(PLAIN, .9).box(7.6, 0, 1.8, 1.4, 8, 1.6, 0xd8a53a, .3); } else if (cls === 'medic') { h.style(PLAIN, .6).box(-1.4, 0, 8.3, 5.4, 1.7, 1, L.acc, .1); h.box(-1.4, 0, 8.32, 1.7, 5.4, 1, L.acc, .1); h.style(METAL, .9).ell(4.4, 0, .6, 3.6, 5.6, 2.6, 0x27414a, 11); } else { h.style(METAL, .9); for (const s of [-1, 1]) h.cyl([5, s * 2, 6], [8.6, s * 2, 5.6], 1.5, 1.7, 0x1b1d20, 9); h.box(4, 0, 6.4, 3, 6, 1.8, 0x1b1d20, .4); h.style(PLAIN).box(-5, 0, 6.2, 2.4, 4, 1, L.acc, .1); }
-};
-export function heroLegs(cls, t, idle) { const m = new Mesh(), L = CLASSLOOK[cls], w = t * PI * 2, k = idle ? 0 : 10; leg(m, 1, w, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); leg(m, -1, w + PI, 5.6 * L.w, k, 4 * L.w, L.cloth, 0x1d1b19); for (const s of [-1, 1]) m.style(CLOTH, .1).box(-1.4, s * 9 * L.w, 13.5, 5.4, 2.6, 5.6, shade(L.cloth, .7), .9); m.style(CAMO, .1).cap([-2, -4.2, 18], [-2, 4.2, 18], 5.2 * L.w, 5.2 * L.w, L.cloth, 11); return m; }
-// mode: aim | reload | throw | down
-export function heroTorso(cls, gun, acc, mode = 'aim', t = 0) {
-  const m = new Mesh(), L = CLASSLOOK[cls], W = L.w, G = gun && GUN3D[gun], h = G ? G.hold : 'rifle';
-  if (mode === 'down') { m.style(CLOTH, .1).cap([-6, 4, 4], [-24, 9, 3], 4, 2.8, L.cloth, 8); m.cap([-6, -4, 4], [-25, -7, 3], 4, 2.8, L.cloth, 8); m.style(METAL, .3).box(1, 0, 6, 17, 19 * W, 9, L.plate, 3); arm(m, [6, 11, 5], [13, 19, 4], [20, 14, 3], 3.4, L.cloth, L.skin, .3); arm(m, [6, -11, 5], [0, -19, 4], [-7, -21, 3], 3.4, L.cloth, L.skin, .3); m.style(CLOTH, .1).box(-3, 0, 12, 10, 13, 5, L.pack, 2); head(m, 14, 2, 7, .3, { skin: L.skin, fn: (q) => helmet(q, L, cls) }); return m; }
-  const z = 29; m.push(M4.rz(h === 'pistol' ? .05 : .16)); m.style(CAMO, .08).ell(-1, 0, 23, 7.4 * W, 9.6 * W, 9, L.cloth, 16); for (const s of [-1, 1]) m.cap([-.4, s * 3, z + 1.6], [.2, s * 12 * W, z + .6], 4.4 * W, 3.7 * W, L.cloth, 11); m.style(CLOTH, .14).box(.2, 0, z - 1.4, 12.4 * W, 16.6 * W, 10.4, L.plate, 3.6);
-  m.style(CLOTH, .1); for (let i = 0; i < 5; i++) m.box(6.7 * W, 0, z - 5.4 + i * 2, .7, 14 * W, .7, shade(L.plate, .62), .1); m.box(-1.6, 0, 17.6, 13 * W, 18 * W, 2.6, 0x211f1b, .8); for (let i = -2; i <= 2; i++) if (i) m.box(-1.6 + (Math.abs(i) > 1 ? 1 : -3) * 1.6, i * 4.9 * W, 17, 4, 3, 4.6, shade(L.plate, .55), .9); for (let i = 0; i < 9; i++) { const a = i * .698, b = a + .55; m.cap([1.6 + cos(a) * 4, sin(a) * 4.4, z + 5], [1.6 + cos(b) * 4, sin(b) * 4.4, z + 5], 1.15, 1.15, shade(L.cloth, .75), 6); }
-  for (const s of [-1, 1]) { m.style(CLOTH, .12).cap([-6 * W, s * 6 * W, z + 5], [6 * W, s * 6 * W, z + 4.6], 1.7, 1.7, shade(L.plate, .72), 7); m.box(7.6 * W, s * 5.4 * W, z - 3, 3, 4.4, 5.4, shade(L.plate, .7), .8); m.box(7.8 * W, s * .9, z - 3.4, 2.6, 3.6, 4.6, shade(L.plate, .62), .8); }
-  m.style(CLOTH, .12).box(-9.6 * W, 0, z - 1.6, 7.4, 12.6 * W, 12.4, L.pack, 2.4); m.box(-9.4 * W, 0, z + 4.4, 7.8, 11.6 * W, 2.4, shade(L.pack, 1.16), 1.1); m.box(-13.2 * W, 0, z - 2.4, 2.8, 7.6, 7.6, shade(L.pack, .8), 1.1); for (const s of [-1, 1]) { m.box(-9.4 * W, s * 7 * W, z - 3, 5, 2.6, 7, shade(L.pack, .72), 1); m.box(-9.4 * W, s * 3.6, z + 5.7, 8.2, .9, .4, shade(L.pack, .45), .1); m.style(METAL, .5).box(-7 * W, s * 3.6, z + 6, 1.1, 1.5, .4, 0x8a8c88, .1); m.style(CLOTH, .12); }
-  if (cls === 'medic') { m.style(PLAIN, .2).box(-10, 0, z + 5.6, 5, 1.7, .6, L.acc, .1); m.box(-10, 0, z + 5.62, 1.7, 5, .6, L.acc, .1); m.style(METAL, .6).cap([-9, 8.6, z - 4], [-9, 8.6, z + 4], 1.9, 1.9, 0x3b8f86, 8); } else if (cls === 'assault') { m.style(CLOTH, .1).cyl([-10, -7.5, z + 6.5], [-10, 7.5, z + 6.5], 2.1, 2.1, 0x5c5640, 10); m.style(METAL, .5).cyl([-12, -6, z + 3], [-15, -8, z + 13], .35, .2, 0x111111, 5); } else { m.style(METAL, .5).cyl([-10, -5, z - 3], [-10, -5, z + 8], 3, 3, 0x6b5a2a, 12); m.cyl([-10, 4.6, z - 3], [-10, 4.6, z + 7], 3, 3, 0x33363b, 12); }
-  for (const s of [-1, 1]) { m.style(CLOTH, .2).ell(-.4, s * 12.2 * W, z + 1.6, 4.9 * W * (L.sp || 1), 4.2 * W * (L.sp || 1), 4.4 * W * (L.sp || 1), cls === 'medic' ? L.plate : shade(L.plate, 1.12), 14); m.cap([-3.6 * W, s * 12.6 * W, z + 5], [3 * W, s * 12.6 * W, z + 5], .5, .5, shade(L.plate, .6), 5); m.style(PLAIN, .2).box(-.4, s * 13.4 * W, z + 6.2 * W, 4.4, 2, .6, s > 0 ? L.acc : shade(L.plate, .6), .1); }
-  m.pop();
-  // weapon and arms
-  const kick = 0, gx = h === 'pistol' ? 19 : h === 'smg' ? 13 : 12, gy = h === 'pistol' ? 1.5 : 5.5, gz = h === 'heavy' ? 24 : 27; let R = [gx, gy, gz - 1.5], Lh = G && G.left ? [gx + G.left[0] * .78, gy + G.left[1] * .5 - .4, gz - 1] : [gx - 1.5, gy - 3, gz - 1], ga = 0, dx = 0;
-  if (mode === 'reload') { const k = sin(t * PI); ga = -.35 * k; dx = -1.5 * k; const mg = [gx + 5, gy - 2 - k * 2, gz - 3], bl = [3, -13, 20], q = t < .5 ? t * 2 : 2 - t * 2; Lh = [0, 1, 2].map((i) => mg[i] + (bl[i] - mg[i]) * q); }
-  if (mode === 'throw') { const k = t; Lh = [-9 + k * 34, -17 + k * 5, 34]; ga = .5; }
-  if (G) { m.push(M4.t(gx + kick + dx, gy, gz), M4.rz(ga), M4.s(h === 'pistol' ? .82 : .86)); G.f(m, acc); m.pop().pop().pop(); }
-  arm(m, [1, 12.4 * W, z], [6 * W, 17.5 * W, z - 4], [R[0] - 1, R[1] + 1.6, R[2]], 3.4 * W, L.cloth, L.skin, .1, 0, 2.6); m.style(CLOTH, .1).ell(R[0] - .6, R[1] + 1.5, R[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(6 * W, 17.5 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
-  arm(m, [2, -12.4 * W, z], h === 'pistol' ? [9, -13 * W, z - 4] : [11 * W, -13.6 * W, z - 4], [Lh[0], Lh[1] - 1.6, Lh[2]], 3.4 * W, L.cloth, L.skin, .1, 0, 2.6); m.style(CLOTH, .1).ell(Lh[0] + .4, Lh[1] - 1.4, Lh[2] + .3, 2.8, 2.6, 2.4, 0x25272a, 9); m.style(METAL, .4).ell(h === 'pistol' ? 9 : 11 * W, -13.4 * W, z - 3, 3.4, 3.1, 3, shade(L.plate, .7), 9);
-  head(m, 3.4, 0, z + 10, 0, { skin: L.skin, fn: (q) => helmet(q, L, cls), tilt: .08 }); return m;
-}
-// Standing soldier seen from the front, for menus. Faces +y (towards the viewer).
-export function heroStand(cls, gun, acc) {
-  const m = new Mesh(), L = CLASSLOOK[cls], W = L.w, dk = (c, k) => shade(c, k); m.push(M4.rz(PI / 2 - .32));
-  for (const s of [-1, 1]) { m.style(CLOTH, .1).cap([0, s * 5.4 * W, 44], [2 + (s > 0 ? 3 : 0), s * 7.4 * W, 25], 6.2 * W, 4.7 * W, L.cloth, 12); m.cap([2 + (s > 0 ? 3 : 0), s * 7.4 * W, 25], [(s > 0 ? 2 : -2), s * 8.4 * W, 7], 4.5 * W, 3.8 * W, L.cloth, 12); m.style(METAL, .4).ell(5.4 + (s > 0 ? 3 : 0), s * 7.4 * W, 25, 2.6, 4 * W, 4.6, dk(L.plate, .8), 10); m.style(CLOTH, .3).cap([(s > 0 ? 1 : -3), s * 8.4 * W, 3.2], [(s > 0 ? 8 : 4), s * 9 * W, 2.8], 3.8 * W, 3.3 * W, 0x1f1c1a, 10); m.cyl([(s > 0 ? 1.4 : -2.4), s * 8.4 * W, 3], [(s > 0 ? 1.6 : -2.2), s * 8.4 * W, 11], 4.4 * W, 4.4 * W, 0x26221f, 12); m.box(3, s * 9.6 * W, 38, 6, 4, 8, dk(L.plate, .65), 1); }
-  m.style(CLOTH, .1).ell(0, 0, 50, 7.8 * W, 10.5 * W, 9, L.cloth, 16); m.box(0, 0, 47, 14 * W, 20 * W, 3.4, 0x2a2724, .8); m.style(CLOTH, .1).ell(0, 0, 62, 8 * W, 12 * W, 12, L.cloth, 16); m.style(METAL, .4).box(1.4, 0, 62, 14.5 * W, 20 * W, 18, L.plate, 3.6);
-  for (let i = -1; i <= 1; i++) m.style(CLOTH, .15).box(9.4 * W, i * 6 * W, 55, 3.6, 5 * W, 7, dk(L.plate, .68), 1); for (const s of [-1, 1]) m.cap([6 * W, s * 6.6 * W, 72], [8.6 * W, s * 6 * W, 60], 1.7, 1.7, dk(L.plate, .6), 7); m.style(PLAIN, .2).box(9 * W, -4.6 * W, 66, 1.2, 4, 3, L.acc, .2);
-  if (cls === 'medic') { m.box(9 * W, 4.6 * W, 66.5, 1.2, 4.6, 1.5, L.acc, .1); m.box(9 * W, 4.6 * W, 66.5, 1.2, 1.5, 4.6, L.acc, .1); } if (cls === 'heavy') { m.style(METAL, .5).box(4, 0, 73, 12, 17, 5, dk(L.plate, .9), 2); }
-  for (const s of [-1, 1]) m.style(METAL, .4).ell(0, s * 14.4 * W, 70, 7 * W * (L.sp || 1), 5.6 * W * (L.sp || 1), 6 * W * (L.sp || 1), dk(L.plate, 1.1), 14);
-  const gx = 13 * W, gz = 54; arm(m, [0, -14.4 * W, 68], [3, -18 * W, 55], [gx, -7, gz], 4 * W, L.cloth, L.skin, .12, 0, 3); arm(m, [0, 14.4 * W, 68], [6, 19 * W, 57], [gx + 3, 10, gz + 1], 4 * W, L.cloth, L.skin, .12, 0, 3); m.style(CLOTH, .15).ell(gx, -7, gz, 3.4, 3.4, 3.4, 0x25272a, 10); m.ell(gx + 3, 10, gz + 1, 3.4, 3.4, 3.4, 0x25272a, 10);
-  if (gun) { m.push(M4.t(gx + 2, -7, gz + 2), M4.rz(1.35), M4.ry(.12), M4.s(.98)); GUN3D[gun].f(m, acc); m.pop().pop().pop().pop(); }
-  m.style(SKIN, .2).cyl([0, 0, 72], [0, 0, 80], 3.6, 3.4, L.skin, 10); m.push(M4.t(1, 0, 84), M4.rz(.1)); m.style(SKIN, .25).ell(0, 0, 0, 6.4, 5.6, 7, L.skin, 16); m.ell(2.8, 0, -3.4, 3.8, 4, 3.8, L.skin, 12); m.ell(6.4, 0, -.6, 1.2, 1, 1.6, dk(L.skin, .95), 8); for (const s of [-1, 1]) m.style(PLAIN, .5).ell(5.6, s * 2.3, .8, .9, 1.1, .6, 0x1a1210, 8); helmet(m, L, cls); m.pop().pop(); return m.pop();
-}
 // ---------------------------------------------------------------- machines and small things drawn as sprites
 export function turret(kind, part) {
   const m = new Mesh(); if (part === 'base') { m.style(METAL, .4); for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3 + .5; m.cyl([0, 0, 12], [cos(a) * 16, sin(a) * 16, 2], 2.2, 1.7, 0x3f4449, 8); m.ell(cos(a) * 16, sin(a) * 16, 2, 3.2, 3.2, 1.6, 0x22252a, 10); } m.cyl([0, 0, 8], [0, 0, 17], 6.4, 5.2, 0x555b61, 14); return m; }

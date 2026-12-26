@@ -12,7 +12,7 @@ class Shelf { constructor(l, y0 = 0, end = N) { this.l = l; this.y0 = y0; this.e
 
 export class Atlas {
   constructor(r) { this.r = r; this.k = r.quality ? 1 : .5; r.initAtlas(3); this.base = new Shelf(0); this.hero = new Shelf(1, 0, 1200); this.more = new Shelf(1, 1200); this.big = new Shelf(2); this.z = {}; this.heroes = new Map(); this.s = {}; }
-  cell(sh, size, ext, mesh, grime, cx = 0) { const p = sh.get(size); if (!p) { console.warn('atlas full'); return { u: 0, v: 0, s: 0, l: 0, w: 1, cx: 0 }; } this.r.bake(mesh, sh.l, p[0], p[1], size, ext, grime, cx); return { u: (p[0] + 1) / N, v: (p[1] + 1) / N, s: (size - 2) / N, l: sh.l, w: ext * 2 * (size - 2) / size, cx }; }
+  cell(sh, size, ext, mesh, grime, cx = 0) { const p = sh.get(size); if (!p) { console.warn('atlas full'); return { u: 0, v: 0, s: 0, l: 0, w: 1, cx: 0 }; } this.r.bake(mesh, sh.l, p[0], p[1], size, ext, grime, cx, 0, sh === this.hero); return { u: (p[0] + 1) / N, v: (p[1] + 1) / N, s: (size - 2) / N, l: sh.l, w: ext * 2 * (size - 2) / size, cx }; }
   // jobs are spread over frames so the loading bar moves
   *baseJobs() {
     for (const k of ['shambler', 'runner', 'crawler', 'spitter', 'screamer', 'riot', 'stalker', 'bloater']) { this.bakeZ(this.base, k); yield; }
@@ -31,13 +31,14 @@ export class Atlas {
   }
   boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); if (k === 'undertow') this.bakeZ(this.big, 'limb'); this.bossK = k; }
   // Everyone in the squad, with the guns they carry on this mission.
-  resetHeroes() { this.hero.reset(); this.heroes.clear(); }
+  // Alone, on a sharp screen, there is room to draw your soldier much finer
+  resetHeroes(hd) { this.hd = hd; this.hero.reset(); this.heroes.clear(); }
   actor(cls, gun, acc) {
-    const key = cls + '|' + gun + '|' + acc; let h = this.heroes.get(key); if (h) return h; const C = 144, E = 41, X = 14, G = [0, 1, 0, 0]; h = { aim: this.cell(this.hero, C, E, heroTorso(cls, gun, acc), G, X), rel: [] };
+    const key = cls + '|' + gun + '|' + acc; let h = this.heroes.get(key); if (h) return h; const C = this.hd ? 240 : 144, E = 41, X = 14, G = [0, 1, 0, 0]; h = { aim: this.cell(this.hero, C, E, heroTorso(cls, gun, acc), G, X), rel: [] };
     for (let i = 1; i <= RELN; i++) h.rel.push(this.cell(this.hero, C, E, heroTorso(cls, gun, acc, 'reload', i / (RELN + 1)), G, X)); this.heroes.set(key, h); return h;
   }
-  body(cls) { let h = this.heroes.get(cls); if (h) return h; const G = [0, 1, 0, 0]; h = { legs: [], idle: this.cell(this.hero, 80, 24, heroLegs(cls, 0, true), G), throw: [], down: this.cell(this.hero, 144, 38, heroTorso(cls, null, 0, 'down'), G) }; for (let i = 0; i < LEGN; i++) h.legs.push(this.cell(this.hero, 80, 24, heroLegs(cls, i / LEGN), G)); this.heroes.set(cls, h); return h; }
-  thr(cls, gun, acc) { const h = this.body(cls); if (!h.throw.length) for (const t of [.1, .6, 1]) h.throw.push(this.cell(this.hero, 144, 41, heroTorso(cls, gun, acc, 'throw', t), [0, 1, 0, 0], 14)); return h.throw; }
+  body(cls) { let h = this.heroes.get(cls); if (h) return h; const G = [0, 1, 0, 0]; h = { legs: [], idle: this.cell(this.hero, this.hd ? 136 : 80, 24, heroLegs(cls, 0, true), G), throw: [], down: this.cell(this.hero, this.hd ? 240 : 144, 38, heroTorso(cls, null, 0, 'down'), G) }; for (let i = 0; i < LEGN; i++) h.legs.push(this.cell(this.hero, this.hd ? 136 : 80, 24, heroLegs(cls, i / LEGN), G)); this.heroes.set(cls, h); return h; }
+  thr(cls, gun, acc) { const h = this.body(cls); if (!h.throw.length) for (const t of [.1, .6, 1]) h.throw.push(this.cell(this.hero, this.hd ? 240 : 144, 41, heroTorso(cls, gun, acc, 'throw', t), [0, 1, 0, 0], 14)); return h.throw; }
 }
 function nest() {
   const m = new Mesh(); m.style(5, .9); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 40 * Math.sqrt((i + 2) / 28), s = 11 - r * .12; m.ell(Math.cos(a) * r, Math.sin(a) * r, 16 - r * .3, s + 2, s, s * .8, [0x6b2a30, 0x8a4a48, 0x54202a][i % 3], 10); }

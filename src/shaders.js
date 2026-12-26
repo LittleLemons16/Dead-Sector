@@ -152,6 +152,7 @@ void main(){ ivec2 b=ivec2(gl_FragCoord.xy-uLit.xy)*2; vec4 a=vec4(0.),n=vec4(0.
   if(cov<.01){ oA=vec4(0.); oN=vec4(.5,.5,0.,0.); return; } a.rgb/=cov; n/=cov; float h=n.b*64.,oc=0.,ed=0.;
   for(int i=0;i<16;i++){ float an=float(i)*2.399; float r=1.5+float(i)*.85; vec2 o=vec2(cos(an),sin(an))*r; ivec2 p=clamp(b+ivec2(o*uLit.z),ivec2(0),textureSize(uA,0)-1); float hs=texelFetch(uN,p,0).b*64.*texelFetch(uA,p,0).a; oc+=clamp((hs-h-1.)/9.,0.,1.); ed+=step(texelFetch(uA,p,0).a,.5)*step(r,5.); }
   a.rgb*=1.-min(oc/16.*1.9,.82); a.rgb*=1.-ed*.028; 
+  if(uLit.w<-.5){ float nz=sqrt(max(0.,1.-dot(n.xy*2.-1.,n.xy*2.-1.))); a.rgb*=mix(.26,.86,smoothstep(.15,.97,nz))*mix(.62,1.,smoothstep(8.,40.,h)); a.rgb=max(vec3(0.),mix(vec3(dot(a.rgb,vec3(.3,.6,.1))),a.rgb,1.22)); } /* soldiers: slopes and low parts darker, so the plates read when small */
   if(uLit.w>.5){ vec3 N=vec3(n.xy*2.-1.,0.); N.z=sqrt(max(0.,1.-dot(N.xy,N.xy))); vec3 L=normalize(vec3(-.45,.75,.65)); float d=max(dot(N,L),0.); float s=pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),22.)*n.a; float rim=pow(1.-N.z,3.); a.rgb=a.rgb*(.42+1.35*d)+s*.75+rim*vec3(.10,.13,.16); a.rgb=pow(clamp(a.rgb,0.,1.),vec3(.80)); }
   oA=vec4(a.rgb,cov/4.); oN=vec4(n.xyz,1.); }`;
 
