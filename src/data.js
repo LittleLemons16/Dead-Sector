@@ -155,13 +155,13 @@ export const ZED = {
   spitter: { n: 'Spitter', hp: 56, dmg: 18, spd: 72, r: 13, xp: 16, cr: 8, w: 1, atk: 330, at: .8, min: 5, sp: 1 },
   bloater: { n: 'Bloater', hp: 170, dmg: 26, spd: 50, r: 21, xp: 26, cr: 12, w: 2.6, atk: 40, at: .7, min: 6, sp: 1 },
   screamer: { n: 'Screamer', hp: 88, dmg: 6, spd: 84, r: 12, xp: 30, cr: 14, w: .9, atk: 270, at: 1.5, min: 7, sp: 1 },
-  riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 8, sp: 1 },
+  riot: { n: 'Riot', hp: 150, dmg: 22, spd: 78, r: 15, xp: 28, cr: 14, w: 2.2, atk: 34, at: .6, min: 8, sp: 1, sh: 14 },
   stalker: { n: 'Stalker', hp: 110, dmg: 24, spd: 164, r: 14, xp: 32, cr: 16, w: 1.2, atk: 36, at: .45, min: 9, sp: 1 },
   burner: { n: 'Burner', hp: 78, dmg: 15, spd: 108, r: 13, xp: 22, cr: 11, w: 1, atk: 30, at: .55, min: 9, sp: 1 },
   carrier: { n: 'Carrier', hp: 270, dmg: 22, spd: 60, r: 19, xp: 36, cr: 16, w: 2.6, atk: 38, at: .7, min: 12, sp: 1 },
   reeler: { n: 'Reeler', hp: 150, dmg: 17, spd: 82, r: 14, xp: 30, cr: 15, w: 1.6, atk: 32, at: .6, min: 8, sp: 1 },
   brute: { n: 'Brute', hp: 1100, dmg: 46, spd: 92, r: 30, xp: 150, cr: 80, w: 14, atk: 62, at: .75, min: 4, elite: 1, slam: 1 },
-  bulwark: { n: 'Bulwark', hp: 1750, dmg: 44, spd: 74, r: 31, xp: 420, cr: 240, w: 30, atk: 64, at: .8, min: 7, elite: 1, slam: 1, plate: 1, mini: 1 },
+  bulwark: { n: 'Bulwark', hp: 1750, dmg: 44, spd: 74, r: 31, xp: 420, cr: 240, w: 30, atk: 64, at: .8, min: 7, elite: 1, slam: 1, plate: 1, mini: 1, sh: 60 },
   matron: { n: 'Matron', hp: 1650, dmg: 30, spd: 70, r: 28, xp: 420, cr: 240, w: 16, atk: 48, at: .8, min: 7, elite: 1, mini: 1 },
   limb: { n: 'Arm', hp: 540, dmg: 30, spd: 0, r: 22, xp: 60, cr: 30, w: 400, atk: 130, at: 1.05, min: 999, sp: 1 },
   foreman: { n: 'The Foreman', hp: 17500, dmg: 22, spd: 84, r: 46, xp: 450, cr: 700, w: 60, atk: 100, at: .85, boss: 1 },
@@ -179,9 +179,9 @@ export const MARKS = {
 // What each infected does and how to beat it, for the Infected page
 export const ABOUT = {
   shambler: 'Slow, but never alone. Do not let a crowd close around you.', runner: 'Fast and weak. Shoot these before the slow ones.', crawler: 'Low and quick, and comes in pairs.', spitter: 'Spits acid from far away. Keep moving, then go for it.', bloater: 'Bursts into gas when it dies. Pop it inside a crowd, far from you.',
-  screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front. Get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
+  screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front until it breaks. Keep shooting, or get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
   reeler: 'Throws a hook on a line and drags you in. Shoot it hard to make it let go.',
-  bulwark: 'Road plate covers its front. Make it charge into a wall, then shoot while it is dazed, or use a blast.', matron: 'Gives birth to crawlers and backs away from you. Chase her down before the floor is full.',
+  bulwark: 'Road plate covers its front until enough hits break it. Make it charge into a wall and shoot while it is dazed, or use a blast.', matron: 'Gives birth to crawlers and backs away from you. Chase her down before the floor is full.',
   undertow: 'Cut off all of its arms to open the core. It sinks twice and comes up somewhere else.',
   brute: 'Lines up, then charges. Step aside and it hits the wall and stops.', foreman: 'Charges, slams the ground and throws rubble. Walls daze it.', antler: 'Leaps at you and calls in a whiteout. Move when the ring appears.', choir: 'Its ward drops when the cantors die. Then hit it with everything.', dredger: 'Slams its claw, throws up waves and dives. Step through the gap in a wave, and run when the ground ring appears.',
 };

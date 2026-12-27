@@ -15,7 +15,7 @@ export const Giants = {
   },
   upMini(dt) { if (this.miniT > 0 && !this.exitOn && (this.miniT -= dt) <= 0) this.miniBoss(); },
   // Returns true when the plate took the bullet.
-  plated(z, o) { return ZED[z.k].plate && o.kind === 'bullet' && !(z.vul > this.t) && !(z.frozen > 0) && o.dx * Math.cos(z.face) + o.dy * Math.sin(z.face) < -.25; },
+  plated(z, o) { return z.sh > 0 && ZED[z.k].plate && o.kind === 'bullet' && !(z.vul > this.t) && !(z.frozen > 0) && o.dx * Math.cos(z.face) + o.dy * Math.sin(z.face) < -.25; },
   birth(z, dt) {
     z.atkM = 1.1; z.atkT = Math.max(.01, z.stT); if (Math.random() < dt * 14) this.fx.blood(z.x - Math.cos(z.face) * 22, z.y - Math.sin(z.face) * 22, z.face + Math.PI + rand(-.6, .6), .6); if (z.stT > 0) return; z.st = 'chase'; z.atkT = 0; z.cd = rand(5, 6.5); this.sfx('splat', z, .9, .7);
     const n = Math.min(3 + (this.lvl > 20), 9 - this.zeds.reduce((a, q) => a + (q.k === 'crawler'), 0)); for (let i = 0; i < n; i++) { const a = z.face + Math.PI + rand(-.9, .9); this.spawn('crawler', z.x + Math.cos(a) * 40, z.y + Math.sin(a) * 40, { awake: 1, set: { rise: .4 } }); }

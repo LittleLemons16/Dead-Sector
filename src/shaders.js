@@ -218,6 +218,8 @@ layout(location=0) in vec2 aQ; layout(location=1) in vec4 aPos; layout(location=
 void main(){ float c=cos(aPos.w),s=sin(aPos.w); vec2 p=mat2(c,s,-s,c)*(aQ*aEx.xy)+aPos.xy; vUv=aUv.xy+(aQ+.5)*aUv.zw; vC=aCol; vec2 q=(p-uMap.xy)/uMap.zw*2.-1.; gl_Position=vec4(q,0.,1.); }`;
 export const STAMP_FS = HEAD + `in vec2 vUv; in vec4 vC; out vec4 o; uniform sampler2D uTex; void main(){ float t=texture(uTex,vUv).a; o=vec4(vC.rgb*t*vC.a,1.); }`;
 
+export const FADE_FS = HEAD + `out vec4 o; uniform vec4 uGoo; void main(){ o=uGoo; }`;
+
 // ---------------------------------------------------------------- bloom + final
 export const DOWN_FS = HEAD + `in vec2 vUv; out vec4 o; uniform sampler2D uS; uniform vec2 uPx; uniform float uTh;
 void main(){ vec3 c=texture(uS,vUv).rgb*4.; c+=texture(uS,vUv+uPx).rgb+texture(uS,vUv-uPx).rgb+texture(uS,vUv+vec2(uPx.x,-uPx.y)).rgb+texture(uS,vUv+vec2(-uPx.x,uPx.y)).rgb; c/=8.; if(uTh>0.){ float m=max(c.r,max(c.g,c.b)); c*=smoothstep(uTh,uTh*2.2,m); c=min(c,vec3(6.)); } o=vec4(c,1.); }`;

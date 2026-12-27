@@ -29,7 +29,7 @@ export class Renderer {
     const P = (vs, fs) => this.prog(vs, fs);
     this.p = {
       mat: P(S.FULL_VS, S.MAT_FS), matn: P(S.FULL_VS, S.MATN_FS), ground: P(S.GROUND_VS, S.GROUND_FS), mesh: P(S.MESH_VS, S.MESH_FS), bake: P(S.BAKE_VS, S.BAKE_FS), bdown: P(S.FULL_VS, S.BAKE_DOWN_FS),
-      sprite: P(S.SPRITE_VS, S.SPRITE_FS), light: P(S.LIGHT_VS, S.LIGHT_FS), comp: P(S.FULL_VS, S.COMP_FS), part: P(S.PART_VS, S.PART_FS), stamp: P(S.STAMP_VS, S.STAMP_FS), down: P(S.FULL_VS, S.DOWN_FS), up: P(S.FULL_VS, S.UP_FS), final: P(S.FULL_VS, S.FINAL_FS),
+      sprite: P(S.SPRITE_VS, S.SPRITE_FS), light: P(S.LIGHT_VS, S.LIGHT_FS), comp: P(S.FULL_VS, S.COMP_FS), part: P(S.PART_VS, S.PART_FS), stamp: P(S.STAMP_VS, S.STAMP_FS), fade: P(S.FULL_VS, S.FADE_FS), down: P(S.FULL_VS, S.DOWN_FS), up: P(S.FULL_VS, S.UP_FS), final: P(S.FULL_VS, S.FINAL_FS),
     };
     this.empty = gl.createVertexArray();
     const q = this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
@@ -93,7 +93,7 @@ export class Renderer {
     const gl = this.gl; for (const k of ['splat', 'ao', 'decal']) if (this[k]) gl.deleteTexture(this[k]);
     this.splat = this.tex(m.splatW, m.splatH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR, m.splat); this.setAO(m);
     const D = this.quality > 1 ? 2048 : 1024; this.decal = this.tex(D, D, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR); if (this.decF) gl.deleteFramebuffer(this.decF); this.decF = this.fbo([this.decal]); this.decSize = D;
-    gl.viewport(0, 0, D, D); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.viewport(0, 0, D, D); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); this.decA = this.decT = 0;
     this.map4 = [0, 0, m.w, m.h]; this.lay4 = m.layers; if (this.floor) this.freeMesh(this.floor); this.floor = m.under.v.length ? this.mesh(m.under.chunk(320, m.w, m.h)) : null; m.under.v = null; if (this.world) this.freeMesh(this.world); this.world = this.mesh(m.mesh.chunk(320, m.w, m.h)); m.mesh.v = null; if (this.tall) this.freeMesh(this.tall); this.tall = m.tall.v.length ? this.mesh(m.tall.chunk(320, m.w, m.h)) : null; m.tall.v = null;
   }
   setAO(m) { const gl = this.gl; if (this.ao) gl.deleteTexture(this.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); this.ao = this.tex(m.aoW, m.aoH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, m.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); }
@@ -153,12 +153,14 @@ export class Renderer {
     const gl = this.gl, [x, y] = this.cam, hw = this.viewW / 2 + 70, hh = this.viewH / 2 + 70; gl.bindVertexArray(m.vao); let st = -1, n = 0;
     for (const [cx, cy, a, c] of m.ch) { const vis = c && cx < x + hw && cx + m.cs > x - hw && cy < y + hh && cy + m.cs > y - hh; if (vis) { if (st < 0) st = a; n += c; } else if (st >= 0 && c) { gl.drawArrays(gl.TRIANGLES, st, n); st = -1; n = 0; } } if (st >= 0) gl.drawArrays(gl.TRIANGLES, st, n);
   }
-  flushStamps() {
-    const gl = this.gl; if (!this.stamps.n) return; gl.bindFramebuffer(gl.FRAMEBUFFER, this.decF); gl.viewport(0, 0, this.decSize, this.decSize); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.bindTex(0, this.ptex); this.use('stamp', { uTex: 0, uMap: this.map4 }); this.inst(this.stamps); this.stamps.reset(); gl.disable(gl.BLEND);
+  // Marks on the ground wash out: the heaviest are gone in about six seconds, a splash in two or three
+  flushStamps(t) {
+    const gl = this.gl, n = this.stamps.n; if (n) this.decT = t; if (!(t >= this.decA)) this.decA = t; if (t - this.decA > .1) { const k = Math.min(255, Math.round((t - this.decA) * 42)) / 255; this.decA = t; if (t - this.decT < 7) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.decF); gl.viewport(0, 0, this.decSize, this.decSize); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_REVERSE_SUBTRACT); gl.blendFunc(gl.ONE, gl.ONE); this.use('fade', { uGoo: [k, k, k, 0] }); this.full(); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); } }
+    if (!n) return; gl.bindFramebuffer(gl.FRAMEBUFFER, this.decF); gl.viewport(0, 0, this.decSize, this.decSize); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.bindTex(0, this.ptex); this.use('stamp', { uTex: 0, uMap: this.map4 }); this.inst(this.stamps); this.stamps.reset(); gl.disable(gl.BLEND);
   }
   render(t, rows) {
     const gl = this.gl, g = this.g, e = this.env, cam = this.cam, inv = this.hdr ? 1 : 4; if (this.lost || !g || !this.world) return;
-    this.flushStamps();
+    this.flushStamps(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, g.gf); gl.viewport(0, 0, this.w, this.h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
     // ground
     gl.disable(gl.DEPTH_TEST); this.bindTex(0, this.matC, 1); this.bindTex(1, this.matN, 1); this.bindTex(2, this.splat); this.bindTex(3, this.ao); this.bindTex(4, this.decal);
