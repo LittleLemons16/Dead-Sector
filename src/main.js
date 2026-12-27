@@ -46,7 +46,10 @@ class App {
   // Stop the phone from dimming the screen during a mission
   async awake() { try { if (this.state !== 'play' || this.wl || !navigator.wakeLock) return; this.wl = 1; this.wl = await navigator.wakeLock.request('screen'); this.wl.addEventListener('release', () => { this.wl = null; }); } catch (e) { this.wl = null; } }
   showPerks(l) { if (this.state !== 'play') return; this.state = 'perk'; this.inp.playing = false; this.inp.release(); this.cls(); this.ui.perks(l); } resumePerk() { this.state = 'play'; this.inp.playing = true; this.cls(); }
-  quit() { Co.quit(); this.g.over = this.g.over || { win: false, why: 'You pulled out', t: 0 }; this.end(); }
+  // The firing range: these guns, against infected of this level. Leaving it goes back to the menu it was opened from
+  range(guns, lvl, back) { this.from = back; $('hq').hidden = $('title').hidden = true; return this.start({ id: 'range', type: 'range', n: 'Firing range', theme: 'lab', place: 'range', seed: 7, lvl, diff: 0, k: 1, twists: [], guns }); }
+  leave() { if (this.wl && this.wl.release) this.wl.release().catch(() => { }); this.inp.playing = false; this.inp.release(); $('hud').hidden = $('touch').hidden = true; this.home(); this.cls(); this.from && this.from(); }
+  quit() { if (this.g.fun) return this.leave(); Co.quit(); this.g.over = this.g.over || { win: false, why: 'You pulled out', t: 0 }; this.end(); }
   end() { if (this.wl && this.wl.release) this.wl.release().catch(() => { }); const R = this.g.settle(); Co.off(); this.state = 'results'; this.inp.playing = false; this.inp.release(); $('hud').hidden = true; $('touch').hidden = true; this.cls(); this.ui.results(R, this.g.cfg); }
   home() { this.state = 'menu'; Net.sync(); this.stale = 1; }
   frame(t) {

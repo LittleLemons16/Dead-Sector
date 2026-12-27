@@ -189,10 +189,18 @@ export const PLACES = {
       m.paint = () => { shore(m, 'quay'); };
       m.dress = () => { const ring = (a, r) => [X + .5 + cos(a) * r * 1.140, Y + .5 + sin(a) * r]; for (const a of [-2.500, -.6, .5, 2.450]) L.cannon(m, ...ring(a, 26), a); for (const a of [.8, 2.350, 3.900, 5.500]) L.cannon(m, X + .5 + cos(a) * 8.500, Y + .5 + sin(a) * 8.500, a); for (let i = 0; i < 14; i++) { const a = -PI / 2 + .42 + i / 14 * (TAU - .7); const [x, y] = ring(a, i & 1 ? 26.600 : 20.600); m.put('lamp', round(x * 2), round(y * 2), 0, { c: i & 1 ? [1.45, .85, .36] : [.9, 1.15, 1.200] }); } for (const a of [0, PI / 2, PI, PI * 1.500]) { L.lamp(m, X + .5 + cos(a + .4) * 6.500, Y + .5 + sin(a + .4) * 6.500, 360, [1.45, .9, .42]); } for (const [x, y] of [[33, 40], [37.500, 47], [45, 29], [52, 33.500]]) m.put('sandbag', x * 2, round(y * 2), 0); m.put('fire', 58, 54, 0); m.put('fire', 82, 70, 0); m.put('fire', 58, 70, 0); const e = edgeOf(m); m.scatter('crate', 12, e); m.scatter('barrel', 9, e); m.scatter('net', 14, free(m), { jit: 1 }); m.scatter('steel', 5, e); m.scatter('reel', 5, e); m.scatter('sandbag', 5, free(m, 1)); m.scatter('rock', 6, e); K.rooms(m, { any: ['crate'], lamp: S.lamp, p: 1, thin: 1 }); };
     } },
+  // ================================================================ where guns are tried out
+  range: { theme: 'lab', n: 'Firing range', w: 34, h: 23, th: { mats: [1, 5, 5, 7, 9, 12, 13, 16, 9], H: 50, wallCol: 0x8d8a80, topCol: 0x55534d, amb: [.46, .44, .41], moon: [.16, .15, .13], fogC: [.5, .47, .4], fog: [.05, .003, .002, 0], wet: [0, 0, 0, 0], grade: [1.03, 1, .95], exp: 1.3 },
+    make(m, K) {
+      m.rect(4, 4, 19, 15, 0, 0); m.rect(4, 4, 7, 15, 0, 1); m.rect(25, 4, 6, 15, 0, 2); for (const y of [5, 10, 15]) m.rect(23, y, 2, 3, 0, 2);
+      course(m, [[8, 11], [16, 11, 1], [26, 11]], [[14, 7], [14, 15], [20, 7], [20, 15], [17, 11]]);
+      m.paint = () => { for (const y of [7.6, 14.4]) for (let x = 12; x < 22; x += 2) L.paint(m, x + .5, y, 1.1, .09, 0xb8ae98); for (let i = 0; i < 3; i++) { const x = 14.500 + i * 3.500; L.paint(m, x, 11.5, .08, 14.4, 0x74281e); for (let q = 0; q <= i; q++) L.paint(m, x + .45, 4.7 + q * .3, .5, .12, 0xd8d0bc); } for (let y = 4; y < 19; y++) L.paint(m, 11.2, y + .5, .3, .55, y & 1 ? 0xc9a02a : 0x24241f); };
+      m.dress = () => { for (const x of [7, 13.500, 20]) for (const y of [6.500, 16.500]) L.lamp(m, x, y, x < 8 ? 300 : 400, x < 8 ? [.7, .62, .5] : [1.25, 1.1, .85]); for (const y of [6.500, 11.500, 16.500]) L.lamp(m, 28, y, 230, [1.4, .3, .18], { fl: 'soft' }); for (const y of [5, 8, 14, 17]) m.put('table', 21, y * 2, 1); for (const [k, x, y] of [['locker', 8, 8], ['locker', 10, 8], ['rack', 12, 8], ['crate', 8, 35], ['crate', 11, 35], ['barrel', 28, 8], ['pallet', 38, 35], ['barrel', 42, 35], ['crate', 41, 8]]) m.put(k, x, y, 0); };
+    } },
 };
 // Repaint ground without opening walls
 function trailG(m, pts, r, g) { along(m, pts, (x, y) => each(m, floor(x - r), floor(y - r), 2 * r + 2, 2 * r + 2, (k, i, j) => { if (m.t[k] === 0 && hypot(i - x, j - y) <= r) m.g[k] = g; })); }
 // Which places belong to a chapter, for the daily mission and the weekly event
-export const placesOf = (theme) => Object.keys(PLACES).filter((k) => PLACES[k].theme === theme);
+export const placesOf = (theme) => Object.keys(PLACES).filter((k) => PLACES[k].theme === theme && k !== 'range');
 // What a mission's place is called
 export const placeName = (c) => PLACES[c.place] ? PLACES[c.place].n : { streets: 'Ashgrove', pines: 'Blackpine', lab: 'Site Seven', docks: 'The Long Quay' }[c.theme || 'docks'];

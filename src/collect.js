@@ -3,6 +3,7 @@ import { GUNS, RAR, VAR, GCLS, SETS, ARMOR, CRATES, PREMIUM, PREMLVL, NIGHTLVL, 
 import * as It from './items.js';
 import { save, man } from './items.js';
 import { fmt } from './util.js';
+import * as Co from './coop.js';
 const f1 = (v) => String(Math.round(v * 10) / 10), VN = ['Normal', 'Redline', 'Black', 'Last Light'], LOW = [0, 2, 3, 3, 4], bit = (r, v) => 1 << (v ? 5 + v : r);
 const pct = (v) => (v >= 10 ? Math.round(v) : v >= 1 ? f1(v) : v.toFixed(2)) + '%', shares = (w) => { const t = w.reduce((a, b) => a + b, 0); return w.map((v) => v / t * 100); };
 const show = (k, r, v, l) => v === 4 ? It.makePremium(k, l) : { t: 'gun', g: k, l, r, s: {}, fx: [], up: 0, ...(v ? { v } : {}) };
@@ -20,11 +21,17 @@ export const Collect = {
     const n = (save.mast || {})[c] || 0, rk = It.mastRank(c), S = (t, x) => `<div><b>${x}</b><span>${t}</span></div>`, name = prem ? PREMIUM[k].n : g.n, has = (C[k] || 0) & bit(r, v), pel = g.pel || 1;
     const tile = (q) => { const b = C[q] || 0; return `<button class="cg${q === k ? ' on' : ''}" data-do="gun:${q}"><img alt="" src="${this.pic(show(q, v ? LOW[v] : 0, v, 1))}"><b>${prem ? PREMIUM[q].n : g && GUNS[q].n}</b><span class="fd" aria-label="${b ? 'Found' : 'Not found yet'}">${prem ? (b & bit(4, 4) ? 'Owned' : fmt(PREMIUM[q].c)) : v ? (b & bit(0, v) ? 'Found' : 'Not found') : RAR.map((x, i) => `<i style="${b & 1 << i ? 'background:' + x.c : ''}"></i>`).join('')}</span></button>`; };
     return `<div class="body colx">${tabs}<div class="colg"><div class="cl"><div class="ci"><span>${prem ? `${found} of ${K.length} owned` : `${found} of ${all.length} ${v ? VN[v] + ' ' : ''}guns found`}</span>${prem ? '' : `<span>Mastery: +${rk * 3}% damage${It.MAST[rk] ? `, next at ${fmt(It.MAST[rk])} kills (${fmt(n)})` : ''}</span>`}</div><div class="scr cgs">${K.map(tile).join('')}</div></div>
-      <div class="det" style="--c:${RAR[r].c}"><div class="hd"><div class="im"><img alt="" src="${this.pic(it)}"></div><div><h2>${v && !prem ? VN[v] + ' ' : ''}${name}</h2><div class="sub rr">${prem ? 'Premium' : RAR[r].n}${has ? ', found' : ''}</div></div></div><div class="in scr">
+      <div class="det" style="--c:${RAR[r].c}"><div class="hd"><div class="im"><img alt="" src="${this.pic(it)}"></div><div><h2>${v && !prem ? VN[v] + ' ' : ''}${name}</h2><div class="sub rr">${prem ? 'Premium' : RAR[r].n}${has ? ', found' : ''}</div></div>${Co.active() ? '' : '<button class="btn bone try" data-do="tryGun">Try it</button>'}</div><div class="in scr">
       ${prem ? '' : `<div class="seg vs">${VN.map((t, i) => `<button class="${i === v ? 'on' : ''}" data-do="gver:${i}">${this.gim(show(k, Math.max(r, LOW[i]), i, 1))}<span>${t}</span></button>`).join('')}</div><div class="rs">${RAR.map((x, i) => `<button class="${i === r ? 'on' : ''}" style="--c:${x.c}" data-do="grar:${i}" ${i < LOW[v] ? 'disabled' : ''}>${i < LOW[v] ? '' : this.gim(show(k, i, v, 1))}<b>${x.n}</b><span>${i < LOW[v] ? 'None' : fmt(It.dps(show(k, i, v, L)))}</span></button>`).join('')}</div>`}
       <div class="sr">${S('damage', fmt(It.dps(it)))}${S('per shot', fmt(a.dmg) + (pel > 1 ? ' x ' + pel : ''))}${S('shots/s', f1(a.rof * (g.burst || 1)))}${S('magazine', a.mag)}${S('reload', f1(a.rel) + 's')}${S('spare ammo', g.side ? 'Endless' : fmt(It.reserve(a)))}${S('critical', Math.round(a.crit * 100) + '%')}${S('pierces', a.pierce > 20 ? 'All' : a.pierce || 'None')}</div>
       ${g.t ? `<div class="tr">${g.t}</div>` : ''}${v ? `<div class="tr"><b>${VAR[v].n}.</b> ${VAR[v].d}</div>` : ''}${prem ? `<div class="tr">${it.fx.map(([q]) => FX[q].n).join(' and ')} built in.</div>` : ''}<div class="tr dim">${this.where(k, r, v)}</div></div></div></div></div>`;
   },
+  // To the firing range with the gun on show. The other versions, or your own guns, are one swap away
+  tryGun() {
+    const k = this.gg, v = this.gc === 'Premium' ? 4 : this.gv, m = man(), L = this.lvl(k, m); if (v === 4) return this.tryIt(It.makePremium(k, L)); const r = Math.max(this.gr || 0, LOW[v]);
+    this.app.range([v, ...[0, 1, 2, 3].filter((q) => q !== v)].map((q) => show(k, Math.max(r, LOW[q]), q, L)), L, () => this.hq('guns'));
+  },
+  tryIt(it, back) { const E = It.eqItems(man()); this.close(); this.app.range([it, ...[E.a, E.b].filter((q) => q && q.g !== it.g)], it.l, back || (() => this.hq('guns'))); },
   lvl(k, m) { return Math.max(GUNS[k].lvl, m.lvl, this.gc === 'Premium' ? PREMLVL : 1); },
   where(k, r, v) {
     const g = GUNS[k], from = Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
