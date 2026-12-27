@@ -1,6 +1,6 @@
 # Dead Sector
 
-A top-down zombie shooter that runs in the browser on phone, PC and controller. All art is drawn in code and all sound is synthesized, so there is no build step, and the only picture files are the app icons.
+A top-down zombie shooter that runs in the browser on phone, PC and controller. All art is drawn in code, and the sounds are real recordings kept inside one code file, so there is no build step, and the only picture files are the app icons.
 
 ## What is in it
 
@@ -69,6 +69,7 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/bench.js` | The upgrade screen for guns and armour |
 | `src/ground.js` | Weeds, leaves, paper, tracks, cracks, drains and rugs on every floor |
 | `src/life.js` | Crows, rats and things in the wind; only for looks |
+| `src/recordings.js` | The recorded sounds, as text. Where they come from and their licences are at the top of the file |
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/contracts.js` | Contracts and the weekly event |

@@ -156,7 +156,7 @@ export class UI {
   // ---------------------------------------------------------------- settings
   setHtml(p) {
     const s = save.set, R = (k, n, a = 0, b = 1) => `<label class="r"><span>${n}</span><input type="range" id="set-${k}" data-set="${k}" min="${a}" max="${b}" step=".05" value="${s[k]}"></label>`, B = (k, n, o) => `<div class="r"><span>${n}</span><div class="seg">${o.map(([v, t]) => `<button class="${String(s[k]) === String(v) ? 'on' : ''}" data-do="opt:${k}:${v}">${t}</button>`).join('')}</div></div>`, W = (k, n) => `<div class="r"><span>${n}</span><button class="sw" role="switch" aria-checked="${!!s[k]}" aria-label="${n}" data-do="opt:${k}:${s[k] ? 0 : 1}"></button></div>`;
-    if (p === 'sound') return R('vol', 'Volume') + R('mus', 'Music') + (navigator.vibrate ? W('vib', 'Vibration') : '');
+    if (p === 'sound') return R('vol', 'Volume') + R('mus', 'Music') + (navigator.vibrate ? W('vib', 'Vibration') : '') + '<p class="dim">Recordings: Freedoom project, Kenney, and authors on OpenGameArt and Freesound.</p>';
     if (p === 'screen') return B('q', 'Graphics', [['auto', 'Auto'], [0, 'Low'], [1, 'Mid'], [2, 'High']]) + R('bright', 'Brightness', .7, 1.7) + R('shake', 'Screen shake') + (document.fullscreenEnabled ? W('full', 'Full screen') : '') + W('nums', 'Damage numbers') + W('gore', 'Blood') + W('fps', 'Frame rate') + (this.app.inst ? '<div class="r"><span>Add to home screen</span><button class="btn" data-do="install">Install</button></div>' : '');
     if (p === 'controls') return W('aim', 'Aim assist') + (this.app.touch ? W('left', 'Left-handed') + R('btn', 'Button size', .8, 1.3) : '') + this.keysHtml();
     return this.saveHtml();

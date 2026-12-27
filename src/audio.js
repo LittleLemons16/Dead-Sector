@@ -1,4 +1,4 @@
-// All sound is made here from maths: no audio files.
+// Guns, infected, blows and weather are real recordings from recordings.js. The strange guns, the music and the signals are made here from maths, and so is a stand-in for every recording, in case that file cannot be loaded.
 import { clamp, rand } from './util.js';
 const SR = 32000, PI2 = Math.PI * 2, N = () => Math.random() * 2 - 1, ex = Math.exp;
 // Read a list of points as a smooth curve, t from 0 to 1
@@ -20,20 +20,30 @@ const bubble = (d, t0, f, len, am) => { let p = 0, w = 0; const L = len * SR | 0
 const LEVEL = { hit: .5, splat: .48, arc: .5, flame: .62, smg: .8, mini: .85, pistol: .8, rel0: .7, rel1: .7, equip: .7, groan0: 1.25, groan1: 1.25, groan2: 1.2, growl: 1.15 };
 const VOX = /^(groan|snarl|die|growl)/, SHOT = /^(pistol|magnum|smg|rifle|heavy|shotgun|sniper|lmg|mini|thump|rail)$/;
 export class Sound {
-  constructor() { this.b = {}; this.raw = {}; this.on = false; this.last = {}; this.takes = {}; this.later = []; this.live = []; this.mood = 0; this.want = 0; this.vol = .8; this.mus = .5; }
+  constructor() { this.b = {}; this.raw = {}; this.rec = {}; this.on = false; this.last = {}; this.takes = {}; this.later = []; this.live = []; this.mood = 0; this.want = 0; this.vol = .8; this.mus = .5; }
   // must be called from a tap or key press
   start() {
     if (this.c) { if (this.c.state === 'suspended') this.c.resume().catch(() => { }); return; } const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; const c = this.c = new A({ latencyHint: 'interactive' });
-    const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; cp.attack.value = .003; cp.release.value = .18; cp.connect(c.destination); this.master = c.createGain(); this.master.connect(cp); this.sfx = c.createGain(); this.sfx.connect(this.master); this.music = c.createGain(); this.music.connect(this.master);
+    const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; cp.attack.value = .003; cp.release.value = .18; const lim = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; cp.connect(lim); /* a last stop, so an explosion on top of a machine gun does not crackle */ lim.connect(c.destination); this.master = c.createGain(); this.master.connect(cp); this.sfx = c.createGain(); this.sfx.connect(this.master); this.music = c.createGain(); this.music.connect(this.master);
     const rv = c.createConvolver(), len = c.sampleRate * 1.6 | 0, ib = c.createBuffer(2, len, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ib.getChannelData(k); let l = 0; for (let i = 0; i < len; i++) { l += (N() - l) * (.5 * (1 - i / len) ** 2 + .06); d[i] = l * Math.pow(1 - i / len, 2.6) * (i < 300 ? i / 300 : 1); } for (const [q, g] of [[.021, .9], [.037, .7], [.058, .6], [.083, .45]]) d[(q + k * .004) * c.sampleRate | 0] += g; } rv.buffer = ib; const rg = c.createGain(); rg.gain.value = .22; this.verb = c.createGain(); this.verb.connect(rv); rv.connect(rg); rg.connect(this.master);
     this.setVol(this.vol, this.mus); for (const n in this.raw) this.load(n, this.raw[n]); this.raw = {}; this.on = true; this.step = 0; this.next = c.currentTime + .1; this.amb && this.ambience(this.amb); c.resume && c.resume().catch(() => { });
   }
   sleep(on) { if (this.c) (on ? this.c.suspend() : this.c.resume()).catch(() => { }); }
   setVol(v, m) { this.vol = v; this.mus = m; if (this.master) { this.master.gain.value = v; this.music.gain.value = m * .8; } }
-  buf(n, dur, f) { const L = dur * SR | 0, d = new Float32Array(L); f(d, L); let m = 0; for (let i = 0; i < L; i++) m = Math.max(m, Math.abs(d[i])); if (m) for (let i = 0; i < L; i++) d[i] /= m; const lv = LEVEL[n.split('~')[0]] || 1; if (lv !== 1) for (let i = 0; i < L; i++) d[i] *= lv; for (let i = 0; i < 64; i++) d[L - 1 - i] *= i / 64; if (this.c) this.load(n, d); else this.raw[n] = d; }
+  buf(n, dur, f) { if (this.rec[n.split('~')[0]]) return; const L = dur * SR | 0, d = new Float32Array(L); f(d, L); let m = 0; for (let i = 0; i < L; i++) m = Math.max(m, Math.abs(d[i])); if (m) for (let i = 0; i < L; i++) d[i] /= m; const lv = LEVEL[n.split('~')[0]] || 1; if (lv !== 1) for (let i = 0; i < L; i++) d[i] *= lv; for (let i = 0; i < 64; i++) d[L - 1 - i] *= i / 64; if (this.c) this.load(n, d); else this.raw[n] = d; }
   load(n, d) { const b = this.c.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); this.b[n] = b; }
   // The same sound made several times, each a little different, so nothing repeats exactly. The first is made while loading, the rest later from the menu
-  take(n, k, dur, f) { const one = (i) => { this.buf(i ? n + '~' + i : n, dur * (k > 1 ? rand(.92, 1.08) : 1), (d, L) => f(d, L, i)); this.takes[n] = i + 1; }; one(0); for (let i = 1; i < k; i++) (this.later[i] = this.later[i] || []).push(() => one(i)); }
+  take(n, k, dur, f) { if (this.rec[n]) return; const one = (i) => { if (this.rec[n]) return; this.buf(i ? n + '~' + i : n, dur * (k > 1 ? rand(.92, 1.08) : 1), (d, L) => f(d, L, i)); this.takes[n] = i + 1; }; one(0); for (let i = 1; i < k; i++) (this.later[i] = this.later[i] || []).push(() => one(i)); }
+  // Unpack the recordings. They take over from the made-up versions one by one, whenever they are ready
+  async real(R) {
+    const O = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext; if (!O) return; const oc = new O(1, 1, SR), LOOP = { rain: .6, wind: 1, hum: .5 };
+    for (const n in R) this.rec[n] = 1; const all = Object.entries(R); let bad = 0;
+    const one = async ([n, [G, D]]) => { const T = []; for (let k = 0; k < D.length; k++) try { const q = atob(D[k]), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); const w = await new Promise((ok, no) => { const z = oc.decodeAudioData(u.buffer, ok, no); z && z.catch && z.catch(no); }), x = w.getChannelData(0); T.push(this.trim(x, G[k], LOOP[n])); } catch (e) { bad++; } if (!T.length) { delete this.rec[n]; return; } T.forEach((d, k) => { const m = k ? n + '~' + k : n; if (this.c) this.load(m, d); else this.raw[m] = d; }); this.takes[n] = T.length; if (LOOP[n] && this.on && this.amb) this.ambience(this.amb); };
+    // four at a time, so a phone keeps drawing
+    await Promise.all([0, 1, 2, 3].map(async () => { while (all.length) await one(all.shift()); })); return bad;
+  }
+  // MP3 leaves a little silence at both ends: a gun has to go off at once, and a loop must not have a hole in it
+  trim(x, g, loop) { let a = 0, b = x.length; while (a < b - 1 && Math.abs(x[a]) < .004) a++; while (b > a + 1 && Math.abs(x[b - 1]) < .001) b--; if (!loop) { const d = x.slice(a, b); for (let i = 0; i < d.length; i++) d[i] *= g; const f = Math.min(200, d.length); for (let i = 0; i < f; i++) d[d.length - 1 - i] *= i / f; return d; } a += 400; b -= 400; const F = loop * SR | 0, L = b - a - F, d = new Float32Array(L); for (let i = 0; i < L; i++) { const k = i / F; d[i] = g * (i < F ? x[a + i] * Math.sqrt(k) + x[a + L + i] * Math.sqrt(1 - k) : x[a + i]); } return d; }
   more() { const q = this.later.find((a) => a && a.length); if (!q) return false; q.shift()(); return true; }
   // Built during the loading screen, a piece at a time
   *make() {
@@ -96,14 +106,14 @@ export class Sound {
   }
   // Play a sound; x is left/right position, d how far away it is (in world units)
   play(n, v = 1, x = 0, d = 0, rate = 1, gap = 0) {
-    if (!this.on || this.c.state !== 'running') return; const c = this.c, t = c.currentTime; if (gap && t - (this.last[n] || 0) < gap) return; const g0 = v * clamp(1 - d / 1100, 0, 1) ** 1.5; if (g0 < .01 || !this.b[n]) return;
+    if (!this.on || this.c.state !== 'running') return; if (n === 'stepsn' && !this.b[n]) n = 'step'; const c = this.c, t = c.currentTime; if (gap && t - (this.last[n] || 0) < gap) return; const g0 = v * clamp(1 - d / 1100, 0, 1) ** 1.5; if (g0 < .01 || !this.b[n]) return;
     // A crowd is a few voices up close and the rest left out, or it turns to mud
     const vox = VOX.test(n), A = this.live = this.live.filter((q) => q[0] > t); if (A.length > 30 && g0 < .3) return; if (vox) { const M = A.filter((q) => q[1]); if (M.length > 6 || (M.length > 3 && g0 < .22)) return; if (n.startsWith('groan') && t - (this.last.groan || 0) < .28) return; if (n.startsWith('groan')) this.last.groan = t; } this.last[n] = t;
     let k = 0; const T = this.takes[n] || 1; if (T > 1) { k = Math.random() * (T - 1) | 0; if (k >= (this.last['#' + n] ?? T)) k++; this.last['#' + n] = k; }
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.b[k ? n + '~' + k : n]; s.playbackRate.value = rate * rand(.96, 1.04); g.gain.value = g0; A.push([t + s.buffer.duration / rate, vox]); let o = s; if (d > 160) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600 + 11000 * clamp(1 - d / 1000, 0, 1) ** 1.6; o.connect(f); o = f; } o.connect(g); o = g;
     if (c.createStereoPanner && x) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 520, -.85, .85); g.connect(p); o = p; } o.connect(this.sfx); if (d > 180 || n.startsWith('boom')) o.connect(this.verb); else if (SHOT.test(n) || vox) { const w = c.createGain(); w.gain.value = .3; o.connect(w); w.connect(this.verb); } s.start();
   }
-  ambience(a) { this.amb = a; if (!this.on) return; if (this.loop) { try { this.loop.stop(); } catch (e) { /* already stopped */ } this.loop = null; } const n = { streets: 'rain', pines: 'wind', lab: 'hum', docks: 'rain' }[a]; if (!n) return; const s = this.loop = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = this.b[n]; s.loop = true; g.gain.value = { rain: .16, wind: .5, hum: .13 }[n]; s.connect(g); g.connect(this.sfx); s.start(); }
+  ambience(a) { this.amb = a; if (!this.on) return; if (this.loop) { try { this.loop.stop(); } catch (e) { /* already stopped */ } this.loop = null; } const n = { streets: 'rain', pines: 'wind', lab: 'hum', docks: 'rain' }[a]; if (!n || !this.b[n]) return; const s = this.loop = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = this.b[n]; s.loop = true; g.gain.value = { rain: .16, wind: .5, hum: .13 }[n]; s.connect(g); g.connect(this.sfx); s.start(); }
   // Layered music that follows how much danger you are in (0..1)
   tick(danger) {
     if (!this.on || this.c.state !== 'running') return; this.want = danger; this.mood += (danger - this.mood) * .02; const c = this.c; if (this.next < c.currentTime - 1) this.next = c.currentTime + .05;
