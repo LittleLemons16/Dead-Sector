@@ -1,4 +1,4 @@
-// Guns, infected, blows and weather are real recordings from recordings.js. The strange guns, the music and the signals are made here from maths, and so is a stand-in for every recording, in case that file cannot be loaded.
+// Guns, infected, blows and weather are real recordings from recordings.js. The music is in score.js. The strange guns and the signals are made here from maths, and so is a stand-in for every recording, in case that file cannot be loaded.
 import { clamp, rand } from './util.js';
 const SR = 32000, PI2 = Math.PI * 2, N = () => Math.random() * 2 - 1, ex = Math.exp;
 // Read a list of points as a smooth curve, t from 0 to 1
@@ -114,9 +114,23 @@ export class Sound {
     if (c.createStereoPanner && x) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 520, -.85, .85); g.connect(p); o = p; } o.connect(this.sfx); if (d > 180 || n.startsWith('boom')) o.connect(this.verb); else if (SHOT.test(n) || vox) { const w = c.createGain(); w.gain.value = .3; o.connect(w); w.connect(this.verb); } s.start();
   }
   ambience(a) { this.amb = a; if (!this.on) return; if (this.loop) { try { this.loop.stop(); } catch (e) { /* already stopped */ } this.loop = null; } const n = { streets: 'rain', pines: 'wind', lab: 'hum', docks: 'rain', camp: 'wind' }[a]; if (!n || !this.b[n]) return; const s = this.loop = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = this.b[n]; s.loop = true; g.gain.value = { rain: .16, wind: .5, hum: .13 }[n]; s.connect(g); g.connect(this.sfx); s.start(); }
-  // Layered music that follows how much danger you are in (0..1)
-  tick(danger) {
-    if (!this.on || this.c.state !== 'running') return; this.want = danger; this.mood += (danger - this.mood) * .02; const c = this.c; if (this.next < c.currentTime - 1) this.next = c.currentTime + .05;
+  // The recorded score: a quiet loop, a second one in time with it for when a horde closes in, and one for bosses
+  async score(S) {
+    const O = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext; if (!O) return; const oc = new O(2, 1, 32000), B = {};
+    for (const n in S) { const q = atob(S[n][1]), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); const w = await new Promise((ok, no) => { const z = oc.decodeAudioData(u.buffer, ok, no); z && z.catch && z.catch(no); }); if (w.duration < S[n][0] + .3) throw new Error('short ' + n); B[n] = [w, S[n][0]]; } this.sc = B; this.pl = {};
+  }
+  // Start a loop at a level of 0. The join sits inside the spare half second, so MP3 padding cannot be heard
+  cue(n, at) { const c = this.c, [w, len] = this.sc[n], s = c.createBufferSource(), g = c.createGain(); s.buffer = w; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + len; g.gain.value = 0; s.connect(g); g.connect(this.music); s.start(at, n === 'boss' ? .5 : .25); return this.pl[n] = { s, g, v: 0 }; }
+  fade(n, v, sec) { const p = this.pl[n]; if (!p || p.v === v) return; p.v = v; const t = this.c.currentTime, a = p.g.gain; a.cancelScheduledValues(t); a.setTargetAtTime(v, t, sec / 3); }
+  follow(danger, boss) {
+    const t = this.c.currentTime, P = this.pl; if (!P.explore) { this.cue('explore', t + .05); this.cue('horde', t + .05); this.hot = 0; }
+    if (danger > .3) { this.hot = 1; this.calm = t + 7; } else if (danger > .16 && this.hot) this.calm = Math.max(this.calm, t + 3); else if (t > this.calm) this.hot = 0; // stays a while, so it does not flicker
+    if (boss && !P.boss) this.cue('boss', t + .05); if (!boss && P.boss) { const b = P.boss; this.fade('boss', 0, 3); delete P.boss; b.s.stop(t + 6); }
+    this.fade('boss', .8, .6); this.fade('horde', boss ? 0 : this.hot ? .85 : 0, this.hot && !boss ? 1.6 : 4.5); this.fade('explore', boss ? 0 : this.hot ? .45 : 1, 3);
+  }
+  // Music that follows how much danger you are in (0..1). Below is the made-up kind, for when the recorded score is not there
+  tick(danger, boss = 0) {
+    if (!this.on || this.c.state !== 'running') return; if (this.sc) return this.follow(danger, boss); this.want = danger; this.mood += (danger - this.mood) * .02; const c = this.c; if (this.next < c.currentTime - 1) this.next = c.currentTime + .05;
     while (this.next < c.currentTime + .25) { const t = this.next, s = this.step++, m = this.mood, b = s % 16, bar = (s / 16 | 0) % 8, put = (n, v, r = 1) => { if (v < .02) return; const q = c.createBufferSource(), g = c.createGain(); q.buffer = this.b[n]; q.playbackRate.value = r; g.gain.value = v; q.connect(g); g.connect(this.music); q.start(t); }; const root = [1, 1, 1.189, .891, 1, 1, .794, .891][bar];
       if (s % 32 === 0) put('pad', .42, root * (bar > 3 ? 1.5 : 1)); if (m > .22) { if (b % 8 === 0) put('kick', .5 * m + .2); if (b === 6 && bar % 2) put('kick', .4 * m); if ([0, 3, 6, 10, 12].includes(b)) put('bass', .55 * m, root * (b === 10 ? 1.189 : 1)); } if (m > .45) { if (b % 2 === 0) put('hat', .16 * m * (b % 4 ? 1 : .6)); if (b === 4 || b === 12) put('tom', .45 * m, 1.25); } if (m > .7) { if (b % 4 === 2) put('kick', .4 * m); if (bar % 4 === 3 && b > 9) put('tom', .4 * m, 1 + (b - 9) * .08); }
       this.next += 60 / (92 + 34 * m) / 4; }
