@@ -268,6 +268,7 @@ export const NIGHTLVL = 35; // the soldier level Nightmare and harder open at
 // The first difficulty with Black Strongboxes in the draw. The first clear of a mission there, and on each harder one, always has one
 export const BLACKD = 2;
 // Endless mode: choose one between waves
+export const wavePay = (w) => 28 + w * 15; // credits for clearing an endless wave, the same for everyone in a room
 export const BOSSW = 10, PERKW = 5; // endless: a boss every so many waves, and a pick of three small upgrades
 export const PERKS = [
   ['p_dmg', 'Hot Loads', '+5% damage', { dmg: 5 }], ['p_rof', 'Trigger Job', '+5% fire rate', { rof: 5 }], ['p_hp', 'Transfusion', '+5% health, and heal fully', { hp: 5 }], ['p_spd', 'Stims', '+3% move speed', { spd: 3 }], ['p_crit', 'Red Dot', '+3% critical chance', { crit: 3 }], ['p_cd', 'Capacitor', '-5% ability recharge', { cd: 5 }], ['p_rel', 'Speed Loader', '+5% reload speed', { rel: 5 }], ['p_nade', 'Satchel', '+1 grenade now, +5% grenade damage', { nade: 5, nadeN: 1 }], ['p_tur', 'Field Engineer', '+1 turret now, +5% turret damage', { tur: 5, turN: 1 }], ['p_arm', 'Scrap Plate', '+3 armour', { arm: 3 }], ['p_regen', 'Clotting Agent', '+0.2% health per second', { regen: .2 }], ['p_squad', 'Drill Sergeant', '+5% squad damage', { squad: 5 }], ['p_blast', 'Bigger Boom', '+5% blast radius', { blast: 5 }], ['p_critd', 'Hollow Tips', '+10% critical damage', { critd: 10 }],

@@ -2,7 +2,7 @@
 // soldier: moving, aiming, shooting and taking damage never wait for the network. Everybody else is replayed.
 import { Game } from './game.js';
 import * as Link from './link.js';
-import { ZED, CLASSES, NADES, TURRETS } from './data.js';
+import { ZED, CLASSES, NADES, TURRETS, wavePay } from './data.js';
 import { save, man, eqItems, soldierStats, gunStats } from './items.js';
 import { TAU, clamp, damp, rng, lerp, angDiff, turnTo, dist2 } from './util.js';
 const { Room, send, fast } = Link, P = Game.prototype, VER = 9, KN = ['bullet', 'blast', 'fire', 'poison', 'shock', 'cold', 'self'], KZ = Object.keys(ZED), HOLD = .11;
@@ -37,7 +37,7 @@ const LOBBY = {
   bye(p) { if (Room.role === 'host') { gone(Co.app.g, p, nameOf(p)); } },
 };
 function gone(g, p, n) { const a = at(g, p); if (Co.need) Co.need.delete(p); if (!a) return; g.actors.splice(g.actors.indexOf(a), 1); g.tur = g.tur.filter((t) => t.a !== a); if (g.over) return; g.say(n + ' left', 'bad'); if (Room.role === 'host') { send(null, ['gone', p]); g.coDown(); } }
-export const launch = (cfg) => { const seed = 1 + (Math.random() * 1e6 | 0), c = JSON.parse(JSON.stringify(cfg)); roster(); send(null, ['start', c, seed]); Co.need = new Set(Co.crew.keys()); Co.until = performance.now() + 30000; return begin(c, seed); };
+export const launch = (cfg) => { if (Co.app.going) return; const seed = 1 + (Math.random() * 1e6 | 0), c = JSON.parse(JSON.stringify(cfg)); roster(); send(null, ['start', c, seed]); Co.need = new Set(Co.crew.keys()); Co.until = performance.now() + 30000; return begin(c, seed); };
 function begin(cfg, seed) { off(); const g = Co.app.g; Co.on = true; Co.seed = seed; Co.last = performance.now(); Co.held = false; Co.box = []; g.co = Room.role; Object.assign(g, BOTH, Room.role === 'host' ? HOST : GUEST); g.netInit(); const a = Co.app; a.ui.close && a.ui.close(); document.querySelector('#hq').hidden = true; document.querySelector('#title').hidden = true; return a.start(cfg).then(() => { if (Room.role === 'guest') send(0, ['loaded']); }); }
 // Take everything co-op back out of the game
 export function off() { const g = Co.app && Co.app.g; if (!g || !g.co) return; for (const k of new Set([...Object.keys(BOTH), ...Object.keys(HOST), ...Object.keys(GUEST)])) delete g[k]; g.co = null; for (const k of FXN) delete g.fx[k]; Co.on = false; Co.need = null; if (g.actors) g.actors = g.actors.filter((a) => !a.net); }
@@ -192,7 +192,7 @@ const GUEST = {
       case 'drop': this.nd = 1; P.drop.call(this, e[1], e[2], e[3], e[4] || undefined); this.nd = 0; return; case 'spoils': this.nd = 1; P.spoils.call(this, e[1], e[2]); this.nd = 0; return;
       case 'turx': { const t = this.tur.find((q) => q.a.pid === e[1] && dist2(q.x, q.y, e[2], e[3]) < 900); if (t) t.hp = 0; return; }
       case 'smash': { const t = this.m.things[e[1]]; if (t && !t.dead) { this.m.smash(t); this.dirtyAO = 1; this.fx.chips(t.x, t.y, [.5, .38, .24], 16); this.fx.dust(t.x, t.y, 6, [.5, .45, .38], 1.3); P.sfx.call(this, 'smash', t, .8); } return; }
-      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += 40 + (v.n - 1) * 22; } if (v.k === 'clear') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); } this.ev.push(v); }
+      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += wavePay(v.n - 1); } if (v.k === 'clear') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); } this.ev.push(v); }
     }
   },
   netState(S) {
