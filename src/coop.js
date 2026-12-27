@@ -107,7 +107,7 @@ const HOST = {
   sfx(n, o, v, r, g) { P.sfx.call(this, n, o, v, r, g); if (this.pub && !this.quiet && this.out.length < 60) this.out.push(['sfx', n, r0(o.x), r0(o.y), r2(v === undefined ? 1 : v), r2(r || 1), g || 0]); },
   update(dt) {
     this.stop = 0; if (Co.need && (Co.need.size && performance.now() < Co.until)) { Co.held = true; return; } if (Co.held) { Co.held = false; } Co.need = null; P.update.call(this, dt); this.stop = 0; this.scan();
-    for (const e of this.ev) if (!e.sent) { e.sent = 1; if (e.k === 'wave' || e.k === 'phase' || e.k === 'perk') this.out.push(['ev', e]); } this.nt -= dt; if (this.nt > 0) return; this.nt = 1 / 15; const nw = []; for (const z of this.zeds) if (!z.sent) { z.sent = 1; nw.push([z.id, KZ.indexOf(z.k), z.v, r2(z.s), r0(z.max), r2(z.r), z.mk || 0, r2(z.dmg), r0(z.x), r0(z.y), z.cantor ? 1 : 0, z.base ? z.base.id : 0]); } if (nw.length) send(null, ['new', nw]); if (this.out.length) { for (let i = 0; i < this.out.length; i += 60) send(null, ['ev+', this.out.slice(i, i + 60)]); this.out = []; }
+    for (const e of this.ev) if (!e.sent) { e.sent = 1; if (e.k === 'wave' || e.k === 'phase' || e.k === 'perk' || e.k === 'clear') this.out.push(['ev', e]); } this.nt -= dt; if (this.nt > 0) return; this.nt = 1 / 15; const nw = []; for (const z of this.zeds) if (!z.sent) { z.sent = 1; nw.push([z.id, KZ.indexOf(z.k), z.v, r2(z.s), r0(z.max), r2(z.r), z.mk || 0, r2(z.dmg), r0(z.x), r0(z.y), z.cantor ? 1 : 0, z.base ? z.base.id : 0]); } if (nw.length) send(null, ['new', nw]); if (this.out.length) { for (let i = 0; i < this.out.length; i += 60) send(null, ['ev+', this.out.slice(i, i + 60)]); this.out = []; }
     for (const a of this.actors) if (a.net && a.dl) { const d = a.dl; if (Math.abs(d[0]) + Math.abs(d[1]) > .5 || Math.abs(d[2]) + Math.abs(d[3]) > 4 || d[4]) { send(a.pid, ['push', ...d.map(r2)]); a.dl = null; } }
     fast(null, this.snap()); if ((this.pt = (this.pt || 0) - 1) <= 0) { for (const a of this.actors) if (away(a, 30)) Link.kick(a.pid); if (this.p.down) this.coDown(); this.pt = 3; this.share(); }
   },
@@ -192,7 +192,7 @@ const GUEST = {
       case 'drop': this.nd = 1; P.drop.call(this, e[1], e[2], e[3], e[4] || undefined); this.nd = 0; return; case 'spoils': this.nd = 1; P.spoils.call(this, e[1], e[2]); this.nd = 0; return;
       case 'turx': { const t = this.tur.find((q) => q.a.pid === e[1] && dist2(q.x, q.y, e[2], e[3]) < 900); if (t) t.hp = 0; return; }
       case 'smash': { const t = this.m.things[e[1]]; if (t && !t.dead) { this.m.smash(t); this.dirtyAO = 1; this.fx.chips(t.x, t.y, [.5, .38, .24], 16); this.fx.dust(t.x, t.y, 6, [.5, .45, .38], 1.3); P.sfx.call(this, 'smash', t, .8); } return; }
-      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += 40 + (v.n - 1) * 22; } if (v.k === 'perk') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); } this.ev.push(v); }
+      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += 40 + (v.n - 1) * 22; } if (v.k === 'clear') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); } this.ev.push(v); }
     }
   },
   netState(S) {
