@@ -3,6 +3,7 @@ import { Mesh, shade } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
 import { lookOf } from './premium.js';
+import './camo.js';
 import { heroStand, zombie, dress } from './models.js';
 import { piece } from './soldier.js';
 import { strongbox } from './gear.js';
@@ -23,7 +24,7 @@ export const I = {
 };
 const cache = new Map();
 const hx = (s) => parseInt(s.slice(1), 16);
-const pk = (it) => it.t === 'gun' ? it.g + it.r + (it.v || '') : it.t + 'S' + setOf(it) + (it.v || ''); export const peek = (it) => cache.get(pk(it)) || '';
+const pk = (it) => it.t === 'gun' ? it.g + it.r + (it.v || '') + (it.cm && it.v !== 4 ? 'c' + it.cm : '') : it.t + 'S' + setOf(it) + (it.v || ''); export const peek = (it) => cache.get(pk(it)) || '';
 export function pic(r, it) { const k = pk(it); let u = cache.get(k); if (u) return u; try { if (it.t === 'gun') { const m = new Mesh(); GUN3D[lookOf(it)].f(m, hx(it.v ? VAR[it.v].c : RAR[it.r].c)); const b = bounds(m); u = r.icon(m, 260, 116, b.cx, b.cz, Math.max(b.w * .54, b.h * 1.22), [0, .6, 0, 0]).toDataURL(); } else { const m = piece(it.t, it.v ? 0x34373d : shade(SETS[setOf(it)].c, 1.25), SETS[setOf(it)].sh), b = bounds(m); u = r.icon(m, 200, 116, b.cx, b.cz, Math.max(b.w * .54, b.h * .92), [0, .5, 0, 0]).toDataURL(); } } catch (e) { u = ''; } cache.set(k, u); return u; }
 export function portrait(r, cls, it, m) { const k = 'P' + cls + dress(cls, m ? eqItems(m) : {}) + (it ? lookOf(it) + it.r : ''); let u = cache.get(k); if (u) return u; u = r.icon(heroStand(cls, it && lookOf(it), it ? hx(RAR[it.r].c) : 0), 300, 480, 4, 47, 34).toDataURL(); cache.set(k, u); return u; }
 // Bosses seen from the front, for their mission page

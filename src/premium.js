@@ -5,7 +5,8 @@ import { pi, sm, ri, he } from './guns3d2.js';
 import { rand, TAU } from './util.js';
 const GOLD = 0xd9a63a, DK = 0x121317, BONE = 0xe4dcc4, H = Math.PI / 2;
 const VK = [, 'R_', 'B_', 'L_'];
-export const lookOf = (it) => it.v === 4 && GUN3D['P_' + it.g] ? 'P_' + it.g : it.v ? VK[it.v] + it.g : it.g;
+const camoed = (it) => { const k = it.cm && it.v !== 4 && `C${it.cm}~${it.v ? VK[it.v] : ''}${it.g}`; return k && GUN3D[k] ? k : ''; }; // see camo.js
+export const lookOf = (it) => camoed(it) || (it.v === 4 && GUN3D['P_' + it.g] ? 'P_' + it.g : it.v ? VK[it.v] + it.g : it.g);
 
 // ---------------------------------------------------------------- models
 const lamp = (m, x, y, z, l, w, h, c) => { K.glow(m).box(x, y, z, l, w, h, c, 0); }, both = (f) => { f(-1); f(1); };

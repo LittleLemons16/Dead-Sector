@@ -4,6 +4,7 @@ import * as It from './items.js';
 import { save, man, item, store as keep } from './items.js';
 import { I } from './icons.js';
 import { fmt } from './util.js';
+import { CAMO, camoOf } from './camo.js';
 const S = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, f1 = (v) => String(Math.round(v * 10) / 10), cash = (n) => `<small>${I.cash}${fmt(n)}</small>`;
 const PIC = {
   dmg: S('M12 2.5l2 5.700 5.500-2.700-2.700 5.500 5.200 2-5.600 1.600 1.600 5.900-5-3.500-3.500 4.500-.500-6-6-.300 4.500-3.700L4 6.500l5.500 1.700z'), rof: S('M4 5.500l6.500 6.500L4 18.500M12 5.500l6.500 6.500-6.500 6.500'), pierce: S('M2.500 12h18M16 7.500l4.500 4.500-4.500 4.500M9.500 4v4.500M9.500 15.500V20'),
@@ -15,7 +16,16 @@ const slots = (n) => n === 1 ? '1 slot' : (n || 'no') + ' slots', prize = (w) =>
 // What one upgrade does: its first level, and what it grows to on this item
 const grow = (it, k) => { const t = It.augTxt(it, k, 1); return it.gr > 1 ? `${t}, up to ${It.augVal(it, k, it.gr)}${It.augs(it)[k].d.includes('{v}%') ? '%' : ''}` : t; };
 
+const kills = (it) => (save.gk || {})[it.g] || 0;
+
 export const Bench = {
+  // ---- camos: earned by kills with that kind of gun, free to put on and take off
+  camoRow(it) { if (it.v === 4) return ''; const n = kills(it), K = Object.values(CAMO), nx = K.find((c) => c[1] > n), k = camoOf(it); return `<button class="cmr" data-do="camos:${it.id}"><span><b>Camo: ${k ? CAMO[k][0] : 'none'}</b><small>${nx ? `${fmt(n)} of ${fmt(nx[1])} kills to ${nx[0]}` : 'All of them earned'}</small></span><em>Change</em></button>`; },
+  camos(id) {
+    const it = item(id), n = kills(it), on = camoOf(it), one = (k, t, need) => { const ok = n >= need; return `<button class="cmo${on === k ? ' on' : ''}" data-do="camo:${id}:${k}" ${ok ? '' : 'disabled'} aria-pressed="${on === k}"><img alt="" src="${this.pic({ ...it, cm: k })}"><b>${t}</b><small>${on === k ? 'In use' : ok ? 'Earned' : `${fmt(n)} of ${fmt(need)} kills`}</small></button>`; };
+    this.over(`<div class="box cmb"><div class="ahead"><div><h2>Camos</h2><div class="sub">${It.itemName(it)}. Earned by kills with this gun, and only for looks.</div></div><button class="btn bone" data-do="close">Done</button></div><div class="scr cms">${one('', 'No camo', 0)}${Object.entries(CAMO).map(([k, c]) => one(k, c[0], c[1])).join('')}</div></div>`, 'close');
+  },
+  camo(id, k) { const it = item(id); if (!it || k && !(CAMO[k] && kills(it) >= CAMO[k][1])) return; if (k) it.cm = k; else delete it.cm; keep(); this.app.snd.play('equip', .7); this.app.sceneSoon(); const y = document.querySelector('.cms').scrollTop; this.keepScroll(() => this.hq()); this.camos(id); document.querySelector('.cms').scrollTop = y; },
   gradeTxt: (it) => `Grade ${it.gr}, ${slots(it.sl)}`,
   // The small marks on a gun in a list: its grade, and a dot for every slot
   gradeDots: (it) => it.sl !== undefined ? `<span class="gd">${it.gr}${Array.from({ length: it.sl }, (_, i) => `<i class="${it.au[i] ? 'on' : ''}"></i>`).join('')}</span>` : '',

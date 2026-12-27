@@ -1,5 +1,5 @@
 // The big moments: a boss walking in, the results of a mission, and opening the strongboxes you won.
-import { GUNS, RAR, CRATES, MISSIONS, FX, AFX, GSTAT, ASTAT, xpFor } from './data.js';
+import { GUNS, RAR, CRATES, MISSIONS, FX, AFX, GSTAT, ASTAT, xpFor, RANKS, rankXp, MAXLVL } from './data.js';
 import * as It from './items.js';
 import * as Link from './link.js';
 import * as Co from './coop.js';
@@ -60,11 +60,11 @@ export const Moments = {
   },
   // Stars pop in, numbers run up and the level bar fills
   tally(R) {
-    const F = $('.fin'), S = this.app.snd, b = $('.lv .bar i', F), t = $('.lv strong', F), pc = (x, l) => clamp(x / xpFor(l) * 100, 1, 100) + '%', at = (ms, f) => setTimeout(() => F.isConnected && f(), ms), end = () => { t.textContent = R.ups ? `Level up! Level ${R.lvl1}` : `Level ${R.lvl1}`; b.style.width = pc(man().xp, R.lvl1); };
+    const F = $('.fin'), S = this.app.snd, b = $('.lv .bar i', F), t = $('.lv strong', F), top = R.lvl1 >= MAXLVL, rk = man().rk || 0, up = R.ups || R.rk, pc = (x, l) => clamp(l < MAXLVL ? x / xpFor(l) * 100 : rk < RANKS.length ? x / rankXp() * 100 : 100, 1, 100) + '%', at = (ms, f) => setTimeout(() => F.isConnected && f(), ms), end = () => { t.textContent = R.rk ? `New rank: ${RANKS[rk - 1]}` : R.ups ? `Level up! Level ${R.lvl1}` : top && rk ? RANKS[rk - 1] : `Level ${R.lvl1}`; b.style.width = pc(man().xp, R.lvl1); };
     b.style.transition = 'none'; b.style.width = pc(R.xp0, R.lvl0); if (calm()) return end(); void b.offsetWidth; b.style.transition = '';
     for (let i = 0; i < (R.win ? R.stars : 0); i++) at(340 + i * 260, () => S.play('pick', .7, 0, 0, 1 + i * .16));
     const L = $$('.nums b', F), t0 = performance.now(), T = (e, k) => { const v = Math.round(+e.dataset.n * k), f = e.dataset.f; e.textContent = f === 't' ? mss(v) : f + fmt(v); }; let tk = 0; const step = (now) => { if (!F.isConnected) return; const q = (now - t0 - 260) / 850; for (const [i, e] of L.entries()) { const k = clamp(q - i * .12, 0, 1); T(e, 1 - (1 - k) ** 3); } if (q > 0 && q < 1.2 && now - tk > 75) { tk = now; S.play('beep', .07, 0, 0, .8 + q * .5); } if (q < 1.6) requestAnimationFrame(step); else for (const e of L) T(e, 1); }; for (const e of L) T(e, 0); requestAnimationFrame(step);
-    if (!R.ups) at(900, end); else { at(900, () => { b.style.width = '100%'; }); at(1750, () => { b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth; b.style.transition = ''; end(); t.classList.add('ding'); S.play('level', .6); }); }
+    if (!up) at(900, end); else { at(900, () => { b.style.width = '100%'; }); at(1750, () => { b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth; b.style.transition = ''; end(); t.classList.add('ding'); S.play('level', .6); }); }
   },
 };
 const hexs = (c) => '#' + c.toString(16).padStart(6, '0');

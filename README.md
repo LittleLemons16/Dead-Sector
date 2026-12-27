@@ -23,6 +23,11 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Special guns (fire, lightning, beams, saws, plasma) only turn up from level 35, and rarely.
 - Upgrades: every gun and every piece of armour has four slots and a grade from 1 to 10. Pay credits to fit an upgrade in a slot (11 kinds for guns, 11 for armour) and level it up as far as the grade allows. Any upgrade can be reset for half its price, so the slot can take another. Rare cores open a fifth slot, raise the grade to 12 or add damage. Spending on upgrades earns rewards.
 - Three contracts at a time, and a weekly event with its own rule.
+- Three daily jobs that pay a strongbox together, with a much better one every seventh day you finish. Days off cost nothing.
+- Twenty ranks after level 100, each with a strongbox and a little more damage and health.
+- Eight gun camos, earned by kills with that gun.
+- A short training for new players, also under Settings, Controls.
+- Music played by real instruments: quiet while you explore, heavy when a horde closes in, and its own piece for bosses.
 - No real-money purchases, no timers. Strongboxes open instantly.
 
 ## Controls
@@ -72,7 +77,10 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/recordings.js` | The recorded sounds, as text. Where they come from and their licences are at the top of the file |
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
-| `src/contracts.js` | Contracts and the weekly event |
+| `src/contracts.js` | Contracts, the daily jobs and the weekly event |
+| `src/camo.js` | Gun camos |
+| `src/training.js` | The training for new players, step by step |
+| `src/score.js` | The music, as text, with its credits at the top |
 | `src/giants.js` | The Bulwark, the Matron and the Undertow |
 | `src/rescue.js`, `src/events.js` | Survivors; supply drops and power-ups |
 | `src/art.js`, `src/aerial.js`, `src/gallery.js` | The pictures in the menus: scenes built from the game's 3D models, and each map seen from the air |

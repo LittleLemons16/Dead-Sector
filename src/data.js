@@ -15,7 +15,10 @@ export const FAIR = [(l) => 1 + .075 * (l - 1), (l) => .85 + .0145 * l], CASH = 
 export const THREAT = (m, l) => { const [o, a] = m.map((v, i) => Math.min(4, Math.max(1, v / FAIR[i](l)))), k = 1 + Math.min(.1, l * .005); return [o ** .4 * k, a ** .45 * o ** .1 * k]; };
 // Rare strongboxes: chance from an ordinary kill, and chance that one lies somewhere on the map
 export const BOXKILL = .0004, BOXMAP = .08;
-const MATCH = (l) => 420 + 630 * l; export const xpFor = (l) => Math.round(MATCH(l) * (.6 + .1 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
+const MATCH = (l) => 420 + 630 * l; // Past the top level XP goes into ranks: the same soldier, a little stronger, and a strongbox for every one
+export const RANKS = ['Corporal', 'Sergeant', 'Staff Sergeant', 'Master Sergeant', 'First Sergeant', 'Sergeant Major', 'Warrant Officer', 'Chief Warrant', 'Lieutenant', 'First Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'Brigadier', 'Major General', 'Lieutenant General', 'General', 'Marshal', 'Last Marshal'], RANKB = (r) => r > 19 ? 'nantonium' : r > 15 ? 'thulium' : r > 10 ? 'promethium' : r > 5 ? 'neodymium' : 'iridium', RANKUP = .5;
+export const rankXp = () => MATCH(MAXLVL) * 8;
+export const xpFor = (l) => Math.round(MATCH(l) * (.6 + .1 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
 
 // m: damage and health. With the bonuses and effects each one comes with, every step up is worth about a quarter more
 // w: how often it drops on Normal, out of 100
