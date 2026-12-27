@@ -1,5 +1,5 @@
 // Items, loot rolls, saving, and working out a soldier's final stats.
-import { GUNS, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
+import { GUNS, special, SPECW, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
 import { pick, rand, weighted, clamp } from './util.js';
 
 const KEY = 'dead-sector-save-1';
@@ -44,7 +44,9 @@ function plated(i) {
   if (i.t === 'gun' || i.sl !== undefined) return false; const was = armorStats(i), up = i.up || 0; Object.assign(i, rollSlots(i.r)); i.up = 0; i.gr = Math.max(i.gr, Math.min(10, up)); if (!up) return true;
   for (const k of ['hp', 'arm']) i.au.push([k, clamp(up, 1, i.gr)]); for (let n = 0; n < 60; n++) { const q = armorStats(i), low = i.au.filter(([k]) => q[k] < was[k]); if (!low.length) break; const u = low.find((w) => w[1] < i.gr); if (u) u[1]++; else if (i.gr < 10) i.gr++; else i.co = (i.co || 0) + 1; } return true;
 }
-export function makeGun(lvl, rar, id, v) { const pool = Object.keys(GUNS).filter((k) => GUNS[k].lvl <= lvl + 1); id = id || weighted(pool, (k) => (GUNS[k].side ? .35 : 1) * (1 + GUNS[k].lvl * .08)); return prefit({ id: newId(), t: 'gun', g: id, l: lvl, r: rar, s: {}, fx: rollFx(fxCount(rar) + (v > 1 ? 1 : 0), FX, Object.keys(GUNS[id].in || {})), up: 0, ...rollSlots(rar), ...(v ? { v } : {}) }); }
+// Which guns can be found at an item level, and how often each one is
+const findable = (k, l) => special(k) ? GUNS[k].lvl < l : GUNS[k].lvl <= l + 1, gunW = (k) => (GUNS[k].side ? .35 : special(k) ? SPECW : 1) * (1 + GUNS[k].lvl * .08);
+export function makeGun(lvl, rar, id, v) { const pool = Object.keys(GUNS).filter((k) => findable(k, lvl)); id = id || weighted(pool, gunW); return prefit({ id: newId(), t: 'gun', g: id, l: lvl, r: rar, s: {}, fx: rollFx(fxCount(rar) + (v > 1 ? 1 : 0), FX, Object.keys(GUNS[id].in || {})), up: 0, ...rollSlots(rar), ...(v ? { v } : {}) }); }
 export function makePremium(k, lvl) { const P = PREMIUM[k], s = {}; for (const q of P.s) { const [, a, b] = GSTAT[q], v = a + (b - a) * .9; s[q] = b - a < 1 ? b : Math.round(v); } return { id: newId(), t: 'gun', g: k, l: lvl, r: 4, s, fx: P.fx.map((f) => [f, 1.15]), up: 0, sl: SLOTN, gr: 10, au: [], v: 4 }; }
 // The stash is shared, so gear made for a higher level waits until this soldier gets there
 export const needLvl = (i) => i.v === 4 ? PREMLVL : Math.max(1, i.l - 2), canUse = (m, i) => m.lvl >= needLvl(i);
@@ -62,7 +64,7 @@ function itemOf(lvl, r, hard = 0) { const l = clamp(lvl + ((Math.random() * 3) |
 // Rarities a level has not reached yet count as the one below
 export const capR = (r, l) => { while (l < RAR[r].lv) r--; return r; };
 export const oddsAt = (w, l) => { const o = [0, 0, 0, 0, 0, 0]; w.forEach((v, r) => { o[capR(r, l)] += v; }); return o; };
-const mainGun = (l) => { const k = Object.keys(GUNS).filter((q) => !GUNS[q].side && GUNS[q].lvl <= l + 1); return weighted(k, (q) => 1 + GUNS[q].lvl * .08); };
+const mainGun = (l) => { const k = Object.keys(GUNS).filter((q) => !GUNS[q].side && findable(q, l)); return weighted(k, gunW); };
 const blackItem = (l, r) => { const t = slotFor(l); return t === 'gun' ? makeGun(l, r, undefined, 2) : makeArmor(l, r, t, undefined, 0, 2); };
 // One strongbox, one item
 export function openCrate(kind, lvl) { const w = oddsAt(CRATES[kind].f, lvl), r = weighted([0, 1, 2, 3, 4, 5], (q) => w[q]); return kind === 'black' ? blackItem(clamp(lvl, 1, MAXLVL), r) : itemOf(lvl, r); }

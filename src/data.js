@@ -39,7 +39,10 @@ export const GUNS = {
   thumper: { n: 'Thumper', cls: 'Special', lvl: 12, dmg: 120, rof: 1.35, mag: 6, rel: 2.9, spr: .03, rng: 520, noise: 640, snd: 'thump', kind: 'nade', blast: 88, rec: 6 },
   sunspike: { n: 'Sunspike', cls: 'Special', lvl: 20, dmg: 62, rof: 3.7, mag: 26, rel: 2.5, spr: .02, rng: 640, noise: 380, snd: 'plasma', kind: 'plasma', blast: 46 },
 };
-Object.assign(GUNS, MORE); GUNS.thumper.cls = 'Launcher'; for (const [k, t] of [['thumper', 'Lobs grenades.'], ['ironrail', 'A rail bolt that passes through everything.'], ['cinder', 'A stream of burning fuel.'], ['arc', 'Lightning that jumps between bodies.'], ['sunspike', 'Plasma shots that burst.']]) GUNS[k].t = t;
+Object.assign(GUNS, MORE); GUNS.thumper.cls = 'Launcher';
+// Special guns are the strange, strong ones: none before level 35, two more kinds each level after that, and rare even then
+export const SPECL = 35, SPECW = .2, special = (k) => GUNS[k].cls === 'Special'; Object.keys(GUNS).filter(special).sort((a, b) => GUNS[a].lvl - GUNS[b].lvl).forEach((k, i) => { GUNS[k].lvl = SPECL + (i >> 1); });
+ for (const [k, t] of [['thumper', 'Lobs grenades.'], ['ironrail', 'A rail bolt that passes through everything.'], ['cinder', 'A stream of burning fuel.'], ['arc', 'Lightning that jumps between bodies.'], ['sunspike', 'Plasma shots that burst.']]) GUNS[k].t = t;
 // How hard a kind of gun lands: thrown bodies, staggers, screen kick and sound
 export const FEEL = { Pistol: .5, SMG: .3, Rifle: .5, Shotgun: 1, Sniper: 1.25, 'Machine gun': .45, Launcher: 1.1, Special: .4 };
 export const GCLS = ['Pistol', 'SMG', 'Rifle', 'Shotgun', 'Sniper', 'Machine gun', 'Launcher', 'Special'];
@@ -71,30 +74,30 @@ export const FX = {
 // v: the bonus at a level. k: how dear it is, 4 for the strongest. ok: which guns can take it
 export const AUG = {
   dmg: { n: 'Hard Hitter', d: '+{v}% damage', v: (l) => 6 * l, k: 4 },
-  rof: { n: 'Fast Cycle', d: '+{v}% fire rate', v: (l) => 4 * l, k: 4 },
-  pierce: { n: 'Drill Tips', d: 'Shots go through {v} more bodies', v: (l) => Math.round(1.2 * l) / 10, k: 4, ok: (g) => !g.blast && g.kind !== 'arc' && (g.pierce || 0) < 20 },
-  blast: { n: 'Wide Blast', d: '+{v}% blast size', v: (l) => 2.5 * l, k: 4, ok: (g) => !!g.blast },
-  crit: { n: 'Marksman', d: '+{v}% critical chance', v: (l) => 2 + l, k: 2 },
+  rof: { n: 'Fast Cycle', d: '+{v}% fire rate', v: (l) => 5 * l, k: 3 },
+  pierce: { n: 'Drill Tips', d: 'Shots go through {v} more bodies', v: (l) => Math.round(1.5 * l) / 10, k: 3, ok: (g) => !g.blast && g.kind !== 'arc' && (g.pierce || 0) < 20 },
+  blast: { n: 'Wide Blast', d: '+{v}% blast size', v: (l) => 4 * l, k: 3, ok: (g) => !!g.blast },
+  crit: { n: 'Marksman', d: '+{v}% critical chance', v: (l) => 2 + 1.5 * l, k: 2 },
   mag: { n: 'Deep Magazine', d: '+{v}% magazine', v: (l) => 10 * l, k: 2, ok: (g) => g.mag >= 5 },
   rel: { n: 'Quick Hands', d: '{v}% faster reload', v: (l) => 4 + 4 * l, k: 2 },
   dot: { n: 'Slow Burn', d: '+{v}% burn and poison damage', v: (l) => 10 * l, k: 2, ok: (g, it) => g.kind === 'flame' || ['burn', 'venom'].some((k) => (g.in || {})[k] || it.fx.some((f) => f[0] === k)) },
-  heal: { n: 'Blood Price', d: 'Each kill heals {v}% of your health', v: (l) => l / 10, k: 2 },
+  heal: { n: 'Blood Price', d: 'Each kill heals {v}% of your health', v: (l) => .06 * l, k: 2 },
   light: { n: 'Light Frame', d: 'Slows you down {v}% less', v: (l) => l < 6 ? 10 * l : 25 + 5 * l, k: 2, ok: (g) => g.slow > 0 },
   ap: { n: 'Breaker Rounds', d: '+{v}% damage to Brutes, shields and bosses', v: (l) => 5 * l, k: 1 },
 };
 // Armour upgrades. on: the pieces that can take it; without it, all can. hp and arm make the piece itself better, the rest helps the soldier
 export const AUGA = {
-  hp: { n: 'Thick Padding', d: '+{v}% health from this piece', v: (l) => 6 * l, k: 2 },
-  arm: { n: 'Hard Plates', d: '+{v}% armour from this piece', v: (l) => 6 * l, k: 2 },
-  regen: { n: 'Slow Mend', d: 'Heals {v}% of your health a second', v: (l) => 3 * l / 100, k: 2 },
-  dmg: { n: 'Steady Hands', d: '+{v}% gun damage', v: (l) => .6 * l, k: 2, on: ['helmet', 'vest', 'gloves'] },
-  crit: { n: 'Keen Eye', d: '+{v}% critical chance', v: (l) => .4 * l, k: 2, on: ['helmet', 'gloves'] },
-  spd: { n: 'Light Step', d: '+{v}% move speed', v: (l) => .5 * l, k: 2, on: ['pants', 'boots'] },
-  rel: { n: 'Quick Pouch', d: '+{v}% reload speed', v: (l) => l, k: 1, on: ['vest', 'gloves'] },
-  cd: { n: 'Fast Charge', d: '+{v}% ability recharge', v: (l) => .8 * l, k: 1, on: ['helmet', 'vest', 'boots'] },
-  nade: { n: 'Bomb Belt', d: '+{v}% grenade damage', v: (l) => 2 * l, k: 1, on: ['vest', 'pants', 'boots'] },
-  tur: { n: 'Turret Link', d: '+{v}% turret damage', v: (l) => 2 * l, k: 1, on: ['helmet', 'pants'] },
-  luck: { n: 'Scavenger', d: '+{v}% better strongbox chance', v: (l) => 1.2 * l, k: 1, on: ['gloves', 'pants', 'boots'] },
+  hp: { n: 'Thick Padding', d: '+{v}% health from this piece', v: (l) => 8 * l, k: 1.2 },
+  arm: { n: 'Hard Plates', d: '+{v}% armour from this piece', v: (l) => 8 * l, k: 1.2 },
+  regen: { n: 'Slow Mend', d: 'Heals {v}% of your health a second', v: (l) => 2 * l / 100, k: 1 },
+  dmg: { n: 'Steady Hands', d: '+{v}% gun damage', v: (l) => .6 * l, k: 1, on: ['helmet', 'vest', 'gloves'] },
+  crit: { n: 'Keen Eye', d: '+{v}% critical chance', v: (l) => .4 * l, k: 1, on: ['helmet', 'gloves'] },
+  spd: { n: 'Light Step', d: '+{v}% move speed', v: (l) => .5 * l, k: 1, on: ['pants', 'boots'] },
+  rel: { n: 'Quick Pouch', d: '+{v}% reload speed', v: (l) => l, k: .6, on: ['vest', 'gloves'] },
+  cd: { n: 'Fast Charge', d: '+{v}% ability recharge', v: (l) => .8 * l, k: .6, on: ['helmet', 'vest', 'boots'] },
+  nade: { n: 'Bomb Belt', d: '+{v}% grenade damage', v: (l) => 2 * l, k: .6, on: ['vest', 'pants', 'boots'] },
+  tur: { n: 'Turret Link', d: '+{v}% turret damage', v: (l) => 2 * l, k: .6, on: ['helmet', 'pants'] },
+  luck: { n: 'Scavenger', d: '+{v}% better strongbox chance', v: (l) => 1.2 * l, k: .6, on: ['gloves', 'pants', 'boots'] },
 };
 // What a found item of each rarity comes with. n: chances of 0, 1, 2 or 3 tries at having something fitted already. g: lowest and highest grade
 export const AUGR = [{ n: [15, 60, 25, 0], g: [1, 4] }, { n: [0, 60, 40, 0], g: [2, 5] }, { n: [0, 30, 55, 15], g: [3, 7] }, { n: [0, 0, 60, 40], g: [5, 9] }, { n: [0, 0, 30, 70], g: [7, 10] }, { n: [0, 0, 0, 100], g: [9, 10] }];
@@ -250,4 +253,4 @@ export const BOOSTS = {
   dmg: { n: 'Double damage', t: 12, c: [2, .45, .25] }, ammo: { n: 'Endless ammo', t: 11, c: [1.8, 1.25, .35] }, iron: { n: 'Iron skin', t: 11, c: [1.1, 1.3, 1.5] }, cold: { n: 'Deep freeze', t: 5, c: [.45, 1.2, 1.9] },
   adren: { n: 'Adrenaline', t: 7, c: [2, .8, .3], own: 1 }, // not a thing to pick up: it comes from killing many in a row
 };
-export const TIPS = ['Ammo is cheap for guns that fire fast. Slow guns and rare guns cost more to feed.', 'Kill 25 without a break and adrenaline makes you move, shoot and reload faster.', 'Open a gun in the Collection and tap Try it to shoot it at the range for free.', 'Play with friends: Friends on the Deploy page makes a room for up to four.', 'Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Credits upgrade guns and armour. Save your scrap: from level 20 it makes cores.', 'A gun with a high grade is worth keeping, even if it looks weak at first.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Tap your equipped gun in Loadout to buy more ammo. Sidearms never run out.', 'Special rounds use the ammo you already have. Pick them in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.', 'A Reeler winds up before it throws. Step sideways and the hook misses. If it lands, shoot the Reeler to get free.', 'Survivors follow you. Clear the road first, then bring them through.', 'A survivor who is down can still be helped up. Stand next to them.', 'While the Choir is warded it cannot move. Take the cantors one by one.', 'Sniper rounds that kill keep going. Line them up.'];
+export const TIPS = ['Special guns, like the Cinder and the Arc Lance, start to turn up at level 35. They are rare.', 'Ammo is cheap for guns that fire fast. Slow guns and rare guns cost more to feed.', 'Kill 25 without a break and adrenaline makes you move, shoot and reload faster.', 'Open a gun in the Collection and tap Try it to shoot it at the range for free.', 'Play with friends: Friends on the Deploy page makes a room for up to four.', 'Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Credits upgrade guns and armour. Save your scrap: from level 20 it makes cores.', 'A gun with a high grade is worth keeping, even if it looks weak at first.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Tap your equipped gun in Loadout to buy more ammo. Sidearms never run out.', 'Special rounds use the ammo you already have. Pick them in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.', 'A Reeler winds up before it throws. Step sideways and the hook misses. If it lands, shoot the Reeler to get free.', 'Survivors follow you. Clear the road first, then bring them through.', 'A survivor who is down can still be helped up. Stand next to them.', 'While the Choir is warded it cannot move. Take the cantors one by one.', 'Sniper rounds that kill keep going. Line them up.'];

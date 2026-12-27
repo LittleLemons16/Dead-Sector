@@ -1,5 +1,5 @@
 // The Collection: every gun in the game, in every rarity and every version, with its numbers and where it comes from.
-import { GUNS, AUGR, RAR, VAR, GCLS, SETS, ARMOR, CRATES, PREMIUM, PREMLVL, NIGHTLVL, FX } from './data.js';
+import { GUNS, special, AUGR, RAR, VAR, GCLS, SETS, ARMOR, CRATES, PREMIUM, PREMLVL, NIGHTLVL, FX } from './data.js';
 import * as It from './items.js';
 import { save, man } from './items.js';
 import { fmt } from './util.js';
@@ -34,10 +34,10 @@ export const Collect = {
   tryIt(it, back) { const E = It.eqItems(man()); this.close(); this.app.range([it, ...[E.a, E.b].filter((q) => q && q.g !== it.g)], it.l, back || (() => this.hq('guns'))); },
   lvl(k, m) { return Math.max(GUNS[k].lvl, m.lvl, this.gc === 'Premium' ? PREMLVL : 1); },
   where(k, r, v) {
-    const g = GUNS[k], from = Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
+    const g = GUNS[k], from = special(k) ? g.lvl : Math.max(1, g.lvl - 1); if (v === 4) return `The shop, for ${fmt(PREMIUM[k].c)} credits, from level ${PREMLVL}.`;
     if (v === 2) return `Only in Black Strongboxes, from bosses on Nightmare and harder. Those open at level ${NIGHTLVL}. ${pct(shares(CRATES.black.f)[r])} of Black gear is ${RAR[r].n}.`;
     if (v === 3) return 'Only on Extinction and Zero Hour, and only Epic or better.';
-    const q = `Turns up from level ${v ? Math.max(12, from) : from}, in strongboxes from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${RAR[r].lv > man().lvl ? `${RAR[r].n} guns start at level ${RAR[r].lv}.` : `Best place to find ${RAR[r].n}: ${bestBox(r)}.`}`;
+    const q = `${special(k) ? 'Rare. ' : ''}Turns up from level ${v ? Math.max(12, from) : from}, in strongboxes from bosses or the shop.`; return v ? `${q} About 1 in 8 guns that are Rare or better is a Redline.` : `${q} ${RAR[r].lv > man().lvl ? `${RAR[r].n} guns start at level ${RAR[r].lv}.` : `Best place to find ${RAR[r].n}: ${bestBox(r)}.`}`;
   },
   gcls(c) { this.gc = c; this.hq(); }, gun(k) { this.gg = k; this.keepScroll(() => this.hq()); },
   gver(v) { this.gv = +v; this.keepScroll(() => this.hq()); }, grar(r) { this.gr = +r; this.keepScroll(() => this.hq()); },
