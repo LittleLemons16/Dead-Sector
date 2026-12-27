@@ -1,5 +1,5 @@
 // Items, loot rolls, saving, and working out a soldier's final stats.
-import { GUNS, special, SPECW, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, ASTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
+import { GUNS, special, SPECW, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
 import { pick, rand, weighted, clamp } from './util.js';
 
 const KEY = 'dead-sector-save-1';
@@ -8,7 +8,6 @@ export const newId = () => 'i' + (uid++).toString(36) + Math.floor(Math.random()
 const round1 = (v) => Math.round(v * 10) / 10;
 
 export function rollRarity(luck = 0, min = 0) { const w = RAR.map((r, i) => i < min ? 0 : r.w * Math.pow(1 + Math.min(luck, 4) * .25, i)); return weighted([0, 1, 2, 3, 4, 5], (i) => w[i]); }
-const rollStats = (tab, n, skip = []) => { const keys = Object.keys(tab).filter((k) => !skip.includes(k)), out = {}; for (let i = 0; i < n && keys.length; i++) { const k = keys.splice((Math.random() * keys.length) | 0, 1)[0], [, a, b] = tab[k]; out[k] = b - a < 1 ? round1(rand(a, b)) : Math.round(rand(a, b)); } return out; };
 export const fxCount = (r) => r < 2 ? 0 : r < 4 ? 1 : r === 4 ? 2 : 3;
 export function rollFx(n, tab, ban = []) { const k = Object.keys(tab).filter((x) => !ban.includes(x)), out = []; while (out.length < n && k.length) { const id = k.splice((Math.random() * k.length) | 0, 1)[0]; out.push([id, round1(rand(.85, 1.2))]); } return out; }
 // ---- upgrades for guns and armour: sl slots, gr the highest level a slot takes, au what is fitted as [kind, level, credits paid], co cores spent on damage
@@ -25,6 +24,9 @@ export function augUp(id, i) { const it = item(id), c = it && augNext(it, i); if
 // Taking one upgrade out gives back half of what was paid for it. Upgrades from before that was written down count at full price, but never
 // as more than was really spent. What comes back has to be spent again before it counts towards rewards
 export function augBack(it, i) { const u = it.au[i]; let p = u[2]; if (!(p >= 0)) { p = 0; for (let l = 1; l <= u[1]; l++) p += augCost(it, u[0], l); p = Math.min(p, Math.max(0, save.aug - 2 * save.owe)); } return Math.floor(p / 2); }
+// Scrapping gives the same half back for everything fitted. Weak: what the scrap-all button takes, never anything you put money or cores into
+export const invested = (it) => (it.co || 0) > 0 || it.sl > SLOTN || (it.au || []).some((_, i) => augBack(it, i) > 0), weak = () => save.bag.filter((i) => i.r < 2 && !i.lk && !equipped(i.id) && !invested(i));
+export function scrapIt(it) { const at = save.bag.indexOf(it); if (at < 0) return; let c = 0; it.au.forEach((_, i) => { c += augBack(it, i); }); save.sc += scrapFor(it); save.cr += c; save.owe += c; save.bag.splice(at, 1); }
 export function augReset(id, i) { const it = item(id); if (!it || !it.au[i]) return false; const c = augBack(it, i); it.au.splice(i, 1); save.cr += c; save.owe += c; return true; }
 // Credits spent on upgrades add up to rewards. Returns the ones just reached
 export const augStep = (n) => AUGPAY[n] || [AUGPAY[AUGPAY.length - 1][0] + AUGMORE * (n - AUGPAY.length + 1), { core: 1 }], augAt = (v) => { let n = 0; while (v >= augStep(n)[0]) n++; return n; };

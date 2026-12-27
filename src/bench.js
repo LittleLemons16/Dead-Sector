@@ -13,7 +13,7 @@ const PIC = {
 }, PLUS = S('M12 5v14M5 12h14'), NEXT = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>';
 const slots = (n) => n === 1 ? '1 slot' : (n || 'no') + ' slots', prize = (w) => [w.core && (w.core > 1 ? w.core + ' cores' : '1 core'), w.sp && (w.sp > 1 ? w.sp + ' skill points' : '1 skill point'), w.am && `${w.am} loads of every ammo`, w.sc && fmt(w.sc) + ' scrap'].filter(Boolean).join(' and ');
 // What one upgrade does: its first level, and what it grows to on this item
-const grow = (it, k) => { const t = It.augTxt(it, k, 1); return it.gr > 1 ? `${t}, up to ${k === 'regen' ? It.augVal(it, k, it.gr) : f1(It.augVal(it, k, it.gr))}${It.augs(it)[k].d.includes('{v}%') ? '%' : ''}` : t; };
+const grow = (it, k) => { const t = It.augTxt(it, k, 1); return it.gr > 1 ? `${t}, up to ${It.augVal(it, k, it.gr)}${It.augs(it)[k].d.includes('{v}%') ? '%' : ''}` : t; };
 
 export const Bench = {
   gradeTxt: (it) => `Grade ${it.gr}, ${slots(it.sl)}`,
