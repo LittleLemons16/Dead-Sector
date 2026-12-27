@@ -13,12 +13,17 @@ export const CLOTH = 1, CAMO = 1.25, HAIR = 1.4, WOOD = 1.7, SKIN = 2, METAL = 3
 
 const balls = {}, ball = (seg, st) => balls[seg] || (balls[seg] = Float64Array.from(Array.from({ length: (st + 1) * (seg + 1) }, (_, k) => { const u = k % (seg + 1) / seg * Math.PI * 2, v = (k / (seg + 1) | 0) / st * Math.PI, s = Math.sin(v); return [Math.cos(u) * s, Math.sin(u) * s, Math.cos(v)]; }).flat()));
 
+const spare = []; // big lists handed back after drawing, so the next model need not ask for memory again
+export const detail = { k: 1 }; // 1 for pictures; less for the small figures seen from above
+const few = (n, lo) => detail.k === 1 ? n : Math.max(Math.min(n, lo), Math.round(n * detail.k));
 export class Mesh {
-  constructor() { this.b = new Float32Array(18432); this.n = 0; this.st = [I]; this.mat = CLOTH; this.gloss = .1; }
+  constructor() { this.b = spare.pop() || new Float32Array(9216); this.n = 0; this.st = [I]; this.mat = CLOTH; this.gloss = .1; }
   // All corners in one growing list, nine numbers each: place, facing, colour, gloss, material. v is a window on it, so ask again after adding
   get v() { return this.b ? this.b.subarray(0, this.n) : null; }
   set v(a) { this.b = !a || a instanceof Float32Array ? a : Float32Array.from(a); this.n = a ? a.length : 0; }
   room(k) { const q = this.n + k; if (q > this.b.length) { const b = new Float32Array(Math.max(q, this.b.length * 2)); b.set(this.b.subarray(0, this.n)); this.b = b; } return this.b; }
+  free() { if (this.b && this.b.length > 9e4 && spare.length < 2) spare.push(this.b); this.b = null; this.n = 0; } // drawn, not needed again
+  fit() { if (this.b.length > this.n * 1.3) { const b = this.b; this.b = b.slice(0, this.n); if (b.length > 9e4 && spare.length < 2) spare.push(b); } return this; } // kept for later: hold no more than needed
   get m() { return this.st[this.st.length - 1]; }
   push(...ms) { for (const k of ms) this.st.push(mul(this.m, k)); return this; } // one pop per matrix
   pop() { this.st.pop(); return this; }
@@ -32,7 +37,7 @@ export class Mesh {
   quad(a, b, c, d, col, n) { if (!n) n = norm(cross(sub(b, a), sub(c, a))); this.tri(a, b, c, col, n, n, n); this.tri(a, c, d, col, n, n, n); }
   // ellipsoid
   ell(x, y, z, rx, ry = rx, rz = rx, col, seg = 12) {
-    const st = Math.max(4, seg >> 1), B = ball(seg, st), n = B.length / 3, ix = 1 / rx, iy = 1 / ry, iz = 1 / rz, m = this.m, V = this.room(seg * (st - 1) * 54), g = this.gloss, mt = this.mat, Q = new Float64Array(n * 6);
+    seg = few(seg, 6); const st = Math.max(4, seg >> 1), B = ball(seg, st), n = B.length / 3, ix = 1 / rx, iy = 1 / ry, iz = 1 / rz, m = this.m, V = this.room(seg * (st - 1) * 54), g = this.gloss, mt = this.mat, Q = new Float64Array(n * 6);
     for (let i = 0; i < n; i++) { const a = B[i * 3], b = B[i * 3 + 1], c = B[i * 3 + 2], p = x + a * rx, q = y + b * ry, r = z + c * rz, d = a * ix, e = b * iy, f = c * iz, o = i * 6; Q[o] = m[0] * p + m[3] * q + m[6] * r + m[9]; Q[o + 1] = m[1] * p + m[4] * q + m[7] * r + m[10]; Q[o + 2] = m[2] * p + m[5] * q + m[8] * r + m[11]; const u = m[0] * d + m[3] * e + m[6] * f, v = m[1] * d + m[4] * e + m[7] * f, w = m[2] * d + m[5] * e + m[8] * f, l = 1 / (Math.sqrt(u * u + v * v + w * w) || 1); Q[o + 3] = u * l; Q[o + 4] = v * l; Q[o + 5] = w * l; }
     let e = this.n; const put = (k) => { const o = k * 6; V[e++] = Q[o]; V[e++] = Q[o + 1]; V[e++] = Q[o + 2]; V[e++] = Q[o + 3]; V[e++] = Q[o + 4]; V[e++] = Q[o + 5]; V[e++] = col; V[e++] = g; V[e++] = mt; }, W = seg + 1;
     for (let j = 0; j < st; j++) for (let i = 0; i < seg; i++) { const a = j * W + i, b = a + 1, c = b + W, d = a + W; if (j) { put(a); put(b); put(c); } if (j < st - 1) { put(a); put(c); put(d); } } this.n = e; // the poles need one triangle, not two
@@ -83,18 +88,18 @@ export class Mesh {
   }
   // A limb: a smooth tube through points, each [x, y, z, half width, half height]. o.fn(t, a, p) returns [push out, colour] for folds, torn ends and paint
   sweep(pts, col, o = {}) {
-    const seg = o.seg || 10, st = o.sub || 4, K = pts.length, R = [], cr = (i, u, q) => { const a = pts[Math.max(0, i - 1)][q], b = pts[i][q], c = pts[i + 1][q], d = pts[Math.min(K - 1, i + 2)][q]; return q > 2 || o.sharp ? b + (c - b) * (u * u * (3 - 2 * u)) : .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
+    const seg = few(o.seg || 10, 6), st = few(o.sub || 4, 2), K = pts.length, R = [], cr = (i, u, q) => { const a = pts[Math.max(0, i - 1)][q], b = pts[i][q], c = pts[i + 1][q], d = pts[Math.min(K - 1, i + 2)][q]; return q > 2 || o.sharp ? b + (c - b) * (u * u * (3 - 2 * u)) : .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
     for (const p of pts) if (p[4] === undefined) p[4] = p[3]; for (let i = 0; i < K - 1; i++) for (let s = 0; s < st; s++) R.push([0, 1, 2, 3, 4].map((q) => cr(i, s / st, q))); R.push(pts[K - 1].slice()); const M = R.length, P = [], C = o.fn ? [] : col; let up = o.up || [0, 0, 1];
     for (let j = 0; j < M; j++) {
       const c = R[j], d = norm(sub(R[Math.min(M - 1, j + 1)], R[Math.max(0, j - 1)])); let u = norm(cross(up, d)); if (Math.abs(up[0] * d[0] + up[1] * d[1] + up[2] * d[2]) > .985) u = o.side || [0, 1, 0]; const w = cross(d, u), ring = [], cs = []; if (!o.up && !o.fix) up = w;
       for (let i = 0; i < seg; i++) { const a = i / seg * 6.28318, ca = Math.cos(a), sa = Math.sin(a), p = [c[0] + u[0] * ca * c[3] + w[0] * sa * c[4], c[1] + u[1] * ca * c[3] + w[1] * sa * c[4], c[2] + u[2] * ca * c[3] + w[2] * sa * c[4]]; if (o.fn) { const [h = 0, k = col, l = 0] = o.fn(j / (M - 1), a, p) || []; const g = 1 + h; for (let q = 0; q < 3; q++) p[q] = c[q] + (p[q] - c[q]) * g + d[q] * l; cs.push(k); } ring.push(p); } P.push(ring); if (o.fn) C.push(cs);
     }
-    for (const [e, on] of [[0, o.cap0 !== 0], [M - 1, o.cap1 !== 0]]) { if (!on) continue; const c = R[e], d = norm(sub(R[e], R[e ? e - 1 : 1])), r = Math.min(c[3], c[4]), src = P[e ? P.length - 1 : 0], cl = o.fn ? C[e ? C.length - 1 : 0] : 0, add = [[.72, .62], [0, .92]].map(([k, l]) => src.map((p) => p.map((v, q) => c[q] + (v - c[q]) * k + d[q] * r * l * (o.blunt === undefined ? 1 : o.blunt)))); if (e) { P.push(...add); if (o.fn) C.push(cl, cl); } else { P.unshift(add[1], add[0]); if (o.fn) C.unshift(cl, cl); } }
+    const tiny = detail.k < 1 && !pts.some((p) => p[3] > 1.2); for (const [e, on] of [[0, o.cap0 !== 0], [M - 1, o.cap1 !== 0]]) { if (!on) continue; const c = R[e], d = norm(sub(R[e], R[e ? e - 1 : 1])), r = Math.min(c[3], c[4]), src = P[e ? P.length - 1 : 0], cl = o.fn ? C[e ? C.length - 1 : 0] : 0, add = (tiny ? [[0, .7]] : [[.72, .62], [0, .92]]).map(([k, l]) => src.map((p) => p.map((v, q) => c[q] + (v - c[q]) * k + d[q] * r * l * (o.blunt === undefined ? 1 : o.blunt)))); if (e) { P.push(...add); if (o.fn) C.push(...add.map(() => cl)); } else { P.unshift(...add.reverse()); if (o.fn) C.unshift(...add.map(() => cl)); } }
     return this.skin(P, C);
   }
   // A sculpted ball. bumps: [direction x, y, z, height, sharpness, colour, how much colour]; o.fn(d, r) can push further
   blob(x, y, z, rx, ry, rz, col, bumps = [], o = {}) {
-    const seg = o.seg || 20, st = o.st || (seg * .7 | 0), P = [], C = [], B = bumps.map((b) => { const l = Math.hypot(b[0], b[1], b[2]); return [b[0] / l, b[1] / l, b[2] / l, b[3], b[4], b[5], b[6] === undefined ? 1 : b[6]]; }), c0 = [col >> 16 & 255, col >> 8 & 255, col & 255];
+    const s0 = o.seg || 20, seg = few(s0, 7), st = few(o.st || (s0 * .7 | 0), 5), P = [], C = [], B = bumps.map((b) => { const l = Math.hypot(b[0], b[1], b[2]); return [b[0] / l, b[1] / l, b[2] / l, b[3], b[4], b[5], b[6] === undefined ? 1 : b[6]]; }), c0 = [col >> 16 & 255, col >> 8 & 255, col & 255];
     for (let j = 0; j <= st; j++) { const v = j / st * Math.PI, sv = Math.sin(v), cv = -Math.cos(v), ring = [], cs = []; for (let i = 0; i < seg; i++) { const u = i / seg * 6.28318, d = [Math.cos(u) * sv, Math.sin(u) * sv, cv]; let r = 1, a = c0[0], b = c0[1], c = c0[2]; for (const q of B) { const e = Math.exp((d[0] * q[0] + d[1] * q[1] + d[2] * q[2] - 1) * q[4]); if (e < .004) continue; r += q[3] * e; if (q[5] !== undefined) { const k = Math.min(1, e * q[6]); a += ((q[5] >> 16 & 255) - a) * k; b += ((q[5] >> 8 & 255) - b) * k; c += ((q[5] & 255) - c) * k; } } if (o.fn) { const g = o.fn(d, r); r = g[0]; if (g[1]) { a *= g[1]; b *= g[1]; c *= g[1]; } } ring.push([x + d[0] * rx * r, y + d[1] * ry * r, z + d[2] * rz * r]); cs.push(Math.min(255, a) << 16 | Math.min(255, b) << 8 | Math.min(255, c)); } P.push(ring); C.push(cs); }
     return this.skin(P, C);
   }
@@ -110,9 +115,9 @@ export class Mesh {
     const nx = Math.ceil(w / size), ny = Math.ceil(h / size), bins = Array.from({ length: nx * ny }, () => []), v = this.v; for (let i = 0; i < v.length; i += 27) { const x = (v[i] + v[i + 9] + v[i + 18]) / 3, y = (v[i + 1] + v[i + 10] + v[i + 19]) / 3; bins[Math.min(ny - 1, Math.max(0, (y / size) | 0)) * nx + Math.min(nx - 1, Math.max(0, (x / size) | 0))].push(i); }
     const out = new Float32Array(v.length), ch = []; let o = 0; bins.forEach((b, k) => { const st = o / 9; for (const i of b) for (let q = 0; q < 27; q++) out[o++] = v[i + q]; ch.push([(k % nx) * size, ((k / nx) | 0) * size, st, b.length * 3]); }); this.v = out; this.chunks = ch; this.cs = size; return this;
   }
-  pack() {
-    const n = this.n / 9, ab = new ArrayBuffer(n * 24), f = new Float32Array(ab), b = new Int8Array(ab), u = new Uint8Array(ab), v = this.v;
-    for (let i = 0; i < n; i++) { const o = i * 9, c = v[o + 6]; f[i * 6] = v[o]; f[i * 6 + 1] = v[o + 1]; f[i * 6 + 2] = v[o + 2]; b[i * 24 + 12] = v[o + 3] * 127; b[i * 24 + 13] = v[o + 4] * 127; b[i * 24 + 14] = v[o + 5] * 127; u[i * 24 + 16] = c >> 16; u[i * 24 + 17] = c >> 8; u[i * 24 + 18] = c; u[i * 24 + 19] = Math.min(255, v[o + 7] * 255); f[i * 6 + 5] = v[o + 8]; }
+  pack(from = 0, n = this.n / 9 - from, ab = new ArrayBuffer(n * 24)) {
+    const f = new Float32Array(ab), b = new Int8Array(ab), u = new Uint8Array(ab), v = this.b;
+    for (let i = 0; i < n; i++) { const o = (from + i) * 9, c = v[o + 6], k = i * 6, q = i * 24; f[k] = v[o]; f[k + 1] = v[o + 1]; f[k + 2] = v[o + 2]; b[q + 12] = v[o + 3] * 127; b[q + 13] = v[o + 4] * 127; b[q + 14] = v[o + 5] * 127; u[q + 16] = c >> 16; u[q + 17] = c >> 8; u[q + 18] = c; u[q + 19] = Math.min(255, v[o + 7] * 255); f[k + 5] = v[o + 8]; }
     return { buf: ab, n };
   }
 }

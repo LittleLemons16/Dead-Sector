@@ -1,12 +1,12 @@
 // Body parts for people and the infected: sculpted heads, limbs, torn clothes, wounds. Everything faces +x with z up.
-import { Mesh, M4, CLOTH, HAIR, SKIN, METAL, PLAIN, BARE, shade, mixc, hash } from './mesh.js';
+import { Mesh, M4, CLOTH, HAIR, SKIN, METAL, PLAIN, BARE, shade, mixc, hash, detail } from './mesh.js';
 const { sin, cos, PI, abs, min, max, hypot, floor, sqrt, exp, atan2 } = Math;
 export const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 export const both = (f) => { f(-1); f(1); };
 // Smooth noise, 0 to 1
 export const grain = (x, y, s = 0) => { const i = floor(x), j = floor(y), h = (a, b) => hash(a * 1.7 + b * 57.3 + s * 13.1), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
 const kept = new Map(); // parts that look the same in every pose are built once
-export const once = (k, f) => { let m = kept.get(k); if (!m) { m = new Mesh(); f(m); kept.set(k, m); } return m; };
+export const once = (k, f) => { k += detail.k; let m = kept.get(k); if (!m) { m = new Mesh(); f(m); kept.set(k, m.fit()); } return m; };
 export const forget = () => kept.clear();
 export const GORE = 0x4a0d0b, MEAT = 0x74201a, RAW = 0x97362a, BONE = 0xcdbf98, NAIL = 0x2a1f18;
 
@@ -77,7 +77,7 @@ export function skull(o) {
     both((s) => { m.style(SKIN, .2).ell(-.3, s * (hu ? 4.7 : 4.3), -.2, 1.1, .5, 1.5, shade(sk, .7), 8); if (hu) { m.style(PLAIN, .9).ell(4.5, s * 1.78, .55, .85, .82, .6, 0xd8d0c4, 9); m.style(PLAIN, .8).ell(5.16, s * 1.78, .55, .3, .36, .36, 0x1c120c, 6); } else { m.style(PLAIN, .95).ell(3.62, s * 1.7, .52, .78, .74, .6, o.eye || 0xcfc47e, 9); } });
     if (mw) { const T = hu ? 0xe8e0cc : 0xb3a26c; m.style(PLAIN, .4); for (let i = -4; i <= 4; i++) { const a = i * .17, x = 4.74 - abs(i) * .17, y = sin(a) * 4, l = hu ? .55 : .35 + hash(i + 5) * .5, q = hash(i + 8) * .2 - .1; m.cyl([x, y, -1.75], [x + .1, y + q, -1.8 - l], .3, hu ? .26 : .1, shade(T, .75 + hash(i + 2) * .35), 5); if (abs(i) < 4) m.cyl([x - .75, y * .92, -3.7 - mw * .6], [x - .5, y * .92 + q, -3.35 - mw * .6 + l * .3], .28, hu ? .24 : .1, shade(T, .7), 5); } }
     const crown = (th, az, q) => [(-.7 + sin(th) * cos(az) * 5.6 * q), sin(th) * sin(az) * 4.8 * q, .2 + cos(th) * 5.75 * q];
-    if (o.hair) { const h = o.hair, L = o.long ? 1 : 0; m.style(HAIR, .3).blob(-.75, 0, .55, 5.35, 4.8, 5.6, shade(h, .55), [[1, 0, .1, -.14, 4], [.8, 0, -.5, -.3, 2]], { seg: 20, st: 12 }); for (let i = 0; i < 64; i++) { const az = i * 2.39996, fr = max(0, cos(az)), th = .12 + 1.0 * sqrt((i + .5) / 64) * (1 - fr * .38), ln = (.62 + hash(i) * .3) * (1 - fr * .35), tw = (hash(i + 9) - .5) * .7, P = [0, .4, .75, 1].map((u) => { const c = crown(th + ln * u, az + tw * u, 1.04 + .05 * sin(u * 3) + u * u * .08 * (1 - fr)); return [...c, (.95 - u * .85) * (1 + hash(i + 4) * .35), .5 - u * .3]; }); m.sweep(P, shade(h, .55 + hash(i + 2) * .9), { seg: 5, sub: 2 }); }
+    if (o.hair) { const h = o.hair, L = o.long ? 1 : 0; m.style(HAIR, .3).blob(-.75, 0, .55, 5.35, 4.8, 5.6, shade(h, .55), [[1, 0, .1, -.14, 4], [.8, 0, -.5, -.3, 2]], { seg: 20, st: 12 }); for (let i = 0; i < 64; i++) { const az = i * 2.39996, fr = max(0, cos(az)), th = .12 + 1.0 * sqrt((i + .5) / 64) * (1 - fr * .38), ln = (.62 + hash(i) * .3) * (1 - fr * .35), tw = (hash(i + 9) - .5) * .7, P = [0, .4, .75, 1].map((u) => { const c = crown(th + ln * u, az + tw * u, 1.04 + .05 * sin(u * 3) + u * u * .08 * (1 - fr)); return [...c, (.95 - u * .85) * (1 + hash(i + 4) * .35), .5 - u * .3]; }); m.sweep(P, shade(h, .55 + hash(i + 2) * .9), detail.k < 1 ? { seg: 4, sub: 1, cap0: 0, cap1: 0 } : { seg: 5, sub: 2 }); }
       if (L) for (let i = 0; i < 24; i++) { const q = (i - 11.5) / 11.5, az = PI - q * 1.75, a = crown(1.35, az, 1.03), dx = cos(az), dy = sin(az), l = 5.5 + hash(i) * 4.5; m.sweep([[...a, 1.05, .6], [a[0] + dx * l * .42, a[1] + dy * l * .34, a[2] - 1.6, .95, .5], [a[0] + dx * l * .82 - .6, a[1] + dy * l * .55 + (hash(i + 7) - .5) * 1.5, a[2] - 4.4, .6, .35], [a[0] + dx * l * 1.05 - 1, a[1] + dy * l * .62 + (hash(i + 5) - .5) * 2.4, a[2] - 6.5, .14, .1]], shade(h, .6 + hash(i + 1) * .7), { seg: 6, sub: 2 }); } }
     else if (o.bald) { m.style(HAIR, .2); for (let i = 0; i < 13; i++) { const az = 1.5 + i * .27 + hash(i) * .1, th = 1.0 + hash(i + 3) * .5; m.sweep([0, .5, 1].map((u) => [...crown(th + u * .55, az, 1.02 + u * .05), .55 - u * .45, .3 - u * .2]), shade(0x3a3128, .8 + hash(i + 5) * .5), { seg: 5, sub: 2 }); } wound(m, -1.4, 1.6, 5.35, 1.5, 3); }
   });

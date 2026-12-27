@@ -1,6 +1,6 @@
 // Bakes every character into the sprite atlas and draws the particle texture.
 import { ZTYPES, zombie, civ, heroTorso, heroLegs, gib, GIBS, turret, thing } from './models.js';
-import { Mesh } from './mesh.js';
+import { Mesh, detail } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import { BOOSTS } from './data.js';
 
@@ -12,7 +12,7 @@ class Shelf { constructor(l, y0 = 0, end = N) { this.l = l; this.y0 = y0; this.e
 
 export class Atlas {
   constructor(r) { this.r = r; this.k = r.quality ? 1 : .5; r.initAtlas(3); this.base = new Shelf(0); this.hero = new Shelf(1, 0, 1200); this.more = new Shelf(1, 1200); this.big = new Shelf(2); this.z = {}; this.heroes = new Map(); this.s = {}; }
-  cell(sh, size, ext, mesh, grime, cx = 0) { const p = sh.get(size); if (!p) { console.warn('atlas full'); return { u: 0, v: 0, s: 0, l: 0, w: 1, cx: 0 }; } this.r.bake(mesh, sh.l, p[0], p[1], size, ext, grime, cx, 0, sh === this.hero); return { u: (p[0] + 1) / N, v: (p[1] + 1) / N, s: (size - 2) / N, l: sh.l, w: ext * 2 * (size - 2) / size, cx }; }
+  cell(sh, size, ext, mesh, grime, cx = 0) { const p = sh.get(size); if (!p) { console.warn('atlas full'); return { u: 0, v: 0, s: 0, l: 0, w: 1, cx: 0 }; } this.r.bake(mesh, sh.l, p[0], p[1], size, ext, grime, cx, 0, sh === this.hero); mesh.free(); return { u: (p[0] + 1) / N, v: (p[1] + 1) / N, s: (size - 2) / N, l: sh.l, w: ext * 2 * (size - 2) / size, cx }; }
   // jobs are spread over frames so the loading bar moves
   *baseJobs() {
     for (const k of ['shambler', 'runner', 'crawler', 'spitter', 'screamer', 'riot', 'riotx', 'stalker', 'bloater']) { this.bakeZ(this.base, k); yield; }
@@ -26,8 +26,8 @@ export class Atlas {
     for (const k of ['reeler', 'bulwark', 'bulwarkx', 'matron']) { this.bakeZ(this.more, k); yield; } this.s.civ = [0, 1, 2].map((v) => { const c = (m, t) => this.cell(this.more, 96, 28, civ(v, m, t), [0, 1, 0, v]); return { walk: Array.from({ length: 8 }, (_, i) => c('walk', i / 8)), hide: c('hide', 0), down: c('down', 0) }; });
   }
   bakeZ(sh, k) {
-    const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] };
-    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 45; if (!k.endsWith('x')) for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.335, 1, 1, v * 1.7 + 1])); o.walk.push(w); o.atk.push(a); o.dead.push(d); }
+    const Z = ZTYPES[k], o = this.z[k] = { walk: [], atk: [], dead: [] }; detail.k = Z.ext > 45 ? .85 : .7;
+    for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 45; if (!k.endsWith('x')) for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.335, 1, 1, v * 1.7 + 1])); o.walk.push(w); o.atk.push(a); o.dead.push(d); } detail.k = 1;
   }
   boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); if (k === 'undertow') this.bakeZ(this.big, 'limb'); this.bossK = k; }
   // Everyone in the squad, with the guns they carry on this mission.

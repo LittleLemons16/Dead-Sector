@@ -98,9 +98,17 @@ export class Renderer {
   }
   setAO(m) { const gl = this.gl; if (this.ao) gl.deleteTexture(this.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); this.ao = this.tex(m.aoW, m.aoH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, m.ao); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); }
   mesh(m) {
-    const gl = this.gl, { buf, n } = m.pack(), vao = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+    const gl = this.gl, { buf, n } = m.pack(), { vao, vb } = this.shape(); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, vb, n, ch: m.chunks, cs: m.cs };
+  }
+  shape() {
+    const gl = this.gl, vao = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 24, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 24, 16); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 24, 20);
-    gl.bindVertexArray(null); return { vao, vb, n, ch: m.chunks, cs: m.cs };
+    return { vao, vb };
+  }
+  // Draw a model that is needed only once, in pieces through one small buffer: big uploads are slow
+  pass(m) {
+    const gl = this.gl, K = 24e3, O = this._pass || (this._pass = { ...this.shape(), ab: new ArrayBuffer(K * 24) }), u = new Uint8Array(O.ab), n = m.n / 9; gl.bindVertexArray(O.vao); gl.bindBuffer(gl.ARRAY_BUFFER, O.vb);
+    for (let i = 0; i < n; i += K) { const c = Math.min(K, n - i); m.pack(i, c, O.ab); gl.bufferData(gl.ARRAY_BUFFER, u.subarray(0, c * 24), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLES, 0, c); } gl.bindVertexArray(null);
   }
   freeMesh(m) { this.gl.deleteVertexArray(m.vao); this.gl.deleteBuffer(m.vb); }
 
@@ -114,18 +122,18 @@ export class Renderer {
   }
   // Draw a mesh from above into cell px,py (size s) of the atlas. ext = half width in world units.
   bake(mesh, layer, px, py, s, ext, grime = [.3, 1, 1, 0], cx = 0, cy = 0, shape = 0) {
-    const gl = this.gl, q = this.quality ? 3 : 2, t = this.bakeTarget(s * q), m = this.mesh(mesh);
+    const gl = this.gl, q = this.quality ? 3 : 2, t = this.bakeTarget(s * q);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, s * q, s * q); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    this.use('bake', { uView: [cx, cy, 1 / ext, 1 / ext], uSide: 0, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [px, py, s * q / (ext * 2), shape ? -1 : 0] }); this.full(); this.freeMesh(m);
+    this.use('bake', { uView: [cx, cy, 1 / ext, 1 / ext], uSide: 0, uGrime: grime }); this.pass(mesh); gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [px, py, s * q / (ext * 2), shape ? -1 : 0] }); this.full();
   }
   // Draw a mesh from the side into a canvas; used for menu pictures.
   icon(mesh, w, h, cx, cz, halfW, grime = [0, 1, 0, 0], side = 1) {
-    const gl = this.gl, q = Math.max(w, h) > 700 ? 2 : 3, S2 = Math.max(w, h) * q, t = this.bakeTarget(S2), m = this.mesh(mesh);
+    const gl = this.gl, q = Math.max(w, h) > 700 ? 2 : 3, S2 = Math.max(w, h) * q, t = this.bakeTarget(S2);
     if (!this._ic || this._ic.s !== S2 / q) { const a = this.tex(S2 / q, S2 / q, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2 / q, S2 / q, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); if (this._ic) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); } this._ic = { s: S2 / q, t: [a, n], f: this.fbo([a, n]) }; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, S2, S2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const k = 1 / (halfW * Math.max(w, h) / w); this.use('bake', { uView: [cx, cz, k, k], uSide: side, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this._ic.f); const s = S2 / q; gl.viewport(0, 0, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [0, 0, S2 * k / 2, 1] }); this.full(); this.freeMesh(m);
+    const k = 1 / (halfW * Math.max(w, h) / w); this.use('bake', { uView: [cx, cz, k, k], uSide: side, uGrime: grime }); this.pass(mesh); gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._ic.f); const s = S2 / q; gl.viewport(0, 0, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [0, 0, S2 * k / 2, 1] }); this.full();
     const px = new Uint8Array(w * h * 4); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels((s - w) / 2, (s - h) / 2, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c;
   }

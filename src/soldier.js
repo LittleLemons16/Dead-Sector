@@ -1,6 +1,6 @@
 // The player's soldiers: layered armour plates over real cloth, with straps, pouches and gear. The same parts build the one you see from above in
 // a mission and the one standing in the menus. Everything faces +x with z up.
-import { Mesh, M4, CLOTH, CAMO, METAL, BARE, PLAIN, shade, mixc } from './mesh.js';
+import { Mesh, M4, CLOTH, CAMO, METAL, BARE, PLAIN, shade, mixc, detail } from './mesh.js';
 import { torso as body, grain, mix3, both } from './flesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
@@ -19,7 +19,7 @@ export function dress(cls, E = {}) {
   if (v) { L.plate = shade(v.c, 1.15); L.pack = shade(v.c, .75); L.trim = shade(v.c, .42); if (L.camo) L.cloth = shade(mixc(v.c, 0x4c5138, .35), .8); } if (h) L.helm = shade(h.c, 1.2); if (p) L.legs = shade(p.c, .95); const n = [v, h, p].map((s) => s ? s.n : '').join(); L.key = cls + n; return n;
 }
 // A rigid part is built once for each look, then copied into every pose
-const part = (m, L, cls, k, f) => { const id = (L.key || cls) + k; let q = kept.get(id); if (!q) { if (kept.size > 90) kept.clear(); q = new Mesh(); f(q); kept.set(id, q); } m.put(q); };
+const part = (m, L, cls, k, f) => { const id = (L.key || cls) + k + detail.k; let q = kept.get(id); if (!q) { if (kept.size > 90) kept.clear(); q = new Mesh(); f(q); kept.set(id, q.fit()); } m.put(q); };
 
 // ---- shapes
 // A point on a rounded box: row is [z, rx, ry, from, to, cx, cy]
