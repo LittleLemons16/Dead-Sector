@@ -8,6 +8,7 @@ import { RAR, SETS, VAR, CRATES } from './data.js';
 import { setOf, eqItems } from './items.js';
 const S = (d, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>${x}</svg>`;
 export const I = {
+  core: S('M12 2.500l8.200 4.750v9.500L12 21.500l-8.200-4.750v-9.500zM12 8l3.500 2v4L12 16l-3.500-2v-4zM12 2.500V8M20.200 16.750L15.500 14M3.800 16.750L8.500 14'),
   reload: S('M19.8 12.6a7.9 7.9 0 1 1-2.5-6.4M17.6 2.5v4.1h-4.1M10.4 15.6v-4.3c0-1.4.8-2.4 1.6-3c.8.6 1.6 1.6 1.6 3v4.3z'),
   cash: S('M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M6 7v10M18 7v10'), scrap: S('M4 9l5-5h6l5 5v6l-5 5H9l-5-5zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6'), star: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/></svg>', lock: S('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3'), ok: S('M4 12.5l5 5L20 6.5'),
   deploy: S('M12 4v4M12 16v4M4 12h4M16 12h4M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10'), loadout: S('M8 3l-3 2v5l1 2v8h12v-8l1-2V5l-3-2c0 3-8 3-8 0zM6 13h12M12 13v7'), skills: S('M6 12l6-6 6 6M6 18l6-6 6 6'), crates: S('M4 9h16v11H4zM3 5h18v4H3zM10 13h4'), settings: S('M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M9 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4'), helmet: S('M4 15a8 8 0 0 1 16 0v2h-7l-2-3H4z'), vest: S('M8 3l-3 2v5l1 2v8h12v-8l1-2V5l-3-2c0 3-8 3-8 0z'), gloves: S('M7 20v-6L5 9l2-1 2 4V5h2v6-7h2v7-6h2v7l1-3 2 1-2 7v4z'), boots: S('M8 4h6v9l6 3v4H8z'), gun: S('M3 9h15v3h-7l-1 4H7v-4H3zM18 10h3'),

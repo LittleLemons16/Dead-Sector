@@ -13,13 +13,14 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Weapons and armour come only from strongboxes, one item in each. There are nine kinds, from Steel to Black. The boss at the end of a mission drops them, and the shop sells only Molybdenum and Iridium, at a high price that grows with your level. Harder missions drop more.
 - Eight premium guns in the shop, for credits only, from level 35. They cost a fortune, level up with you, and each has its own model, sound and shots.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
-- 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for everything you find.
+- 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing. Upgrades and rerolls for armour.
 - Each class is its own soldier, starting at level 1 with their own missions, credits, scrap and ammo. Only the stash of gear is shared.
 - Twelve kinds of infected. Groups of them wait in the rooms until they see you, hear you or get shot. Med packs are rare. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. Nightmare and up open at level 35 and are the only place Black Strongboxes drop. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.
-- Take a special effect out of one gun or piece of armour and fit it to another.
+- Gun upgrades: every gun is found with up to three slots and a grade from 1 to 10. Pay credits to fit one of 11 upgrades in a slot and level it up as far as the grade allows. Rare cores open a fourth slot, raise the grade to 12, add damage or empty the slots. Spending on upgrades earns rewards.
+- Take a special effect out of one piece of armour and fit it to another.
 - Three contracts at a time, and a weekly event with its own rule.
 - No real-money purchases, no timers. Strongboxes open instantly.
 
@@ -64,6 +65,7 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/arsenal.js` | More guns, gun builds, ammunition and armour sets |
 | `src/game.js` | Soldiers, shooting, abilities, turrets, squad AI, drawing |
 | `src/horde.js` | Infected behaviour, bosses, damage |
+| `src/bench.js` | The upgrade screen for guns |
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/contracts.js` | Contracts and the weekly event |
