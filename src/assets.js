@@ -1,6 +1,6 @@
 // Bakes every character into the sprite atlas and draws the particle texture.
-import { ZTYPES, zombie, civ, heroTorso, heroLegs, gib, GIBS, turret, thing } from './models.js';
-import { Mesh, detail } from './mesh.js';
+import { ZTYPES, zombie, civ, heroTorso, heroLegs, gib, GIBS, turret, thing, nest } from './models.js';
+import { detail } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import { BOOSTS } from './data.js';
 
@@ -39,11 +39,6 @@ export class Atlas {
   }
   body(cls) { let h = this.heroes.get(cls); if (h) return h; const G = [0, 1, 0, 0]; h = { legs: [], idle: this.cell(this.hero, this.hd ? 136 : 80, 24, heroLegs(cls, 0, true), G), throw: [], down: this.cell(this.hero, this.hd ? 240 : 144, 38, heroTorso(cls, null, 0, 'down'), G) }; for (let i = 0; i < LEGN; i++) h.legs.push(this.cell(this.hero, this.hd ? 136 : 80, 24, heroLegs(cls, i / LEGN), G)); this.heroes.set(cls, h); return h; }
   thr(cls, gun, acc) { const h = this.body(cls); if (!h.throw.length) for (const t of [.1, .6, 1]) h.throw.push(this.cell(this.hero, this.hd ? 240 : 144, 41, heroTorso(cls, gun, acc, 'throw', t), [0, 1, 0, 0], 14)); return h.throw; }
-}
-function nest() {
-  const m = new Mesh(); m.style(5, .9); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 40 * Math.sqrt((i + 2) / 28), s = 11 - r * .12; m.ell(Math.cos(a) * r, Math.sin(a) * r, 16 - r * .3, s + 2, s, s * .8, [0x6b2a30, 0x8a4a48, 0x54202a][i % 3], 10); }
-  m.ell(0, 0, 18, 20, 19, 14, 0x7a3038, 16); for (let i = 0; i < 7; i++) { const a = i * .9; m.ell(Math.cos(a) * 15, Math.sin(a) * 15, 25, 5.4, 5.4, 5, 0xc9a94a, 10); } m.ell(0, 0, 32, 8, 8, 4, 0x1a0406, 12); for (let i = 0; i < 10; i++) { const a = i * .628; m.cyl([Math.cos(a) * 8, Math.sin(a) * 8, 31], [Math.cos(a) * 4, Math.sin(a) * 4, 37], 1.5, .2, 0xcfc4a0, 5); }
-  for (let i = 0; i < 11; i++) { const a = i * .571 + .2; m.cap([Math.cos(a) * 26, Math.sin(a) * 26, 7], [Math.cos(a + .25) * 46, Math.sin(a + .25) * 46, 2], 4, 1.2, 0x4a1a22, 7); } return m;
 }
 // ---------------------------------------------------------------- particle sheet: 8x8 cells of 128px
 export const P = {}; const names = ['glow', 'smoke0', 'smoke1', 'spark', 'ring', 'flash0', 'flash1', 'streak', 'blood0', 'blood1', 'blood2', 'blood3', 'splat0', 'splat1', 'splat2', 'splat3', 'flame0', 'flame1', 'flame2', 'dot', 'cone', 'arrow', 'cross', 'skull', 'bolt', 'flake', 'chip', 'halo', 'beam', 'shield', 'blob', 'solid', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'dx', 'dk', 'bang', 'claw', 'drop', 'target'];

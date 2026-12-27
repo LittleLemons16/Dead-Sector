@@ -1,10 +1,12 @@
 // Line icons and the pictures of guns, armour and soldiers used in menus.
-import { Mesh, M4, shade, CLOTH, METAL, PLAIN } from './mesh.js';
+import { Mesh, shade } from './mesh.js';
 import { GUN3D } from './guns3d.js';
 import './guns3d2.js';
 import { lookOf } from './premium.js';
 import { heroStand, zombie, dress } from './models.js';
-import { RAR, SETS, VAR, CRATES } from './data.js';
+import { piece } from './soldier.js';
+import { strongbox } from './gear.js';
+import { RAR, SETS, VAR } from './data.js';
 import { setOf, eqItems } from './items.js';
 const S = (d, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>${x}</svg>`;
 export const I = {
@@ -20,24 +22,15 @@ export const I = {
   overdrive: S('M5 13l7-7 7 7M5 19l7-7 7 7'), airstrike: S('M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6'), field: S('M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'), purge: S('M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'), bulwark: S('M3 18a9 9 0 0 1 18 0zM8 18a4 9 0 0 1 8 0M3 18h18'), barrage: S('M5 20l3-9 3 9zM13 14l3-9 3 9zM8 11V8M16 5V2.5'), squad: S('M8 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6M3 19c0-3 2-5 5-5s5 2 5 5M16.5 11.5a2.5 2.5 0 1 0 0-5M17 14c2.500 0 4 2 4 5'),
 };
 const cache = new Map();
-// sh is how heavy the set looks, 0 to 3
-export function armor(slot, c, sh = 1) {
-  const m = new Mesh(), d = shade(c, .6); if (slot === 'helmet') { m.style(METAL, .4).ell(0, 0, 9, 12, 10, 10.500, c, 20); m.style(CLOTH, .1).box(-1, 0, 3, 22, 19, 5, d, 2); m.style(METAL, .5).box(8, 0, 10, 9, 15, 6, 0x2b3a44, 2); m.style(CLOTH, .1).cap([-4, 9.500, 5], [2, 8, -6], 1.300, 1.300, 0x2a2824, 7); m.box(-2, 10, 12, 8, 2.400, 4, d, .6); if (sh === 0) m.cyl([-4, 0, 11], [-4, 0, 13], 13, 12, d, 20); if (sh > 1) { m.style(METAL, .4).box(-3, 0, 19, 15, 5, 3, shade(c, .8), 1); m.box(7, 0, 2, 9, 13, 5, d, 1.500); for (const s of [-1, 1]) m.cyl([9, s * 4, 2], [13, s * 4, 1], 2.600, 2.300, 0x23262a, 10); } if (sh > 2) for (const s of [-1, 1]) { m.style(METAL, .4).box(-2, s * 10.500, 6, 12, 3, 11, shade(c, .85), 1.500); m.cap([-6, s * 5, 17], [2, s * 5, 19], 1.700, 1.700, d, 8); } }
-  if (slot === 'vest') { m.style(CLOTH, .1).ell(0, 0, 8, 12, 7, 15, d, 18); m.style(METAL, .35).box(0, 4, 9, 20, 7, 19, c, 3); for (const x of [-7, 0, 7]) m.style(CLOTH, .1).box(x, 8.500, 3, 5.500, 4, 8, d, 1); for (const x of [-7, 7]) m.cap([x, 3, 19], [x * .8, -1, 25], 2.400, 2.400, d, 8); m.style(PLAIN, .2).box(4, 10.800, 14, 6, .8, 3, 0xe6e1d2, .2); if (sh === 0) m.style(CLOTH, .1).cap([-9, 8, 20], [8, 9, 0], 1.500, 1.500, 0x2a2824, 8); if (sh > 1) for (const s of [-1, 1]) m.style(METAL, .4).ell(s * 12, 0, 20, 6 + sh, 7, 5 + sh, c, 14); if (sh > 2) { m.box(0, 9, 12, 14, 4, 12, shade(c, .85), 1.500); m.box(0, 7, -7, 18, 6, 6, shade(c, .8), 1.500); } }
-  if (slot === 'gloves') { m.style(CLOTH, .1).ell(0, 0, 2, 7.500, 4, 8, d, 16); m.box(0, 0, -8, 12, 8, 8, c, 2); m.style(METAL, .4).box(0, 3.500, 4, 11, 3, 6, c, 1.500); for (let i = 0; i < 4; i++) m.style(CLOTH, .1).cap([-5 + i * 3.400, 0, 8], [-6 + i * 4, 0, 17 - Math.abs(i - 1.500)], 1.900, 1.600, d, 8); m.cap([6, 0, 0], [12, 0, 7], 2.200, 1.800, d, 8); if (sh > 1) for (let i = 0; i < 3; i++) m.style(METAL, .4).box(-3.600 + i * 3.600, 5, 7, 3, 3, 4, shade(c, 1.1), .8); if (sh > 2) m.box(0, 3, -8, 14, 9, 7, shade(c, .85), 1.500); }
-  if (slot === 'pants') { m.style(CLOTH, .1).box(0, 0, 17, 19, 10, 7, d, 2.500); for (const s of [-1, 1]) { m.cap([s * 5, 0, 15], [s * 6.500, 0, -8], 5.200, 4, c, 14); m.style(METAL, .4).ell(s * 6, 4, 3, 4.200, 2.600, 4.600, shade(c, .8), 12); if (sh > 1) m.box(s * 6, 4, 11, 7, 4, 7, shade(c, 1.1), 1.200); if (sh > 2) m.box(s * 6.300, 4, -5, 7, 4, 7, shade(c, 1.1), 1.200); m.style(CLOTH, .1).box(s * 10.500, 0, 8, 3, 7, 7, d, 1); } m.style(PLAIN, .2).box(0, 5, 19, 20, 1, 2.400, 0x2a2824, .3); m.box(0, 5.600, 19, 3.600, 1, 3, 0xb9bbb4, .3); }
-  if (slot === 'boots') { m.style(CLOTH, .1).cap([-4, 0, 2], [-4, 0, 17], 5.600, 5.200, d, 14); m.cap([-4, 0, 0], [9, 0, -2], 5.400, 4.200, c, 14); m.style(METAL, .4).box(1, 0, -6, 24, 9, 3, 0x26241f, 1); m.box(8.500, 0, 0, 8, 8.500, 6, c, 2); for (let i = 0; i < 4; i++) m.style(PLAIN, .2).box(-.5, 4, 4 + i * 3.600, 6, 3, 1, 0xd0cab6, .2); } return m;
-}
 const hx = (s) => parseInt(s.slice(1), 16);
 const pk = (it) => it.t === 'gun' ? it.g + it.r + (it.v || '') : it.t + 'S' + setOf(it) + (it.v || ''); export const peek = (it) => cache.get(pk(it)) || '';
-export function pic(r, it) { const k = pk(it); let u = cache.get(k); if (u) return u; try { if (it.t === 'gun') { const m = new Mesh(); GUN3D[lookOf(it)].f(m, hx(it.v ? VAR[it.v].c : RAR[it.r].c)); const b = bounds(m); u = r.icon(m, 260, 116, b.cx, b.cz, Math.max(b.w * .54, b.h * 1.22), [0, .6, 0, 0]).toDataURL(); } else u = r.icon(armor(it.t, it.v ? 0x34373d : shade(SETS[setOf(it)].c, 1.25), SETS[setOf(it)].sh), 200, 116, 0, it.t === 'pants' ? 5 : it.t === 'vest' ? 9 : it.t === 'helmet' ? 7 : it.t === 'gloves' ? 3 : 5, 29, [0, .5, 0, 0]).toDataURL(); } catch (e) { u = ''; } cache.set(k, u); return u; }
+export function pic(r, it) { const k = pk(it); let u = cache.get(k); if (u) return u; try { if (it.t === 'gun') { const m = new Mesh(); GUN3D[lookOf(it)].f(m, hx(it.v ? VAR[it.v].c : RAR[it.r].c)); const b = bounds(m); u = r.icon(m, 260, 116, b.cx, b.cz, Math.max(b.w * .54, b.h * 1.22), [0, .6, 0, 0]).toDataURL(); } else { const m = piece(it.t, it.v ? 0x34373d : shade(SETS[setOf(it)].c, 1.25), SETS[setOf(it)].sh), b = bounds(m); u = r.icon(m, 200, 116, b.cx, b.cz, Math.max(b.w * .54, b.h * .92), [0, .5, 0, 0]).toDataURL(); } } catch (e) { u = ''; } cache.set(k, u); return u; }
 export function portrait(r, cls, it, m) { const k = 'P' + cls + dress(cls, m ? eqItems(m) : {}) + (it ? lookOf(it) + it.r : ''); let u = cache.get(k); if (u) return u; u = r.icon(heroStand(cls, it && lookOf(it), it ? hx(RAR[it.r].c) : 0), 300, 480, 4, 47, 34).toDataURL(); cache.set(k, u); return u; }
 // Bosses seen from the front, for their mission page
 export function foe(r, k) { const id = 'F' + k; let u = cache.get(id); if (u) return u; try { const m = zombie(k, 0, 'walk', .15), v = m.v; for (let i = 0; i < v.length; i += 9) for (const o of [0, 3]) { const x = v[i + o]; v[i + o] = -v[i + o + 1]; v[i + o + 1] = x; } const b = bounds(m); u = r.icon(m, 460, 400, b.cx, b.cz, Math.max(b.w / 2, b.h * .6) * 1.04).toDataURL(); } catch (e) { u = ''; } cache.set(id, u); return u; }
+export { piece as armor };
 export function crate(r, kind, open) { // open: with the lid swung back, on a taller picture
-  const k = 'C' + kind + (open ? 'o' : ''); let u = cache.get(k); if (u) return u; const m = new Mesh(), [c, a] = CRATES[kind].col, d = shade(c, .55), y = 15.500;
-  m.style(METAL, .55).box(0, 0, 10, 46, 30, 20, c, 2); m.box(0, 0, 1, 48, 32, 3, d, 1); for (const x of [-21, 21]) for (const z of [4, 17]) m.box(x, 14, z, 7, 5, 6, d, 1); if (open) m.push(M4.t(0, -15, 20), M4.rx(1.78), M4.t(0, 15, -20)); m.style(METAL, .55).box(0, 0, 23.500, 47.500, 31.500, 7, shade(c, 1.18), 2); for (const x of [-15, 15]) m.box(x, 0, 24, 5, 33, 9, d, 1); if (open) m.pop().pop().pop();
-  m.style(METAL, .3).cyl([0, y - 1, 12], [0, y + 1.500, 12], 8.500, 8.500, 0x17191b, 20); m.style(PLAIN, .3).cyl([0, y + 1, 12], [0, y + 2.200, 12], 7, 7, a, 20); m.style(METAL, .8).cyl([0, y + 1, 12], [0, y + 4, 12], 3.400, 3, 0x23262a, 14); for (let i = 0; i < 3; i++) { const q = i * 2.094 + .5; m.cap([0, y + 3.200, 12], [Math.cos(q) * 6.200, y + 3.200, 12 + Math.sin(q) * 6.200], .9, .9, 0xd9dbd6, 6); }
+  const k = 'C' + kind + (open ? 'o' : ''); let u = cache.get(k); if (u) return u; const m = strongbox(kind, open);
   u = (open ? r.icon(m, 260, 260, 0, 23.038, 29, [.05, .6, 0, 0]) : r.icon(m, 260, 170, 0, 13, 29, [.05, .6, 0, 0])).toDataURL(); cache.set(k, u); return u;
 }
 function bounds(m) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const v = m.v; for (let i = 0; i < v.length; i += 9) { a = Math.min(a, v[i]); b = Math.max(b, v[i]); c = Math.min(c, v[i + 2]); d = Math.max(d, v[i + 2]); } if (a > b) return { cx: 10, cz: 0, w: 60, h: 24 }; return { cx: (a + b) / 2, cz: (c + d) / 2, w: b - a, h: d - c }; }
