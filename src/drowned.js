@@ -4,7 +4,7 @@ import { MOVE, WALL } from './map.js';
 import { TAU, clamp, rand, angDiff, turnTo, dist2 } from './util.js';
 import { save, store } from './items.js';
 
-const LINE = 340, SEG = 72;
+const LINE = 340, SEG = 72, GAPS = 9;
 export const Drowned = {
   // ---- the Reeler: winds up, throws, drags
   reel(z, D, dt, dx, dy) {
@@ -24,23 +24,23 @@ export const Drowned = {
 
   // ---- the Dredger
   dredge(z, an, d, ph, act, q) {
-    if (d < 165 && q < .62) { this.sfx('growl', z, 1, .7); const a = z.face + clamp(angDiff(z.face, an), -.6, .6), x = z.x + Math.cos(a) * 78, y = z.y + Math.sin(a) * 78; this.warnAt(x, y, 122, .75, (w) => this.explode(w.x, w.y, 126, 20 * G(this.lvl), { hurt: z.dmg * 1.3, col: [.7, .85, 1], nofx: 1 })); act(.75, () => { for (const o of this.actors) if (dist2(o.x, o.y, x, y) < 126 * 126) this.fling(o, z, 520); }); return; }
-    if (q < .36) { this.sfx('roar', z, .9, .7); act(.9, () => { this.tide(z); if (ph) this.later(.62, () => z.hp > 0 && !z.dv && this.tide(z)); if (ph > 1) this.later(1.24, () => z.hp > 0 && !z.dv && this.tide(z)); }); }
-    else if (q < .74) this.sink(z); else act(.7, () => { for (let i = 0; i < 3 + ph * 2; i++) this.rockAt(z, this.p.x + this.p.vx * .5 + (i ? rand(-130, 130) : 0), this.p.y + this.p.vy * .5 + (i ? rand(-130, 130) : 0), .95 + i * .11); this.sfx('smash', z, .8, .7); });
+    if (d < 165 && q < .62) { this.sfx('growl', z, 1, .7); const a = z.face + clamp(angDiff(z.face, an), -.6, .6), x = z.x + Math.cos(a) * 78, y = z.y + Math.sin(a) * 78; this.warnAt(x, y, 112, 1.25, (w) => this.explode(w.x, w.y, 108, 20 * G(this.lvl), { hurt: z.dmg * 1.3, col: [.7, .85, 1], nofx: 1 })); act(1.25, () => { for (const o of this.actors) if (dist2(o.x, o.y, x, y) < 108 * 108) this.fling(o, z, 520); }); return; }
+    if (q < .36) { this.sfx('roar', z, .9, .7); act(.9, () => { this.tide(z); if (ph) this.later(1.15, () => z.hp > 0 && !z.dv && this.tide(z)); if (ph > 1) this.later(2.3, () => z.hp > 0 && !z.dv && this.tide(z)); }); }
+    else if (q < .74) this.sink(z); else act(.7, () => { for (let i = 0; i < 3 + ph * 2; i++) this.rockAt(z, this.p.x + this.p.vx * .4 + (i ? rand(-150, 150) : 0), this.p.y + this.p.vy * .4 + (i ? rand(-150, 150) : 0), 1.15 + i * .14); this.sfx('smash', z, .8, .7); });
   },
-  // A ring of water rolling outward. Walls stop it, and there are gaps to stand in.
-  tide(z) { const o = Math.atan2(this.p.y - z.y, this.p.x - z.x) + rand(.45, .8) * (Math.random() < .5 ? -1 : 1), gaps = [o, o + rand(1.7, 2.3), o + rand(3.7, 4.4)], len = Array.from({ length: SEG }, (_, i) => this.m.ray(z.x, z.y, Math.cos(i / SEG * TAU), Math.sin(i / SEG * TAU), 560, WALL)); this.shots.push({ k: 'wave', x: z.x, y: z.y, R: 34, v: 215, gaps, len, dmg: z.dmg * .85, hit: [], t: 0 }); this.sfx('boom2', z, .8, .6); this.shake(5); },
-  inGap(s, a) { return s.gaps.some((g) => Math.abs(angDiff(g, a)) < .3); },
+  // A ring of water rolling outward. It is cut into short pieces, so a gap is never more than a step or two away. Walls stop it.
+  tide(z) { const o = Math.atan2(this.p.y - z.y, this.p.x - z.x) + TAU / GAPS * rand(.38, .5) * (Math.random() < .5 ? -1 : 1), gaps = Array.from({ length: GAPS }, (_, i) => o + i * TAU / GAPS), len = Array.from({ length: SEG }, (_, i) => this.m.ray(z.x, z.y, Math.cos(i / SEG * TAU), Math.sin(i / SEG * TAU), 560, WALL)); this.shots.push({ k: 'wave', x: z.x, y: z.y, R: 34, v: 148, gaps, len, dmg: z.dmg * .85, hit: [], t: 0 }); this.sfx('boom2', z, .8, .6); this.shake(5); },
+  inGap(s, a) { return s.gaps.some((g) => Math.abs(angDiff(g, a)) < TAU / GAPS * .3); },
   upTide(s, dt) {
-    s.R += s.v * dt; s.t += dt; for (const a of [...this.actors, ...this.civ]) { if (a.guns ? a.down : a.st !== 'follow') continue; const d = Math.hypot(a.x - s.x, a.y - s.y), an = Math.atan2(a.y - s.y, a.x - s.x); if (Math.abs(d - s.R) > 17 || s.hit.includes(a) || this.inGap(s, an) || s.len[Math.round((an + TAU) / TAU * SEG) % SEG] < d - 14) continue; s.hit.push(a); if (a.guns) { this.hurt(a, s.dmg, s.x, s.y); this.fling(a, s, 420); a.slowT = Math.max(a.slowT || 0, 1.2); } else this.hurtCiv(a, s.dmg * .6); this.sfx('splat', a, .6, 1.4); } return s.R > 540;
+    s.R += s.v * dt; s.t += dt; for (const a of [...this.actors, ...this.civ]) { if (a.guns ? a.down : a.st !== 'follow') continue; const d = Math.hypot(a.x - s.x, a.y - s.y), an = Math.atan2(a.y - s.y, a.x - s.x); if (Math.abs(d - s.R) > 13 || s.hit.includes(a) || this.inGap(s, an) || s.len[Math.round((an + TAU) / TAU * SEG) % SEG] < d - 14) continue; s.hit.push(a); if (a.guns) { this.hurt(a, s.dmg, s.x, s.y); this.fling(a, s, 420); a.slowT = Math.max(a.slowT || 0, 1.2); } else this.hurtCiv(a, s.dmg * .6); this.sfx('splat', a, .6, 1.4); } return s.R > 540;
   },
   sink(z) { z.st = 'chase'; z.atkT = 0; z.vx = z.vy = 0; z.dv = { p: 0, t: .55 }; this.sfx('splat', z, 1, .5); this.fx.dust(z.x, z.y, 10, [.4, .5, .55]); this.fx.add('ring', z.x, z.y, 6, 0, 0, 0, .6, 40, 240, .5, .8, .95, .6, 1); if (!this.dvS) { this.dvS = 1; this.say('It went under. Keep moving', 'bad'); } },
   // Under the ground it cannot be hit. It follows, stops, and comes up where the ring is.
   dive(z, dt) {
     if (z.k === 'undertow') return this.relocate(z, dt);
     const D = z.dv, p = this.p; D.t -= dt; if (D.p === 0) { z.rise = clamp(1 - D.t / .55, 0, 1); if (D.t <= 0) { D.p = 1; D.t = 1.9 - z.ph * .25; z.rise = 1; } return; }
-    if (D.p === 1) { const dx = p.x + p.vx * .25 - z.x, dy = p.y + p.vy * .25 - z.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d / Math.max(dt, .001), 235 + z.ph * 25); z.x += dx / d * v * dt; z.y += dy / d * v * dt; if (Math.random() < dt * 16) this.fx.dust(z.x + rand(-34, 34), z.y + rand(-34, 34), 1, [.45, .55, .6]); if ((D.r = (D.r || 0) - dt) <= 0) { D.r = .3; this.fx.add('ring', z.x, z.y, 4, 0, 0, 0, .6, 40, 150, .4, .7, .85, .45, 1); this.sfx('step', z, .5, .5); } if (D.t <= 0) { D.p = 2; D.t = .78; [z.x, z.y] = this.m.nearFree(z.x, z.y, 19); this.warnAt(z.x, z.y, 122, .78, () => { }); this.sfx('growl', z, 1, .6); } return; }
-    if (D.t > 0) return; z.dv = null; z.rise = 0; z.st = 'dazed'; z.stT = 1.7; z.vul = this.t + 1.7; z.cd = Math.max(z.cd, 2.1); z.face = Math.atan2(p.y - z.y, p.x - z.x); this.explode(z.x, z.y, 124, 30 * G(this.lvl), { hurt: z.dmg * 1.35, col: [.6, .8, 1], nofx: 1 }); for (const a of this.actors) if (dist2(a.x, a.y, z.x, z.y) < 124 * 124) this.fling(a, z, 560); this.sfx('roar', z, 1.1, .9); this.shake(9); this.fx.add('ring', z.x, z.y, 10, 0, 0, 0, .6, 60, 420, .6, 1, 1.3, .8, 1); if (z.ph) for (let i = 0; i < 2 + z.ph; i++) this.spawn('crawler', z.x + Math.cos(i * 2.1) * 90, z.y + Math.sin(i * 2.1) * 90, { awake: 1, rise: 1 });
+    if (D.p === 1) { const dx = p.x + p.vx * .25 - z.x, dy = p.y + p.vy * .25 - z.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d / Math.max(dt, .001), 235 + z.ph * 25); z.x += dx / d * v * dt; z.y += dy / d * v * dt; if (Math.random() < dt * 16) this.fx.dust(z.x + rand(-34, 34), z.y + rand(-34, 34), 1, [.45, .55, .6]); if ((D.r = (D.r || 0) - dt) <= 0) { D.r = .3; this.fx.add('ring', z.x, z.y, 4, 0, 0, 0, .6, 40, 150, .4, .7, .85, .45, 1); this.sfx('step', z, .5, .5); } if (D.t <= 0) { D.p = 2; D.t = 1.35; [z.x, z.y] = this.m.nearFree(z.x, z.y, 19); this.warnAt(z.x, z.y, 118, 1.35, () => { }); this.sfx('growl', z, 1, .6); } return; }
+    if (D.t > 0) return; z.dv = null; z.rise = 0; z.st = 'dazed'; z.stT = 1.7; z.vul = this.t + 1.7; z.cd = Math.max(z.cd, 2.1); z.face = Math.atan2(p.y - z.y, p.x - z.x); this.explode(z.x, z.y, 114, 30 * G(this.lvl), { hurt: z.dmg * 1.35, col: [.6, .8, 1], nofx: 1 }); for (const a of this.actors) if (dist2(a.x, a.y, z.x, z.y) < 114 * 114) this.fling(a, z, 560); this.sfx('roar', z, 1.1, .9); this.shake(9); this.fx.add('ring', z.x, z.y, 10, 0, 0, 0, .6, 60, 420, .6, 1, 1.3, .8, 1); if (z.ph) for (let i = 0; i < 2 + z.ph; i++) this.spawn('crawler', z.x + Math.cos(i * 2.1) * 90, z.y + Math.sin(i * 2.1) * 90, { awake: 1, rise: 1 });
   },
 
   // ---- drawing

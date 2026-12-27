@@ -15,7 +15,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing.
 - Each class is its own soldier, starting at level 1 with their own missions, credits, scrap and ammo. Only the stash of gear is shared.
-- Twelve kinds of infected. Groups of them wait in the rooms until they see you, hear you or get shot. Med packs are rare. Some are marked with a trait: swift, thick, mending or volatile.
+- Sixteen kinds of infected, some of which grab you, play dead, shield the others or throw them at you. Groups of them wait in the rooms until they see you, hear you or get shot. Med packs are rare. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more. A boss comes every ten waves, and every five waves you pick a small upgrade.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. Nightmare and up open at level 35 and are the only place Black Strongboxes drop. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.

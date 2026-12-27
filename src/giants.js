@@ -33,7 +33,7 @@ export const Giants = {
     if (z.guard && z.guard.every((g) => g.hp <= 0)) { z.guard = null; z.vul = t + OPEN; this.sfx('roar', z, 1, 1.1); this.shake(7); this.say('The core is open. Hit it now.', 'good'); } else if (!z.guard && t > z.vul) { this.grow(z); this.say('Its arms are growing back', 'bad'); }
     if (z.atkT > 0) { z.atkT -= dt; if (!z.did && z.atkT < z.atkM * .4) { z.did = 1; const f = z.then; z.then = null; f && f(); } return; } z.face = turnTo(z.face, an, dt * .7); if (z.cd > 0 || d > 620 || !z.see) return;
     z.cd = [3.6, 3.1, 2.6][ph] + rand(0, .8) + (z.guard ? 0 : 1); z.atkT = z.atkM = 1; z.did = 0; const q = Math.random(), p = this.p; this.sfx('growl', z, 1, .6);
-    z.then = q < .35 ? () => { this.tide(z); if (ph > 1) this.later(.8, () => z.hp > 0 && !z.dv && this.tide(z)); } : q < .75 ? () => { for (let i = 0; i < 3 + ph; i++) this.rockAt(z, p.x + p.vx * .5 + (i ? rand(-130, 130) : 0), p.y + p.vy * .5 + (i ? rand(-130, 130) : 0), 1 + i * .12); } : () => { for (let k = 0; k < 1 + ph; k++) for (let i = -2; i <= 2; i++) this.orb(z, Math.atan2(p.y - z.y, p.x - z.x) + i * .2, 190 + k * 50); };
+    z.then = q < .35 ? () => { this.tide(z); if (ph > 1) this.later(1.2, () => z.hp > 0 && !z.dv && this.tide(z)); } : q < .75 ? () => { for (let i = 0; i < 3 + ph; i++) this.rockAt(z, p.x + p.vx * .4 + (i ? rand(-150, 150) : 0), p.y + p.vy * .4 + (i ? rand(-150, 150) : 0), 1.15 + i * .14); } : () => { for (let k = 0; k < 1 + ph; k++) for (let i = -2; i <= 2; i++) this.orb(z, Math.atan2(p.y - z.y, p.x - z.x) + i * .24, 160 + k * 35); };
   },
   // Down here, up somewhere else
   relocate(z, dt) {
