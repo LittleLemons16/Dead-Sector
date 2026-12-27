@@ -88,7 +88,7 @@ const HOST = {
   spot(lo, hi) { let s; for (let i = 0; i < 9; i++) { s = P.spot.call(this, lo, hi); if (s[2] || !this.actors.some((a) => a.net && Math.abs(a.x - s[0]) < 440 && Math.abs(a.y - s[1]) < 270)) break; } return s; },
   director(dt) { const n = this.actors.length - 1; P.director.call(this, dt * (1 + .2 * n)); },
   hit(z, dmg, o) { if (o.a && o.a.net && !(o.dot && this.inZ)) { if (o.kind === 'bullet' && z.hp > 0) { z.fl = 1; if (Math.random() < .5) this.fx.blood(o.hx || z.x, o.hy || z.y, Math.atan2(o.dy || 0, o.dx || 1), .7, ZED[z.k].goo); } return false; } return P.hit.call(this, z, dmg, o); },
-  dot(z, k, t, a) { if (!a || !a.net || this.nh) P.dot.call(this, z, k, t, a); },
+  dot(z, k, t, a, g) { if (!a || !a.net || this.nh) P.dot.call(this, z, k, t, a, g); },
   hitThing(t, d, s) { if (this.src && this.src.net || !t || t.dead) return; P.hitThing.call(this, t, d, s); if (t.dead) this.out.push(['smash', t.id]); },
   hurt(a, d, x, y, dot) { if (!a.net) return P.hurt.call(this, a, d, x, y, dot); if (this.quiet || a.down || this.over || a.inv > 0) return; send(a.pid, ['hurt', r2(d), r0(x), r0(y), dot ? 1 : 0]); a.hitT = 0; a.flash = 1; },
   up(a, f) { if (a.net) send(a.pid, ['up', f || .4]); else P.up.call(this, a, f); },
@@ -132,7 +132,7 @@ const HOST = {
   },
   netHit(a, h) {
     const [id, d, k, dx, dy, gi, kx, ky, stun, frz, chill, shv, pin, crit, burn, dot, tur] = h, z = this.ids.get(id); if (!z || z.hp <= 0 || z.guard || !(d >= 0)) return; if (!z.awake) this.wake(z); if (!tur) this.anger(z, a); z.hp -= d; z.last = this.t; z.by = a; z.fl = 1; z.kx += kx; z.ky += ky; if (stun) z.stun = Math.max(z.stun, stun); if (frz) z.frozen = Math.max(z.frozen, frz); z.chill = Math.max(z.chill, chill); if (shv) { z.shT = this.t + 3; z.shV = shv; } if (pin) { z.pin = 1; z.pinV = pin; }
-    this.nh = 1; if (burn) this.dot(z, 'burn', burn, a); if (dot) this.dot(z, 'venom', dot, a); this.nh = 0; const g = a.guns[gi] || null; if (g && k === 0 && !ZED[z.k].elite && !ZED[z.k].boss) z.stg = this.t + .12; if (z.hp <= 0) this.kill(z, { a, g, dx, dy, kind: KN[k] || 'bullet', crit, over: -z.hp / z.max, tur });
+    this.nh = 1; const g = a.guns[gi] || null, dg = tur ? null : g; if (burn) this.dot(z, 'burn', burn, a, dg); if (dot) this.dot(z, 'venom', dot, a, dg); this.nh = 0; if (g && k === 0 && !ZED[z.k].elite && !ZED[z.k].boss) z.stg = this.t + .12; if (z.hp <= 0) this.kill(z, { a, g, dx, dy, kind: KN[k] || 'bullet', crit, over: -z.hp / z.max, tur });
   },
 };
 
