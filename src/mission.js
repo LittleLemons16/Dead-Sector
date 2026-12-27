@@ -1,5 +1,5 @@
 // What the squad is there to do: objectives, the spawn director, loot, endless waves and rewards.
-import { BOXMAP, NIGHTLVL, DIFFS, SPOILS, BLACKD, SETS, ZED, G, HG, TOUGH, BITE, MARKS, EVENTS, PERKS, BOSSW, PERKW, MISSIONS, CLASSES, winXp, RANKB } from './data.js';
+import { GUNS, BOXMAP, NIGHTLVL, DIFFS, SPOILS, BLACKD, SETS, ZED, G, HG, TOUGH, BITE, MARKS, EVENTS, PERKS, BOSSW, PERKW, MISSIONS, CLASSES, winXp, RANKB } from './data.js';
 import { endBoss } from './strange.js';
 import { contracts } from './contracts.js';
 import { T, C, MOVE, SHOT, LOW, WALL } from './map.js';
@@ -114,7 +114,7 @@ export const Mission = {
     if (this.core) { this.core.on = 0; for (const q of this.zeds) if (q.mode === 'obj') q.mode = 'dir'; } if (!save.seen.lb) { save.seen.lb = 1; this.ev.push({ k: 'radio', who: 'Ines', t: 'The big ones carry strongboxes. Put it down.', end: 1 }); } this.goalT = 0;
   },
   // A boss always takes at least this many seconds of non-stop fire from your best gun, however good it is
-  tough(z, sec) { const E = eqItems(man()), g = this.cfg.week === 'arms' ? E.side : E.a || E.side; if (!z || !g) return; const d = dps(g) * (1 + (this.p.S.dmg || 0) / 100) * (this.cfg.week === 'arms' ? 4 : 1) * Math.max(1, this.actors.filter((a) => a.human || a.net).length); z.hp = z.max = Math.max(z.max, d * sec * (this.cfg.mercy || 1)); },
+  tough(z, sec) { const E = eqItems(man()), g = this.cfg.week === 'arms' ? E.side : E.a || E.side; if (!z || !g) return; const d = dps(g, this.p.S) * GUNS[g.g].tn[1] * (this.cfg.week === 'arms' ? 4 : 1) * Math.max(1, this.actors.filter((a) => a.human || a.net).length); z.hp = z.max = Math.max(z.max, d * sec * (this.cfg.mercy || 1)); z.cap = z.max / sec / .55; },
   // Which strongboxes this player gets
   crateList() {
     const c = this.cfg, E = c.type === 'endless', q = Math.max(0, E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0), n = SPOILS[q], X = save.bx, luck = (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0);

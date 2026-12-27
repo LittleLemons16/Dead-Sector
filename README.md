@@ -11,7 +11,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - 88 guns in eight kinds and six rarity tiers, plus Redline versions and a Black version of every gun and armour set, the best gear in the game, that only comes from Black Strongboxes, with 21 special effects that can roll on them. Kills with a kind of gun raise your mastery of it.
 - A Collection with every gun in every rarity and version, its numbers and where to get it. Strongboxes show their odds.
 - Weapons and armour come only from strongboxes, one item in each. There are nine kinds, from Steel to Black. The boss at the end of a mission drops them, and the shop sells only Molybdenum and Iridium, at a high price that grows with your level. Harder missions drop more.
-- Eight premium guns in the shop, for credits only, from level 35. They cost a fortune, level up with you, and each has its own model, sound and shots.
+- Eight premium guns in the shop, for credits only, from level 35. They cost millions, level up with you, and each has its own model, sound and shots.
 - 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing.
 - Each class is its own soldier, starting at level 1 with their own missions, credits, scrap and ammo. Only the stash of gear is shared.
@@ -20,12 +20,12 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. Nightmare and up open at level 35 and are the only place Black Strongboxes drop. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.
 - Ammo has its own price for every gun: cheap for guns that fire fast, more for slow guns and for rarer ones.
-- Special guns (fire, lightning, beams, saws, plasma) only turn up from level 35, and rarely.
+- Special guns (fire, lightning, beams, saws, plasma) only turn up from level 36, and rarely. The better any gun is, the later it turns up: the very best ones not before level 60 to 73.
 - Upgrades: every gun and every piece of armour has four slots and a grade from 1 to 10. Pay credits to fit an upgrade in a slot (11 kinds for guns, 11 for armour) and level it up as far as the grade allows. Any upgrade can be reset for half its price, so the slot can take another. Rare cores open a fifth slot, raise the grade to 12 or add damage. Spending on upgrades earns rewards.
 - Three contracts at a time, and a weekly event with its own rule.
 - Three daily jobs that pay a strongbox together, with a much better one every seventh day you finish. Days off cost nothing.
 - Twenty ranks after level 100, each with a strongbox and a little more damage and health.
-- Eight gun camos, earned by kills with that gun.
+- Eight gun camos, earned by kills with that gun, from 500 up to 25,000.
 - A short training for new players, also under Settings, Controls.
 - Music played by real instruments: quiet while you explore, heavy when a horde closes in, and its own piece for bosses.
 - No real-money purchases, no timers. Strongboxes open instantly.
@@ -79,6 +79,7 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/contracts.js` | Contracts, the daily jobs and the weekly event |
 | `src/camo.js` | Gun camos |
+| `src/tune.js` | Measured strength of every gun, and the level it turns up at |
 | `src/training.js` | The training for new players, step by step |
 | `src/score.js` | The music, as text, with its credits at the top |
 | `src/giants.js` | The Bulwark, the Matron and the Undertow |

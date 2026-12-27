@@ -4,9 +4,9 @@ import { GUN3D } from './guns3d.js';
 import './premium.js';
 // [name, kills needed, colours, kind of pattern, size of the patches]
 export const CAMO = {
-  wood: ['Woodland', 100, [0x2f3a1e, 0x4a3a22, 0x59653a, 0x15170f], 'blot', 5.2], sand: ['Dune', 250, [0xa08254, 0x7a5c36, 0xbfa678], 'blot', 6], snow: ['Whiteout', 500, [0xc2c9cc, 0x8b969c, 0xd9dedf, 0x5b666d], 'blot', 5.4],
-  digi: ['Static', 900, [0x4d5358, 0x7b8286, 0x24282b, 0x9aa09f], 'cube', 1.7], tide: ['Undertow', 1500, [0x12333f, 0x1f5a63, 0x0a1a24, 0x3f8a8a], 'band', 5], tiger: ['Tiger', 2400, [0xb0611a, 0x17120e, 0xb0611a, 0x17120e], 'band', 3.4],
-  rust: ['Bloodrust', 3600, [0x5e1712, 0x2a1210, 0x8a3318, 0x140c0b], 'blot', 3.6], gold: ['Gilded', 5000, [0xc8942c, 0xe0b650, 0x9c6d1c], 'blot', 7],
+  wood: ['Woodland', 500, [0x2f3a1e, 0x4a3a22, 0x59653a, 0x15170f], 'blot', 5.2], sand: ['Dune', 1250, [0xa08254, 0x7a5c36, 0xbfa678], 'blot', 6], snow: ['Whiteout', 2500, [0xc2c9cc, 0x8b969c, 0xd9dedf, 0x5b666d], 'blot', 5.4],
+  digi: ['Static', 4500, [0x4d5358, 0x7b8286, 0x24282b, 0x9aa09f], 'cube', 1.7], tide: ['Undertow', 7500, [0x12333f, 0x1f5a63, 0x0a1a24, 0x3f8a8a], 'band', 5], tiger: ['Tiger', 12000, [0xb0611a, 0x17120e, 0xb0611a, 0x17120e], 'band', 3.4],
+  rust: ['Bloodrust', 18000, [0x5e1712, 0x2a1210, 0x8a3318, 0x140c0b], 'blot', 3.6], gold: ['Gilded', 25000, [0xc8942c, 0xe0b650, 0x9c6d1c], 'blot', 7],
 };
 export const camoOf = (it) => it.cm && it.v !== 4 && CAMO[it.cm] ? it.cm : '';
 // Smooth noise in space, 0..1
