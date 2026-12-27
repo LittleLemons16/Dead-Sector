@@ -124,7 +124,7 @@ export const MESH_FS = HEAD + `
 in vec3 vW,vN,vL; in vec4 vC; flat in float vM; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN; uniform sampler2DArray uMatC,uMatN; uniform vec4 uTint;
 void main(){ vec3 N=normalize(vN),A=abs(N); vec3 c=vC.rgb; float g=vC.a; float lay=floor(vM), str=1.;
   if(lay<63.5){ vec2 u; vec3 T,B; vec3 P=vL; if(A.z>.6){ u=P.xy/160.; T=vec3(1,0,0); B=vec3(0,1,0); } else if(A.x>A.y){ u=vec2(P.y,P.z)/120.; T=vec3(0,1,0); B=vec3(0,0,1); } else { u=vec2(P.x,P.z)/120.; T=vec3(1,0,0); B=vec3(0,0,1); }
-    vec4 n=texture(uMatN,vec3(u,lay)); c*=texture(uMatC,vec3(u,lay)).rgb*2.; g*=n.z*1.6; vec2 t=n.xy*2.-1.; N=normalize(N+(T*t.x+B*t.y)*.9); }
+    bool gr=lay<3.5; if(gr) u=lay<.5?u:lay<1.5?u*1.07+.3:lay<2.5?u:u*.93+.6; /* pieces of the ground itself line up with it */ vec4 n=texture(uMatN,vec3(u,lay)); c*=texture(uMatC,vec3(u,lay)).rgb*(gr?1.:2.); g*=n.z*1.6; vec2 t=n.xy*2.-1.; N=normalize(N+(T*t.x+B*t.y)*.9); }
   if(A.z<.5) c*=mix(.42,1.,smoothstep(0.,34.,vW.z)); // walls darken towards the floor
   c*=uTint.rgb; oA=vec4(c,clamp(g,0.,1.)); oN=vec4(N.xy*.5+.5,clamp(vW.z/HMAX,0.,1.),1.); }`;
 

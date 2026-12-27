@@ -67,6 +67,8 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/game.js` | Soldiers, shooting, abilities, turrets, squad AI, drawing |
 | `src/horde.js` | Infected behaviour, bosses, damage |
 | `src/bench.js` | The upgrade screen for guns and armour |
+| `src/ground.js` | Weeds, leaves, paper, tracks, cracks, drains and rugs on every floor |
+| `src/life.js` | Crows, rats and things in the wind; only for looks |
 | `src/drowned.js` | The Reeler and the Dredger |
 | `src/mission.js` | Objectives, spawn pacing, endless waves, loot, rewards |
 | `src/contracts.js` | Contracts and the weekly event |

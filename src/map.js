@@ -5,6 +5,7 @@ import { PROPS, pine, own, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props
 import { RAYS } from './gl.js';
 import { PLACES } from './places.js';
 import { docks } from './docks.js';
+import { ground } from './ground.js';
 import { streets, pines, lab, house, roadTiles } from './zones.js';
 
 export const T = 40, C = 20;
@@ -199,7 +200,7 @@ export function makeMap(theme, seed, need = 5, wide = false, small = false, plac
     m.dress(); for (let i = 0; i < m.t.length; i++) if (m.t[i] === 4) m.t[i] = 0;
     // everything important must be reachable on foot
     const F = new Uint16Array(m.nC), W = (p) => [(p[0] + .5) * T, (p[1] + .5) * T]; m.start = W(st); m.exit = W(exit); m.hold = P && P.core && W(P.core); m.sites = sites.map(W); m.route = route.map(W); m.buildNav(); m.field(F, [[...m.start, 0]], null, 0); pockets(m, F); if ([m.exit, ...m.sites].some((p) => F[m.cell(...p)] === 65535)) continue;
-    m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.floorMesh(); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
+    m.dist0 = F; m.freeC = []; for (let c = 0; c < m.nC; c++) if (F[c] !== 65535) m.freeC.push(c); m.paint(); m.wallMesh(); m.floorMesh(); ground(m); m.groundMaps(); m.buildSegs(); m.mesh = m.stat; m.layers = [0, 1, 2, 3]; return m;
   }
   throw new Error('map');
 }
