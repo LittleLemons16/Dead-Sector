@@ -19,7 +19,8 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. Nightmare and up open at level 35 and are the only place Black Strongboxes drop. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.
-- Gun upgrades: every gun is found with up to three slots and a grade from 1 to 10. Pay credits to fit one of 11 upgrades in a slot and level it up as far as the grade allows. Any upgrade can be reset for half its price, so the slot can take another. Rare cores open a fourth slot, raise the grade to 12 or add damage. Spending on upgrades earns rewards.
+- Ammo has its own price for every gun: cheap for guns that fire fast, more for slow guns and for rarer ones.
+- Gun upgrades: every gun has four slots and a grade from 1 to 10. Pay credits to fit one of 11 upgrades in a slot and level it up as far as the grade allows. Any upgrade can be reset for half its price, so the slot can take another. Rare cores open a fifth slot, raise the grade to 12 or add damage. Spending on upgrades earns rewards.
 - Take a special effect out of one piece of armour and fit it to another.
 - Three contracts at a time, and a weekly event with its own rule.
 - No real-money purchases, no timers. Strongboxes open instantly.

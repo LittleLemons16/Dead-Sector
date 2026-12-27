@@ -8,7 +8,6 @@ const f1 = (v) => String(Math.round(v * 10) / 10), VN = ['Normal', 'Redline', 'B
 const pct = (v) => (v >= 10 ? Math.round(v) : v >= 1 ? f1(v) : v.toFixed(2)) + '%', shares = (w) => { const t = w.reduce((a, b) => a + b, 0); return w.map((v) => v / t * 100); };
 const show = (k, r, v, l) => v === 4 ? It.makePremium(k, l) : { t: 'gun', g: k, l, r, s: {}, fx: [], up: 0, ...(v ? { v } : {}) };
 
-const slotTxt = (r) => { const n = AUGR[r].n, L = [0, 1, 2, 3].filter((i) => n[i]); return L.length > 1 ? `${L[0] || 'None'} to ${L[L.length - 1]} upgrade slots` : `${L[0]} upgrade slots`; };
 // The kind that holds this rarity most often
 const bestBox = (r) => { const l = man().lvl, c = Object.entries(CRATES).filter(([k]) => k !== 'black').map(([, c]) => [c.n, shares(It.oddsAt(c.f, l))[r]]).sort((a, b) => b[1] - a[1])[0]; return `${c[0]}, ${pct(c[1])}`; };
 
@@ -25,7 +24,7 @@ export const Collect = {
       <div class="det" style="--c:${RAR[r].c}"><div class="hd"><div class="im"><img alt="" src="${this.pic(it)}"></div><div><h2>${v && !prem ? VN[v] + ' ' : ''}${name}</h2><div class="sub rr">${prem ? 'Premium' : RAR[r].n}${has ? ', found' : ''}</div></div>${Co.active() ? '' : '<button class="btn bone try" data-do="tryGun">Try it</button>'}</div><div class="in scr">
       ${prem ? '' : `<div class="seg vs">${VN.map((t, i) => `<button class="${i === v ? 'on' : ''}" data-do="gver:${i}">${this.gim(show(k, Math.max(r, LOW[i]), i, 1))}<span>${t}</span></button>`).join('')}</div><div class="rs">${RAR.map((x, i) => `<button class="${i === r ? 'on' : ''}" style="--c:${x.c}" data-do="grar:${i}" ${i < LOW[v] ? 'disabled' : ''}>${i < LOW[v] ? '' : this.gim(show(k, i, v, 1))}<b>${x.n}</b><span>${i < LOW[v] ? 'None' : fmt(It.dps(show(k, i, v, L)))}</span></button>`).join('')}</div>`}
       <div class="sr">${S('damage', fmt(It.dps(it)))}${S('per shot', fmt(a.dmg) + (pel > 1 ? ' x ' + pel : ''))}${S('shots/s', f1(a.rof * (g.burst || 1)))}${S('magazine', a.mag)}${S('reload', f1(a.rel) + 's')}${S('spare ammo', g.side ? 'Endless' : fmt(It.reserve(a)))}${S('critical', Math.round(a.crit * 100) + '%')}${S('pierces', a.pierce > 20 ? 'All' : a.pierce || 'None')}</div>
-      ${g.t ? `<div class="tr">${g.t}</div>` : ''}${v ? `<div class="tr"><b>${VAR[v].n}.</b> ${VAR[v].d}</div>` : ''}${prem ? `<div class="tr">${it.fx.map(([q]) => FX[q].n).join(' and ')} built in.</div>` : ''}<div class="tr">${prem ? 'Three slots, grade 10.' : `${slotTxt(r)}, grade ${AUGR[r].g.join(' to ')}.`}</div><div class="tr dim">${this.where(k, r, v)}</div></div></div></div></div>`;
+      ${g.t ? `<div class="tr">${g.t}</div>` : ''}${v ? `<div class="tr"><b>${VAR[v].n}.</b> ${VAR[v].d}</div>` : ''}${prem ? `<div class="tr">${it.fx.map(([q]) => FX[q].n).join(' and ')} built in.</div>` : ''}<div class="tr">${prem ? 'Four upgrade slots, grade 10.' : `Four upgrade slots, grade ${AUGR[r].g.join(' to ')}.`}</div><div class="tr dim">${this.where(k, r, v)}</div></div></div></div></div>`;
   },
   // To the firing range with the gun on show. The other versions, or your own guns, are one swap away
   tryGun() {
