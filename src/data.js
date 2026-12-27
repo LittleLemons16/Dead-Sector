@@ -182,7 +182,7 @@ export const ZED = {
   surgeon: { n: 'The Surgeon', hp: 21500, dmg: 24, spd: 116, r: 38, xp: 950, cr: 1500, w: 60, atk: 94, at: .9, boss: 1 },
   ironclad: { n: 'The Ironclad', hp: 25500, dmg: 30, spd: 46, r: 52, xp: 1500, cr: 2500, w: 400, atk: 108, at: 1.2, boss: 1 },
 };
-export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger' };
+export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger', camp: 'surgeon' };
 // Marked infected: an ordinary one with a trait, a coloured ring and better loot
 export const MARKS = {
   swift: { n: 'Swift', d: 'Runs half again as fast.', c: [.35, 1.5, 1.9], hp: 1.4, spd: 1.5 }, thick: { n: 'Thick', d: 'Takes three times as much to put down.', c: [1.8, 1.25, .35], hp: 3.2, spd: .94 },
@@ -208,7 +208,8 @@ export const TWISTS = {
 };
 export const DIFFS = [{ n: 'Normal', lv: 0, k: 1, pay: 1 }, { n: 'Hard', lv: 3, k: 1.35, pay: 1.15 }, { n: 'Nightmare', lv: 7, k: 1.8, pay: 1.35 }, { n: 'Extinction', lv: 9, k: 2.2, pay: 1.55 }, { n: 'Zero Hour', lv: 11, k: 2.8, pay: 1.8 }];
 export const CHAPTERS = [
-  { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.' },
+  { n: 'Ashgrove', theme: 'streets', d: 'The city block that went quiet first.' }, { n: 'Blackpine', theme: 'pines', d: 'The infection followed the logging road up.' }, { n: 'Site Seven', theme: 'lab', d: 'Where it started, eleven floors down.' }, { n: 'Saltmouth', theme: 'docks', d: 'The last ship out is tied up here.', home: 'yard' },
+  { n: 'Camp Mercy', theme: 'camp', d: 'The army hospital where the cure was meant to be made.', home: 'gate' },
 ];
 export const MISSIONS = [
   { id: 'm1', place: 'square', ch: 0, n: 'First Light', type: 'hold', lvl: 1, len: 45, brief: 'Ashgrove has been dark for eleven days. Get the relay generator running and keep it alive until the signal is out.' },
@@ -228,6 +229,11 @@ export const MISSIONS = [
   { id: 'm15', place: 'piers', ch: 3, n: 'Harbour Lights', type: 'escape', num: 4, lvl: 17, brief: 'The channel is black. Light the four beacons so the ship can steer out, then get back to the pickup.' },
   { id: 'm16', ch: 3, n: 'The Dredger', type: 'boss', boss: 'dredger', lvl: 18, brief: 'Something on the harbour floor has been eating boats since the first week. It has started climbing out.' },
   { id: 'm17', place: 'basin', ch: 3, n: 'The Undertow', type: 'boss', boss: 'undertow', lvl: 19, brief: 'The Dredger was running from something. It is under the whole harbour, it has a mouth the size of a house, and the ship cannot leave until it is dead.' },
+  { id: 'm18', place: 'gate', ch: 4, n: 'Landfall', type: 'rescue', num: 3, lvl: 20, brief: 'The ship made it across with the cure. Camp Mercy was meant to make more of it, but nobody met you at the gate. Three medics are still hiding inside. Bring them out.' },
+  { id: 'm19', place: 'quarantine', ch: 4, n: 'Bad Blood', type: 'nests', num: 4, lvl: 21, brief: 'The medics say it started in the isolation wards. Four growths, wired into the drips. Burn them all or the camp is lost.' },
+  { id: 'm20', place: 'theatre', ch: 4, n: 'The Surgeon', type: 'boss', boss: 'surgeon', lvl: 22, brief: 'Colonel Edith Vane operated for six days without sleep. On the seventh she started putting the dead back together. She has not stopped.' },
+  { id: 'm21', place: 'strip', ch: 4, n: 'Clear Skies', type: 'hold', lvl: 23, len: 65, brief: 'The medics have the cure working. Planes are waiting to carry it, but they need the airfield radio. Start it, and keep it on the air until they answer.' },
+  { id: 'm22', place: 'motor', ch: 4, n: 'Ironclad', type: 'boss', boss: 'ironclad', lvl: 24, brief: 'Something is shelling the runway from the tank yard. The crew never got out, and now they are part of the tank. Nothing lands until it is scrap.' },
 ];
 // How fast the infected walk at a level: slow at first, full speed from level 14
 export const PACE = (l) => Math.min(1, .74 + l * .019);

@@ -3,6 +3,7 @@
 import * as L from './landmarks.js';
 import { L_MET, L_FLAT, L_WALL2, L_WOOD } from './props.js';
 import { container } from './docks.js';
+import { mercy } from './mercy.js';
 
 const T = 40, { cos, sin, PI, hypot, floor, round, max, min, abs } = Math, TAU = PI * 2;
 // The way through, stop by stop. [x, y] is a place to visit, [x, y, 1] only turns the road. side: places off the way
@@ -189,6 +190,8 @@ export const PLACES = {
       m.paint = () => { shore(m, 'quay'); };
       m.dress = () => { const ring = (a, r) => [X + .5 + cos(a) * r * 1.140, Y + .5 + sin(a) * r]; for (const a of [-2.500, -.6, .5, 2.450]) L.cannon(m, ...ring(a, 26), a); for (const a of [.8, 2.350, 3.900, 5.500]) L.cannon(m, X + .5 + cos(a) * 8.500, Y + .5 + sin(a) * 8.500, a); for (let i = 0; i < 14; i++) { const a = -PI / 2 + .42 + i / 14 * (TAU - .7); const [x, y] = ring(a, i & 1 ? 26.600 : 20.600); m.put('lamp', round(x * 2), round(y * 2), 0, { c: i & 1 ? [1.45, .85, .36] : [.9, 1.15, 1.200] }); } for (const a of [0, PI / 2, PI, PI * 1.500]) { L.lamp(m, X + .5 + cos(a + .4) * 6.500, Y + .5 + sin(a + .4) * 6.500, 360, [1.45, .9, .42]); } for (const [x, y] of [[33, 40], [37.500, 47], [45, 29], [52, 33.500]]) m.put('sandbag', x * 2, round(y * 2), 0); m.put('fire', 58, 54, 0); m.put('fire', 82, 70, 0); m.put('fire', 58, 70, 0); const e = edgeOf(m); m.scatter('crate', 12, e); m.scatter('barrel', 9, e); m.scatter('net', 14, free(m), { jit: 1 }); m.scatter('steel', 5, e); m.scatter('reel', 5, e); m.scatter('sandbag', 5, free(m, 1)); m.scatter('rock', 6, e); K.rooms(m, { any: ['crate'], lamp: S.lamp, p: 1, thin: 1 }); };
     } },
+  // ================================================================ Camp Mercy
+  ...mercy({ course, each, blob, road, trail, build, wallsOf, free, edgeOf, room, lampsAt }),
   // ================================================================ where guns are tried out
   range: { theme: 'lab', n: 'Firing range', w: 34, h: 23, th: { mats: [1, 5, 5, 7, 9, 12, 13, 16, 9], H: 50, wallCol: 0x8d8a80, topCol: 0x55534d, amb: [.46, .44, .41], moon: [.16, .15, .13], fogC: [.5, .47, .4], fog: [.05, .003, .002, 0], wet: [0, 0, 0, 0], grade: [1.03, 1, .95], exp: 1.3 },
     make(m, K) {
@@ -203,4 +206,4 @@ function trailG(m, pts, r, g) { along(m, pts, (x, y) => each(m, floor(x - r), fl
 // Which places belong to a chapter, for the daily mission and the weekly event
 export const placesOf = (theme) => Object.keys(PLACES).filter((k) => PLACES[k].theme === theme && k !== 'range');
 // What a mission's place is called
-export const placeName = (c) => PLACES[c.place] ? PLACES[c.place].n : { streets: 'Ashgrove', pines: 'Blackpine', lab: 'Site Seven', docks: 'The Long Quay' }[c.theme || 'docks'];
+export const placeName = (c) => PLACES[c.place] ? PLACES[c.place].n : { streets: 'Ashgrove', pines: 'Blackpine', lab: 'Site Seven', docks: 'The Long Quay', camp: 'Camp Mercy' }[c.theme || 'docks'];

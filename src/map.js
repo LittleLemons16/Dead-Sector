@@ -5,6 +5,7 @@ import { PROPS, pine, own, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props
 import { RAYS } from './gl.js';
 import { PLACES } from './places.js';
 import { docks } from './docks.js';
+import { MERCYL } from './mercy.js';
 import { ground } from './ground.js';
 import { streets, pines, lab, house, roadTiles } from './zones.js';
 
@@ -19,6 +20,7 @@ export const THEMES = {
   pines: { name: 'Blackpine', mats: [4, 2, 7, 15, 12, 4, 13, 16, 16], H: 48, wallCol: 0x9a9aa0, topCol: 0x8c9099, amb: [.24, .28, .36], moon: [.22, .26, .35], fogC: [.6, .68, .8], fog: [.24, .010, .004, 0], wet: [0, 0, 0, 0], grade: [.88, .97, 1.13], exp: 1.2, snow: 1, goo: [.5, .8, .15] },
   lab: { name: 'Site Seven', mats: [5, 6, 17, 1, 14, 11, 13, 16, 9], H: 50, wallCol: 0x8d9896, topCol: 0x7d8488, amb: [.32, .37, .39], moon: [.12, .14, .145], fogC: [.35, .46, .42], fog: [.12, .004, .002, 0], wet: [.35, 0, 1.7, 2.2], grade: [.94, 1.03, .98], exp: 1.18, dust: 1, goo: [.35, .95, .25] },
   docks: { name: 'Saltmouth', mats: [1, 6, 7, 2, 10, 11, 13, 16, 9], H: 54, wallCol: 0x5a686c, topCol: 0x868c90, amb: [.39, .41, .41], moon: [.33, .36, .38], fogC: [.42, .54, .6], fog: [.18, .007, .004, 0], wet: [1, 1, 3.1, 8.4], grade: [.97, 1, 1.010], exp: 1.36, rain: .6, sea: 1, goo: [.45, .85, .3] },
+  camp: MERCYL,
 };
 
 export class GameMap {
@@ -67,10 +69,10 @@ export class GameMap {
     for (let y = 0; y < tH; y++) for (let x = 0; x < tw; x++) {
       if (t[y * tw + x] !== 1 || (this.skip && this.skip[y * tw + x])) continue; const k = y * tw + x, h = wh[k], x0 = x * T, y0 = y * T, x1 = x0 + T, y1 = y0 + T, cab = this.cab && this.cab[k];
       let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) if (!solid(x + a, y + b)) { near = true; break; } 
-      const dk = cab ? 1 : (rocky ? [1, .13, .04] : [1, .3, .1])[this.far(x, y)] || .02, top = shade(this.tc && this.tc[k] || th.topCol, dk); const side = cab ? 7 : this.wm && this.wm[k] || L_WALL, sc = this.wc && this.wc[k] || (cab ? 0x8a6a48 : W); m.style(side, .3);
+      const dk = cab ? 1 : (rocky ? [1, .13, .04] : [1, .3, .1])[this.far(x, y)] * (this.theme === 'camp' && this.tc && this.tc[k] && this.far(x, y) < 2 ? 2.4 : 1) || .02, top = shade(this.tc && this.tc[k] || th.topCol, dk); const side = cab ? 7 : this.wm && this.wm[k] || L_WALL, sc = this.wc && this.wc[k] || (cab ? 0x8a6a48 : W); m.style(side, .3);
       for (const [dx, dy, a, b] of [[1, 0, [x1, y0], [x1, y1]], [-1, 0, [x0, y1], [x0, y0]], [0, 1, [x1, y1], [x0, y1]], [0, -1, [x0, y0], [x1, y0]]]) { const nx = x + dx, ny = y + dy; let nh = 0; if (solid(nx, ny)) { if (nx < 0 || ny < 0 || nx >= tw || ny >= tH) continue; nh = wh[ny * tw + nx]; if (nh >= h) continue; } m.quad([a[0], a[1], nh], [b[0], b[1], nh], [b[0], b[1], h], [a[0], a[1], h], sc, [dx, dy, 0]); }
       if (rocky && !cab) { m.style(L_TOP, .3); const q = (i, j) => { let e = false; for (const [a, b] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]]) if (!solid(a, b) || (this.cab && this.cab[b * tw + a])) e = true; const n = rng(i * 7919 + j * 104729 + this.seed)(); return [i * T + (e ? 0 : (n - .5) * 10), j * T, e ? h : 48 + n * 18]; }; const A = q(x, y), B = q(x + 1, y), Cc = q(x + 1, y + 1), D = q(x, y + 1); m.tri(A, B, Cc, top); m.tri(A, Cc, D, top); }
-      else { m.style(cab ? 7 : L_TOP, .12); m.quad([x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h], cab ? 0x5c4a36 : top, [0, 0, 1]); const cp = cab ? 0x7a5c3c : this.theme === 'lab' ? 0x6d7a78 : 0x6b6660; m.style(L_FLAT, .15); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) m.box(x0 + 20 + dx * 17, y0 + 20 + dy * 17, h + 1.4, dx ? 6 : 40, dy ? 6 : 40, 3.4, shade(cp, .9 + r() * .16), .7); }
+      else { m.style(cab ? 7 : L_TOP, .12); m.quad([x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h], cab ? 0x5c4a36 : top, [0, 0, 1]); const cp = cab ? 0x7a5c3c : this.theme === 'camp' ? 0x837e5c : this.theme === 'lab' ? 0x6d7a78 : 0x6b6660; m.style(L_FLAT, .15); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) m.box(x0 + 20 + dx * 17, y0 + 20 + dy * 17, h + 1.4, dx ? 6 : 40, dy ? 6 : 40, 3.4, shade(cp, .9 + r() * .16), .7); }
       if (this.theme === 'streets' && near && r() < 0 && solid(x + 1, y) && solid(x, y + 1) && solid(x - 1, y) && solid(x, y - 1)) { m.style(L_MET, .4).box(x0 + 20, y0 + 20, h + 8, 30, 26, 16, 0x8d9195, 1.4); m.cyl([x0 + 20, y0 + 20, h + 16], [x0 + 20, y0 + 20, h + 17], 9, 9, 0x2b2f33, 14); }
     }
   }
@@ -163,8 +165,8 @@ function rooms(m, o) {
 }
 // A tree nobody can reach, standing in the solid ground beside the way
 const back = (m, x, y, dead) => pine(m.stat, m.tall, x * T, y * T, m.r, dead, !m.th.snow);
-const KIT = { house, rooms, tree, pine: back, T, C }, GEN = { streets: (m) => streets(m, KIT), pines: (m) => pines(m, KIT), lab: (m) => lab(m, KIT), docks: (m) => docks(m, KIT) };
-const SIZE = { streets: [66, 60], pines: [62, 58], lab: [60, 52], docks: [60, 60] }, SMALL = { streets: [66, 43], pines: [62, 40] };
+const KIT = { house, rooms, tree, pine: back, T, C }, GEN = { streets: (m) => streets(m, KIT), pines: (m) => pines(m, KIT), lab: (m) => lab(m, KIT), docks: (m) => docks(m, KIT), camp: (m) => PLACES.gate.make(m, KIT) };
+const SIZE = { streets: [66, 60], pines: [62, 58], lab: [60, 52], docks: [60, 60], camp: [72, 50] }, SMALL = { streets: [66, 43], pines: [62, 40] };
 
 // Build a whole map. need: how many objective sites; wide: the route must fit the rover; small: a shorter one, for the first missions.
 // Places no road leads to become solid, so nothing on the map looks open but is not

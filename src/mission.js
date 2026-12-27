@@ -27,6 +27,11 @@ const LINES = {
   m14: ['Three growths along the quay. The tide has been feeding them.', 'One gone. Watch the edge of the water.', 'All three. Back to the pickup.', 'The harbour floor just shifted. That was not the tide.'],
   m15: ['The pilot needs four beacons to find the channel. Light them.', 'One lit. Something is swimming under it.', 'The channel is lit end to end. Move.', 'Engines are warm. One thing left between us and open water.'],
   m17: ['Whatever is down there has the ship by the keel. Go and find it.', 'It let go of the ship and came up further along. Follow the marker.', 'It let go of the ship and came up further along. Follow the marker.', 'Last one. It has nowhere left to go. Finish it.'],
+  m18: ['We made the crossing, and nobody is waving. Three medics locked themselves in. Find them.', 'That is one. Keep them close, and watch any body that is lying too still.', 'That is all three. Walk them out.', 'They still have the lab notes. We can do this here.'],
+  m19: ['Four growths in the isolation block. They grew into the drip lines.', 'One down. The rest are pumping faster.', 'All four are gone. Get out of there.', 'Somebody was feeding those on purpose. Somebody with steady hands.'],
+  m20: ['Colonel Vane ran this hospital. She is still operating. Clear her wards and she will come to you.', 'There she is. When she rushes, let her hit a wall. Do not let her raise the dead.', '', 'She can rest now. The medics are setting up the lab.'],
+  m21: ['The first doses are ready. Start the radio and call the planes in.', 'You are on the air. Everything for miles can hear it.', 'Halfway. I have a pilot, he is asking for a clear runway.', 'Planes are turning toward you. Wait. Something just hit the runway.'],
+  m22: ['That was a tank shell. It came from the yard behind the airfield. Go and find it.', 'Steel in front, engine behind. Get around it, and hit it when it overheats.', '', 'The first plane is down, and it is loading. That is the cure going out, Lantern Team. You did that.'],
   m16: ['It has pulled down eleven boats. It is under the quay right now.', 'There. When it dives, watch the ground and keep moving. Hit it when it comes up.', '', 'It is sinking. Cast off, Lantern Team. We have a cure to deliver.'],
 };
 // Goals lie along the way, evenly spread, in the order you reach them. len: places left; i: which of n goals

@@ -153,8 +153,8 @@ export const scenes = () => Object.keys(S);
 // ---- a mission's map from the air
 // Colour of each ground material, seen from high up
 const GROUND = { 0: [70, 74, 78], 1: [124, 122, 116], 2: [104, 86, 66], 3: [72, 88, 50], 4: [190, 200, 212], 5: [150, 160, 158], 6: [92, 96, 102], 7: [112, 84, 58], 8: [128, 82, 66], 9: [120, 118, 112], 12: [112, 110, 110], 14: [150, 158, 158], 15: [128, 122, 112], 17: [112, 62, 54], 18: [130, 170, 190] };
-const LAND = { streets: [[70, 74, 78], [112, 110, 106], [104, 78, 54], [70, 82, 50]], pines: [[190, 200, 212], [104, 92, 78], [112, 84, 58], [150, 160, 172]], lab: [[132, 142, 140], [150, 158, 156], [92, 104, 100], [86, 92, 94]], docks: [[104, 108, 108], [120, 124, 122], [112, 84, 58], [104, 92, 72]] };
-const NIGHT = { streets: [138, 150, 178], pines: [128, 142, 172], lab: [134, 146, 144], docks: [134, 150, 170] };
+const LAND = { streets: [[70, 74, 78], [112, 110, 106], [104, 78, 54], [70, 82, 50]], pines: [[190, 200, 212], [104, 92, 78], [112, 84, 58], [150, 160, 172]], lab: [[132, 142, 140], [150, 158, 156], [92, 104, 100], [86, 92, 94]], docks: [[104, 108, 108], [120, 124, 122], [112, 84, 58], [104, 92, 72]], camp: [[72, 88, 50], [128, 122, 112], [112, 84, 58], [104, 86, 66]] };
+const NIGHT = { streets: [138, 150, 178], pines: [128, 142, 172], lab: [134, 146, 144], docks: [134, 150, 170], camp: [178, 160, 134] };
 let wk, wait = new Map(), chainP = Promise.resolve();
 function ask(c) {
   if (wk === undefined) try { wk = new Worker(new URL('./aerial.js', import.meta.url), { type: 'module' }); wk.onmessage = (e) => { const f = wait.get(e.data.key); wait.delete(e.data.key); if (f) f(e.data.bad ? null : e.data); }; wk.onerror = () => { wk = null; for (const f of wait.values()) f(0); wait.clear(); }; } catch (e) { wk = null; }
