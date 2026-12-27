@@ -1,5 +1,5 @@
 // Items, loot rolls, saving, and working out a soldier's final stats.
-import { GUNS, special, SPECW, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
+import { THREAT, GUNS, special, SPECW, FX, AFX, AUG, AUGA, AUGR, AUGPAY, AUGMORE, MAXSL, SLOTN, SLOTC, AMMOT, AMMOB, AMMOP, AMMOR, MAXGR, MAXCO, CORE, CORELVL, ARMOR, GSTAT, RAR, TREES, VAR, SETS, AMMO, GCLS, NADES, TURRETS, G, HG, CLASSES, CRATES, AMMOC, MISSIONS, xpFor, MAXLVL, PREMIUM, PREMLVL } from './data.js';
 import { pick, rand, weighted, clamp } from './util.js';
 
 const KEY = 'dead-sector-save-1';
@@ -17,7 +17,7 @@ export const augOk = (it, k) => { const q = augs(it)[k]; return !!q && (!q.ok ||
 // Now and then a gun is found with something already fitted
 function prefit(it) { for (let i = weighted([0, 1, 2, 3], (n) => AUGR[it.r].n[n]); i > 0; i--) if (Math.random() < .35) it.au.push([pick(augFree(it)), 1 + (Math.random() * Math.ceil(it.gr * .4) | 0), 0]); return it; }
 // Price of going to a level: it climbs with the level, the gun and how strong the upgrade is
-export const augCost = (it, k, lv) => Math.max(10, Math.round((25 + 7 * it.l) * (1 + it.r * .2) * augs(it)[k].k / 4 * Math.pow(lv, 1.4) / 5) * 5);
+export const augCost = (it, k, lv) => Math.max(10, Math.round((25 + 7 * it.l) * (1 + it.r * .2) * augs(it)[k].k / 3.2 * Math.pow(lv, 1.8) / 5) * 5);
 export const augVal = (it, k, lv) => Math.round(augs(it)[k].v(lv) * 100) / 100, augTxt = (it, k, lv) => augs(it)[k].d.replace('{v}', String(augVal(it, k, lv))), augNext = (it, i) => { const u = (it.au || [])[i]; return u && u[1] < it.gr ? augCost(it, u[0], u[1] + 1) : 0; };
 export function augFit(id, k) { const it = item(id); if (!it || !(it.au.length < it.sl) || !augFree(it).includes(k)) return null; const c = augCost(it, k, 1); if (save.cr < c) return null; it.au.push([k, 1, c]); return augSpent(c); }
 export function augUp(id, i) { const it = item(id), c = it && augNext(it, i); if (!c || save.cr < c) return null; const u = it.au[i]; u[1]++; if (u[2] >= 0) u[2] += c; return augSpent(c); }
@@ -153,7 +153,7 @@ export const GOALS = [
   ['mast', 'Mastery ranks', [3, 10, 25, 45], () => GCLS.reduce((n, c) => n + mastRank(c), 0)], ['up', 'Upgrade one item to', [3, 6, 10], () => save.bag.reduce((n, i) => Math.max(n, i.up || 0, ...(i.au || []).map((u) => u[1])), 0)], ['daily', 'Daily missions cleared', [1, 7, 30], () => save.st.daily], ['sup', 'Supply drops opened', [3, 15, 50, 150], () => save.st.sup || 0], ['civ', 'Survivors brought out', [3, 15, 45, 120], () => save.st.civ || 0],
 ].map(([id, n, at, f]) => ({ id, n, at, f }));
 // Credits and scrap only: gear comes from bosses
-const PAY = [{ cr: 650, sc: 20 }, { cr: 1600, sc: 50 }, { cr: 4000, sc: 120 }, { cr: 9000, sc: 260 }, { cr: 25000, sc: 600 }];
+const PAY = [{ cr: 400, sc: 20 }, { cr: 1000, sc: 50 }, { cr: 2500, sc: 120 }, { cr: 6000, sc: 260 }, { cr: 15000, sc: 600 }];
 // Short goals pay as well at their last step as long ones do
 export const goalAt = (g) => { const i = save.goal[g.id] || 0, v = g.f(), end = i >= g.at.length; return { i, v, end, need: g.at[Math.min(i, g.at.length - 1)], pay: PAY[clamp(i + 5 - Math.max(4, g.at.length), 0, 4)], ok: !end && v >= g.at[i] }; };
 export const goalsReady = () => GOALS.reduce((n, g) => { const v = g.f(); for (let i = save.goal[g.id] || 0; i < g.at.length && v >= g.at[i]; i++) n++; return n; }, 0);
@@ -190,3 +190,9 @@ export function soldierStats(m, extra = []) {
 }
 // The two abilities a soldier takes along, out of the four their class has.
 export const abOk = (a, S) => !a.sk || !!S[a.sk];
+// How strong a soldier is next to a plain one of the same level: [gun damage, how much they can take]
+export function mightRaw(m) {
+  const L = m.lvl, E = eqItems(m), S = soldierStats(m), k = (1 + (S.dmg || 0) / 100) * (1 + (S.rof || 0) / 100), own = (i) => i ? power(i) * k * (1 + ((S.mast || {})[GUNS[i.g].cls] || 0) / 100) : 0, plain = dps({ t: 'gun', g: 'vanguard', l: L, r: 0, up: 0, s: {}, fx: [], au: [] });
+  return [Math.max(own(E.a), own(E.b), own(E.side)) / plain, S.maxHp / S.dr / (190 * HG(L))];
+}
+export const threat = (m) => THREAT(mightRaw(m), m.lvl);

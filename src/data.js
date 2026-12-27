@@ -7,9 +7,15 @@ export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
 export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
 // Good gear and skills stack up faster than levels do, so the infected gain a little extra from level 11 on
 const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + late(l) * .036, BITE = (l) => 1 + late(l) * .036;
-// A won match is worth about MATCH(l) experience. Early levels take half a match, level 10 a whole one, level 20 a match and a half, level 35
-// two and a half, and it keeps growing
-const MATCH = (l) => 420 + 630 * l; export const xpFor = (l) => Math.round(MATCH(l) * (.4 + .06 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
+// A won match is worth about MATCH(l) experience. Early levels take
+// under one match, level 10 about one and a half, level 20 two and a half, level 35 four, and it keeps growing
+// The infected answer to how strong you are. m: your [gun damage, toughness] next to a plain soldier of your level. Only what is above
+// ordinary gear counts, and only part of it, so better gear always helps. Returns [their health, their damage]
+export const FAIR = [(l) => 1 + .075 * (l - 1), (l) => .85 + .0145 * l], CASH = .7; // CASH: share of what an infected is worth that is paid out
+export const THREAT = (m, l) => { const [o, a] = m.map((v, i) => Math.min(4, Math.max(1, v / FAIR[i](l)))), k = 1 + Math.min(.1, l * .005); return [o ** .4 * k, a ** .45 * o ** .1 * k]; };
+// Rare strongboxes: chance from an ordinary kill, and chance that one lies somewhere on the map
+export const BOXKILL = .0004, BOXMAP = .08;
+const MATCH = (l) => 420 + 630 * l; export const xpFor = (l) => Math.round(MATCH(l) * (.6 + .1 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
 
 // m: damage and health. With the bonuses and effects each one comes with, every step up is worth about a quarter more
 // w: how often it drops on Normal, out of 100

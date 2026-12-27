@@ -20,7 +20,7 @@ const JOBS = {
 export const conText = (j) => JOBS[j.t][2](j);
 function make(ban) {
   const K = Object.keys(JOBS).filter((k) => !ban.includes(k)); let v = Math.random() * K.reduce((a, k) => a + JOBS[k][0], 0), t = K[0]; for (const k of K) if ((v -= JOBS[k][0]) <= 0) { t = k; break; }
-  const j = { t, h: 0, ...JOBS[t][1]() }, l = top(); j.pay = { cr: Math.round((650 + l * 130) * j.d / 10) * 10, sc: Math.round((30 + l * 6) * j.d) }; return j;
+  const j = { t, h: 0, ...JOBS[t][1]() }, l = top(); j.pay = { cr: Math.round((400 + l * 85) * j.d / 10) * 10, sc: Math.round((30 + l * 6) * j.d) }; return j;
 }
 export function contracts() { const L = save.con = (Array.isArray(save.con) ? save.con : []).filter((j) => j && JOBS[j.t] && j.pay && (j.t !== 'kill' || ZED[j.k])); for (const { pay } of L) for (const [k, v] of [['field', 350], ['military', 1400]]) if (pay[k]) { pay.cr += v; delete pay[k]; } while (L.length < 3) L.push(make(L.map((j) => j.t))); return L; }
 export const conReady = () => contracts().filter((j) => j.h >= j.n).length;
