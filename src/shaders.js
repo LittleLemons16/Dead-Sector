@@ -198,6 +198,8 @@ void main(){ vec4 a=texture(uAl,vUv),n=texture(uNr,vUv),l=texture(uLi,vUv)*uInv;
   float m=max(dot(N,normalize(vec3(-.5,-.6,.62))),0.); vec3 am=uAmb*(.55+.45*N.z)+uMoon*m*(1.+3.*uFlash)+vec3(.55,.62,.8)*uFlash*m; 
   vec3 c=a.rgb*(am+l.rgb); vec3 lc=l.rgb/(max(l.r,max(l.g,l.b))+.02); c+=lc*l.a*.9+uMoon*a.a*a.a*.10*pow(max(dot(N,normalize(vec3(-.25,-.3,1.))),0.),24.);
   if(uFog.x>0.){ vec2 nd=vUv*2.-1.; vec2 P=uCam.xy+vec2(nd.x,-nd.y)/uCam.zw; float f=fbm(P*.0042+uFog.yz*uT)*.75+fbm(P*.011-uFog.yz*uT*1.7)*.4; f=smoothstep(.28,.95,f)*uFog.x; f*=1.-smoothstep(20.,70.,h)*.4; c=mix(c,uFogC*(uAmb*1.8+uMoon*.7+l.rgb*.62+uFlash*.5),f); }
+  // the ground never gets as bright as what stands on it, so nobody disappears on snow or under a lamp
+  float q=max(c.r,max(c.g,c.b)),lo=1.-smoothstep(2.,9.,h); if(q>.28&&lo>0.) c*=mix(1.,(.28+.35*(1.-exp((.28-q)/.35)))/q,lo);
   o=vec4(c,1.); }`;
 
 // ---------------------------------------------------------------- particles, tracers, numbers

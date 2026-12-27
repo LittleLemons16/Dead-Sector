@@ -1,5 +1,5 @@
 // Things that turn up during a mission: supply drops you have to fight for, and short power-ups.
-import { ZED, G, BOOSTS } from './data.js';
+import { ZED, G, BOOSTS, CHAIN } from './data.js';
 import { PROPS } from './props.js';
 import { Mesh } from './mesh.js';
 import { C } from './map.js';
@@ -12,7 +12,9 @@ export const Events = {
 
   // ---- power-ups
   boosted(k) { const b = this.bst[k]; return !!b && b.t > 0; },
-  dropBoost(x, y, k) { this.bstL = this.t; this.drop('boost', x, y, { b: k || pick(Object.keys(BOOSTS)) }); },
+  dropBoost(x, y, k) { this.bstL = this.t; this.drop('boost', x, y, { b: k || pick(Object.keys(BOOSTS).filter((q) => !BOOSTS[q].own)) }); },
+  // Killing many without a break makes you faster for a while
+  chained() { const n = this.combo - CHAIN[0]; if (n >= 0 && n % CHAIN[1] === 0 && !this.fun && !this.over && !this.p.down) this.boost('adren'); },
   boost(k) {
     const B = BOOSTS[k], p = this.p; this.say(B.n, 'big'); this.sfx('level', p, .5, 1.25); this.fx.add('ring', p.x, p.y, 10, 0, 0, 0, .5, 20, 190, ...B.c, .5, 1); this.fx.light(p.x, p.y, 40, 300, B.c.map((v) => v * .5), .4);
     if (k === 'cold') { this.fx.add('ring', p.x, p.y, 10, 0, 0, 0, .8, 40, 1100, ...B.c, .8, 1); this.sfx('rel0', p, 1, 1.8); for (const z of this.near(p.x, p.y, 560)) if (z.hp > 0 && z.rise <= .5) { z.frozen = Math.max(z.frozen, ZED[z.k].boss ? 1.6 : ZED[z.k].elite ? 3 : B.t); z.st = ZED[z.k].boss || z.st === 'chase' ? z.st : 'chase'; } return; }
@@ -45,7 +47,7 @@ export const Events = {
     const s = this.sup, O = this.r.objs; if (!s || s.st === 0 && s.z >= 1) return; const h = s.z * 96; O.push({ m: this.evMesh(s.st > 1 ? 'supplyO' : 'supply'), x: s.x, y: s.y, r: s.r + s.z * .5, s: 1, z: h, c: s.st === 3 ? [.45, .42, .4] : [1, 1, 1] }); if (s.st === 0) O.push({ m: this.evMesh('chute'), x: s.x + Math.sin(s.t * 3) * 4 * s.z, y: s.y - 6, r: s.r + s.z * .5, s: 1, z: h, c: [1, 1, 1] }); else if (s.st === 1 || s.t < 4) O.push({ m: this.evMesh('chuteF'), x: s.x - 34, y: s.y + 22, r: s.r, s: 1, z: 0, c: [1, 1, 1] });
   },
   markEvents(ad) {
-    const s = this.sup, t = this.t, p = this.p; for (const [k, z] of [['dmg', 66], ['iron', 58], ['ammo', 74]]) if (this.boosted(k) && !p.down) { const b = this.bst[k], q = b.t < 2.5 ? .5 + .5 * Math.sin(t * 16) : 1; ad('halo', p.x, p.y, 3, t, z, z, BOOSTS[k].c, .3 * q); }
+    const s = this.sup, t = this.t, p = this.p; for (const [k, z] of [['dmg', 66], ['iron', 58], ['ammo', 74], ['adren', 82]]) if (this.boosted(k) && !p.down) { const b = this.bst[k], q = b.t < 2.5 ? .5 + .5 * Math.sin(t * 16) : 1; ad('halo', p.x, p.y, 3, t, z, z, BOOSTS[k].c, .3 * q); }
     if (!s || s.st > 1) return; const w = 5 * Math.sin(t * 5); if (s.st === 0) { const k = 1 - s.z; ad('ring', s.x, s.y, 2, 0, 150 - 70 * k + w, 150 - 70 * k + w, [.4, 1, 1.7], .5); ad('dot', s.x, s.y, 1, 0, 70 * k, 70 * k, [0, 0, 0], .5 * k, 0); } else { ad('halo', s.x, s.y, 2, 0, 126 + w, 126 + w, [.35, .9, 1.5], .36); if (s.k > 0) ad('dot', s.x, s.y, 2, 0, 120 * s.k / OPEN, 120 * s.k / OPEN, [.12, .4, .7], .22); } ad('beam', s.x, s.y - 100, 60, -1.57, 240, 18, [.3, .9, 1.6], .22);
     const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy); if (d > 130 && !p.down) { const a = Math.atan2(dy, dx), q = 62 + 4 * Math.sin(t * 6); ad('arrow', p.x + Math.cos(a) * q, p.y + Math.sin(a) * q, 4, a, 15, 15, [.5, 1.1, 1.8], .75); }
   },
