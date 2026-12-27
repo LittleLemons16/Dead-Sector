@@ -68,7 +68,7 @@ export class Renderer {
   bindTex(unit, t, arr) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(arr ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, t); }
   use(name, un = {}) {
     const gl = this.gl, { p, u } = this.p[name]; gl.useProgram(p);
-    for (const k in un) { const l = u[k]; if (!l) continue; const v = un[k]; if (typeof v === 'number') (k === 'uId' || k === 'uSide' || k === 'uTaps' || SAMP.has(k)) ? gl.uniform1i(l, v) : gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); }
+    for (const k in un) { const l = u[k]; if (!l) continue; const v = un[k]; if (typeof v === 'number') (k === 'uId' || k === 'uSide' || k === 'uTaps' || k === 'uSS' || SAMP.has(k)) ? gl.uniform1i(l, v) : gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); }
     return u;
   }
   full() { const gl = this.gl; gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -114,23 +114,23 @@ export class Renderer {
   }
   // Draw a mesh from above into cell px,py (size s) of the atlas. ext = half width in world units.
   bake(mesh, layer, px, py, s, ext, grime = [.3, 1, 1, 0], cx = 0, cy = 0, shape = 0) {
-    const gl = this.gl, t = this.bakeTarget(s * 2), m = this.mesh(mesh);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, s * 2, s * 2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const gl = this.gl, q = this.quality ? 3 : 2, t = this.bakeTarget(s * q), m = this.mesh(mesh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, s * q, s * q); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.use('bake', { uView: [cx, cy, 1 / ext, 1 / ext], uSide: 0, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uLit: [px, py, s * 2 / (ext * 2) * .55, shape ? -1 : 0] }); this.full(); this.freeMesh(m);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aF[layer]); gl.viewport(px, py, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [px, py, s * q / (ext * 2), shape ? -1 : 0] }); this.full(); this.freeMesh(m);
   }
   // Draw a mesh from the side into a canvas; used for menu pictures.
   icon(mesh, w, h, cx, cz, halfW, grime = [0, 1, 0, 0], side = 1) {
-    const gl = this.gl, S2 = Math.max(w, h) * 2, t = this.bakeTarget(S2), m = this.mesh(mesh);
-    if (!this._ic || this._ic.s !== S2) { const a = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2 / 2, S2 / 2, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); if (this._ic) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); } this._ic = { s: S2, t: [a, n], f: this.fbo([a, n]) }; }
+    const gl = this.gl, q = Math.max(w, h) > 700 ? 2 : 3, S2 = Math.max(w, h) * q, t = this.bakeTarget(S2), m = this.mesh(mesh);
+    if (!this._ic || this._ic.s !== S2 / q) { const a = this.tex(S2 / q, S2 / q, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), n = this.tex(S2 / q, S2 / q, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST); if (this._ic) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); } this._ic = { s: S2 / q, t: [a, n], f: this.fbo([a, n]) }; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, S2, S2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const k = 1 / (halfW * Math.max(w, h) / w); this.use('bake', { uView: [cx, cz, k, k], uSide: side, uGrime: grime }); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this._ic.f); const s = S2 / 2; gl.viewport(0, 0, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uLit: [0, 0, s / 60, 1] }); this.full(); this.freeMesh(m);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._ic.f); const s = S2 / q; gl.viewport(0, 0, s, s); this.bindTex(0, t.a); this.bindTex(1, t.n); this.use('bdown', { uA: 0, uN: 1, uSS: q, uLit: [0, 0, S2 * k / 2, 1] }); this.full(); this.freeMesh(m);
     const px = new Uint8Array(w * h * 4); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels((s - w) / 2, (s - h) / 2, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c;
   }
   // Gives back the room a very large picture needed
-  dropIcon(S2) { const gl = this.gl, B = this._bt && this._bt[S2]; if (B) { gl.deleteTexture(B.a); gl.deleteTexture(B.n); gl.deleteFramebuffer(B.f); delete this._bt[S2]; if (this.bakeT === B) this.bakeT = null; } if (this._ic && this._ic.s === S2) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); this._ic = null; } }
+  dropIcon(s) { const S2 = s * (s > 700 ? 2 : 3), gl = this.gl, B = this._bt && this._bt[S2]; if (B) { gl.deleteTexture(B.a); gl.deleteTexture(B.n); gl.deleteFramebuffer(B.f); delete this._bt[S2]; if (this.bakeT === B) this.bakeT = null; } if (this._ic && this._ic.s === s) { for (const t of this._ic.t) gl.deleteTexture(t); gl.deleteFramebuffer(this._ic.f); this._ic = null; } }
   setParticleTexture(canvas) { const gl = this.gl, t = this.ptex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
 
   // ---- size

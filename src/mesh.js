@@ -9,7 +9,7 @@ export const M4 = {
   s: (x, y = x, z = x) => [x, 0, 0, 0, y, 0, 0, 0, z, 0, 0, 0],
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const CLOTH = 1, CAMO = 1.25, SKIN = 2, METAL = 3, PLAIN = 5;
+export const CLOTH = 1, CAMO = 1.25, HAIR = 1.4, WOOD = 1.7, SKIN = 2, METAL = 3, BARE = 3.3, PLAIN = 5; // METAL is painted or coated, BARE is polished steel
 
 const balls = {}, ball = (seg, st) => balls[seg] || (balls[seg] = Float64Array.from(Array.from({ length: (st + 1) * (seg + 1) }, (_, k) => { const u = k % (seg + 1) / seg * Math.PI * 2, v = (k / (seg + 1) | 0) / st * Math.PI, s = Math.sin(v); return [Math.cos(u) * s, Math.sin(u) * s, Math.cos(v)]; }).flat()));
 
@@ -59,6 +59,41 @@ export class Mesh {
     for (let i = 1; i < N - 1; i++) for (const [y, s] of [[y0, -1], [y1, 1]]) this.tri([pts[0][0], y, pts[0][1]], [pts[i][0], y, pts[i][1]], [pts[i + 1][0], y, pts[i + 1][1]], col, ...Array(3).fill([0, s, 0]));
     return this;
   }
+  // Extruded side profile with chamfered edges, any outline: points in x,z, thickness along y
+  slab(pts, y0, y1, col, bv = .3) {
+    const N = pts.length; let area = 0; for (let i = 0; i < N; i++) { const [a, b] = pts[i], [c, d] = pts[(i + 1) % N]; area += a * d - c * b; } if (area < 0) pts = pts.slice().reverse(); bv = Math.min(bv, (y1 - y0) * .45);
+    const nr = pts.map(([a, b], i) => { const [c, d] = pts[(i + 1) % N], l = Math.hypot(c - a, d - b) || 1; return [(d - b) / l, -(c - a) / l]; }), ins = pts.map(([a, b], i) => { const p = nr[(i + N - 1) % N], q = nr[i], k = bv / Math.max(.45, 1 + p[0] * q[0] + p[1] * q[1]); return [a - (p[0] + q[0]) * k, b - (p[1] + q[1]) * k]; });
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N, [a, b] = pts[i], [c, d] = pts[j], [e, f] = ins[i], [g, h] = ins[j], n = nr[i], r = .707; this.quad([a, y0 + bv, b], [c, y0 + bv, d], [c, y1 - bv, d], [a, y1 - bv, b], col, [n[0], 0, n[1]]); this.quad([a, y1 - bv, b], [c, y1 - bv, d], [g, y1, h], [e, y1, f], col, [n[0] * r, r, n[1] * r]); this.quad([a, y0 + bv, b], [c, y0 + bv, d], [g, y0, h], [e, y0, f], col, [n[0] * r, -r, n[1] * r]); }
+    const id = ins.map((_, i) => i), X = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); let guard = 200; const T = []; // clip ears off the outline
+    while (id.length > 3 && guard--) { let ok = false; for (let i = 0; i < id.length; i++) { const a = ins[id[(i + id.length - 1) % id.length]], b = ins[id[i]], c = ins[id[(i + 1) % id.length]]; if (X(a, b, c) <= 1e-6) continue; if (id.some((k) => { const p = ins[k]; return p !== a && p !== b && p !== c && X(a, b, p) > 1e-9 && X(b, c, p) > 1e-9 && X(c, a, p) > 1e-9; })) continue; T.push([a, b, c]); id.splice(i, 1); ok = true; break; } if (!ok) break; } if (id.length >= 3) for (let i = 1; i < id.length - 1; i++) T.push([ins[id[0]], ins[id[i]], ins[id[i + 1]]]);
+    for (const t of T) for (const [y, s] of [[y0, -1], [y1, 1]]) this.tri(...t.map(([a, b]) => [a, y, b]), col, ...Array(3).fill([0, s, 0])); return this;
+  }
+  // Smooth skin over a grid of points: P[j][i], rings j, i goes around. C gives a colour per point, or one for all
+  skin(P, C) {
+    const J = P.length, n = P[0].length, one = typeof C === 'number', N = P.map((r, j) => r.map((p, i) => { const a = P[Math.max(0, j - 1)][i], b = P[Math.min(J - 1, j + 1)][i], c = r[(i + n - 1) % n], d = r[(i + 1) % n]; return cross(sub(d, c), sub(b, a)); }));
+    for (let j = 0; j < J; j++) if (!N[j].some((v) => v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > 1e-9)) { const q = P[j][0], o = P[j ? j - 1 : 1][0], c = P[j ? j - 1 : 1].reduce((s, v) => [s[0] + v[0] / n, s[1] + v[1] / n, s[2] + v[2] / n], [0, 0, 0]); void o; const d = sub(q, c); for (let i = 0; i < n; i++) N[j][i] = d; } // the closed ends
+    const put = (j, i) => this.vert(P[j][i], N[j][i], one ? C : C[j][i]);
+    for (let j = 0; j < J - 1; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n; put(j, i); put(j, k); put(j + 1, k); put(j, i); put(j + 1, k); put(j + 1, i); } return this;
+  }
+  // A limb: a smooth tube through points, each [x, y, z, half width, half height]. o.fn(t, a, p) returns [push out, colour] for folds, torn ends and paint
+  sweep(pts, col, o = {}) {
+    const seg = o.seg || 10, st = o.sub || 4, K = pts.length, R = [], cr = (i, u, q) => { const a = pts[Math.max(0, i - 1)][q], b = pts[i][q], c = pts[i + 1][q], d = pts[Math.min(K - 1, i + 2)][q]; return q > 2 || o.sharp ? b + (c - b) * (u * u * (3 - 2 * u)) : .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
+    for (const p of pts) if (p[4] === undefined) p[4] = p[3]; for (let i = 0; i < K - 1; i++) for (let s = 0; s < st; s++) R.push([0, 1, 2, 3, 4].map((q) => cr(i, s / st, q))); R.push(pts[K - 1].slice()); const M = R.length, P = [], C = o.fn ? [] : col; let up = o.up || [0, 0, 1];
+    for (let j = 0; j < M; j++) {
+      const c = R[j], d = norm(sub(R[Math.min(M - 1, j + 1)], R[Math.max(0, j - 1)])); let u = norm(cross(up, d)); if (Math.abs(up[0] * d[0] + up[1] * d[1] + up[2] * d[2]) > .985) u = o.side || [0, 1, 0]; const w = cross(d, u), ring = [], cs = []; if (!o.up && !o.fix) up = w;
+      for (let i = 0; i < seg; i++) { const a = i / seg * 6.28318, ca = Math.cos(a), sa = Math.sin(a), p = [c[0] + u[0] * ca * c[3] + w[0] * sa * c[4], c[1] + u[1] * ca * c[3] + w[1] * sa * c[4], c[2] + u[2] * ca * c[3] + w[2] * sa * c[4]]; if (o.fn) { const [h = 0, k = col, l = 0] = o.fn(j / (M - 1), a, p) || []; const g = 1 + h; for (let q = 0; q < 3; q++) p[q] = c[q] + (p[q] - c[q]) * g + d[q] * l; cs.push(k); } ring.push(p); } P.push(ring); if (o.fn) C.push(cs);
+    }
+    for (const [e, on] of [[0, o.cap0 !== 0], [M - 1, o.cap1 !== 0]]) { if (!on) continue; const c = R[e], d = norm(sub(R[e], R[e ? e - 1 : 1])), r = Math.min(c[3], c[4]), src = P[e ? P.length - 1 : 0], cl = o.fn ? C[e ? C.length - 1 : 0] : 0, add = [[.72, .62], [0, .92]].map(([k, l]) => src.map((p) => p.map((v, q) => c[q] + (v - c[q]) * k + d[q] * r * l * (o.blunt === undefined ? 1 : o.blunt)))); if (e) { P.push(...add); if (o.fn) C.push(cl, cl); } else { P.unshift(add[1], add[0]); if (o.fn) C.unshift(cl, cl); } }
+    return this.skin(P, C);
+  }
+  // A sculpted ball. bumps: [direction x, y, z, height, sharpness, colour, how much colour]; o.fn(d, r) can push further
+  blob(x, y, z, rx, ry, rz, col, bumps = [], o = {}) {
+    const seg = o.seg || 20, st = o.st || (seg * .7 | 0), P = [], C = [], B = bumps.map((b) => { const l = Math.hypot(b[0], b[1], b[2]); return [b[0] / l, b[1] / l, b[2] / l, b[3], b[4], b[5], b[6] === undefined ? 1 : b[6]]; }), c0 = [col >> 16 & 255, col >> 8 & 255, col & 255];
+    for (let j = 0; j <= st; j++) { const v = j / st * Math.PI, sv = Math.sin(v), cv = -Math.cos(v), ring = [], cs = []; for (let i = 0; i < seg; i++) { const u = i / seg * 6.28318, d = [Math.cos(u) * sv, Math.sin(u) * sv, cv]; let r = 1, a = c0[0], b = c0[1], c = c0[2]; for (const q of B) { const e = Math.exp((d[0] * q[0] + d[1] * q[1] + d[2] * q[2] - 1) * q[4]); if (e < .004) continue; r += q[3] * e; if (q[5] !== undefined) { const k = Math.min(1, e * q[6]); a += ((q[5] >> 16 & 255) - a) * k; b += ((q[5] >> 8 & 255) - b) * k; c += ((q[5] & 255) - c) * k; } } if (o.fn) { const g = o.fn(d, r); r = g[0]; if (g[1]) { a *= g[1]; b *= g[1]; c *= g[1]; } } ring.push([x + d[0] * rx * r, y + d[1] * ry * r, z + d[2] * rz * r]); cs.push(Math.min(255, a) << 16 | Math.min(255, b) << 8 | Math.min(255, c)); } P.push(ring); C.push(cs); }
+    return this.skin(P, C);
+  }
+  // Copy a finished mesh in at the current place
+  put(o) { const v = o.v, m = this.m, V = this.v; for (let i = 0; i < v.length; i += 9) { const x = v[i], y = v[i + 1], z = v[i + 2], a = v[i + 3], b = v[i + 4], c = v[i + 5], p = m[0] * a + m[3] * b + m[6] * c, q = m[1] * a + m[4] * b + m[7] * c, r = m[2] * a + m[5] * b + m[8] * c, l = Math.sqrt(p * p + q * q + r * r) || 1; V.push(m[0] * x + m[3] * y + m[6] * z + m[9], m[1] * x + m[4] * y + m[7] * z + m[10], m[2] * x + m[5] * y + m[8] * z + m[11], p / l, q / l, r / l, v[i + 6], v[i + 7], v[i + 8]); } return this; }
   add(o) { for (let i = 0; i < o.v.length; i += 9) { const s = [this.gloss, this.mat]; this.gloss = o.v[i + 7]; this.mat = o.v[i + 8]; this.vert([o.v[i], o.v[i + 1], o.v[i + 2]], [o.v[i + 3], o.v[i + 4], o.v[i + 5]], o.v[i + 6]); [this.gloss, this.mat] = s; } return this; }
   // Sort triangles into square map chunks so off-screen ones can be skipped.
   chunk(size, w, h) {
@@ -72,3 +107,6 @@ export class Mesh {
   }
 }
 export const shade = (c, k) => (Math.min(255, (c >> 16 & 255) * k) << 16) | (Math.min(255, (c >> 8 & 255) * k) << 8) | Math.min(255, (c & 255) * k);
+export const mixc = (a, b, k) => { const f = (s) => Math.round((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * k); return f(16) << 16 | f(8) << 8 | f(0); };
+// Same input, same number: 0 to 1
+export const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
