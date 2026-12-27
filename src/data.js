@@ -67,7 +67,7 @@ export const FX = {
   burst: { n: 'Popper', d: 'Hits have a {v}% chance to burst in a small blast', v: 14, c: '#ffb870' },
   pull: { n: 'Drag Line', d: 'Hits have a {v}% chance to pull nearby infected together', v: 22, c: '#a8b8ff' },
 };
-// Gun upgrades. A gun is found with 0 to 3 slots and a grade, 1 to 10. Each slot takes one upgrade, and the grade is how far it can be levelled.
+// Gun upgrades. Everything found has four slots and a grade, 1 to 10. Each slot takes one upgrade, and the grade is how far it can be levelled.
 // v: the bonus at a level. k: how dear it is, 4 for the strongest. ok: which guns can take it
 export const AUG = {
   dmg: { n: 'Hard Hitter', d: '+{v}% damage', v: (l) => 6 * l, k: 4 },
@@ -82,10 +82,24 @@ export const AUG = {
   light: { n: 'Light Frame', d: 'Slows you down {v}% less', v: (l) => l < 6 ? 10 * l : 25 + 5 * l, k: 2, ok: (g) => g.slow > 0 },
   ap: { n: 'Breaker Rounds', d: '+{v}% damage to Brutes, shields and bosses', v: (l) => 5 * l, k: 1 },
 };
-// What a found gun of each rarity comes with. n: chances of 0, 1, 2 or 3 tries at having something fitted already. g: lowest and highest grade
+// Armour upgrades. on: the pieces that can take it; without it, all can. hp and arm make the piece itself better, the rest helps the soldier
+export const AUGA = {
+  hp: { n: 'Thick Padding', d: '+{v}% health from this piece', v: (l) => 6 * l, k: 2 },
+  arm: { n: 'Hard Plates', d: '+{v}% armour from this piece', v: (l) => 6 * l, k: 2 },
+  regen: { n: 'Slow Mend', d: 'Heals {v}% of your health a second', v: (l) => 3 * l / 100, k: 2 },
+  dmg: { n: 'Steady Hands', d: '+{v}% gun damage', v: (l) => .6 * l, k: 2, on: ['helmet', 'vest', 'gloves'] },
+  crit: { n: 'Keen Eye', d: '+{v}% critical chance', v: (l) => .4 * l, k: 2, on: ['helmet', 'gloves'] },
+  spd: { n: 'Light Step', d: '+{v}% move speed', v: (l) => .5 * l, k: 2, on: ['pants', 'boots'] },
+  rel: { n: 'Quick Pouch', d: '+{v}% reload speed', v: (l) => l, k: 1, on: ['vest', 'gloves'] },
+  cd: { n: 'Fast Charge', d: '+{v}% ability recharge', v: (l) => .8 * l, k: 1, on: ['helmet', 'vest', 'boots'] },
+  nade: { n: 'Bomb Belt', d: '+{v}% grenade damage', v: (l) => 2 * l, k: 1, on: ['vest', 'pants', 'boots'] },
+  tur: { n: 'Turret Link', d: '+{v}% turret damage', v: (l) => 2 * l, k: 1, on: ['helmet', 'pants'] },
+  luck: { n: 'Scavenger', d: '+{v}% better strongbox chance', v: (l) => 1.2 * l, k: 1, on: ['gloves', 'pants', 'boots'] },
+};
+// What a found item of each rarity comes with. n: chances of 0, 1, 2 or 3 tries at having something fitted already. g: lowest and highest grade
 export const AUGR = [{ n: [15, 60, 25, 0], g: [1, 4] }, { n: [0, 60, 40, 0], g: [2, 5] }, { n: [0, 30, 55, 15], g: [3, 7] }, { n: [0, 0, 60, 40], g: [5, 9] }, { n: [0, 0, 30, 70], g: [7, 10] }, { n: [0, 0, 0, 100], g: [9, 10] }];
-export const SLOTN = 4, SLOTC = 5, MAXSL = 5, MAXGR = 12, MAXCO = 10, CORELVL = 35, CORE = { sc: 2500, cr: 60000 }; // slots every gun has, cores for the last one, most slots, grade and core boosts; making a core
-// Rewards for credits spent on gun upgrades, one soldier at a time. [spent in all, what it gives]
+export const SLOTN = 4, SLOTC = 5, MAXSL = 5, MAXGR = 12, MAXCO = 10, CORELVL = 20, CORE = { sc: 2500, cr: 60000 }; // slots everything has, cores for the last one, most slots, grade and core boosts; making a core
+// Rewards for credits spent on upgrades, one soldier at a time. [spent in all, what it gives]
 export const AUGPAY = [[1000, { sc: 60 }], [3500, { am: 2 }], [9000, { sp: 1 }], [20000, { core: 1 }], [40000, { am: 3, sc: 250 }], [75000, { core: 1 }], [130000, { sp: 1 }], [210000, { core: 2 }], [330000, { am: 5, sc: 1200 }], [500000, { core: 2, sp: 1 }], [750000, { core: 3 }], [1100000, { core: 3, sp: 2 }]], AUGMORE = 400000; // after the last one: a core for every so many more
 export const AFX = { // armour effects (Epic and better)
   thorns: { n: 'Barbed Plate', d: 'Infected that hit you take {v}% of your gun damage', v: 220 }, wind: { n: 'Second Wind', d: 'Once per mission, get back up by yourself with {v}% health', v: 45 }, shock: { n: 'Dead Man Coil', d: 'Being hit has a {v}% chance to shock everything near you', v: 22 }, haste: { n: 'Hot Boots', d: 'Kills give +{v}% speed for 2 seconds', v: 14 },
@@ -236,4 +250,4 @@ export const BOOSTS = {
   dmg: { n: 'Double damage', t: 12, c: [2, .45, .25] }, ammo: { n: 'Endless ammo', t: 11, c: [1.8, 1.25, .35] }, iron: { n: 'Iron skin', t: 11, c: [1.1, 1.3, 1.5] }, cold: { n: 'Deep freeze', t: 5, c: [.45, 1.2, 1.9] },
   adren: { n: 'Adrenaline', t: 7, c: [2, .8, .3], own: 1 }, // not a thing to pick up: it comes from killing many in a row
 };
-export const TIPS = ['Ammo is cheap for guns that fire fast. Slow guns and rare guns cost more to feed.', 'Kill 25 without a break and adrenaline makes you move, shoot and reload faster.', 'Open a gun in the Collection and tap Try it to shoot it at the range for free.', 'Play with friends: Friends on the Deploy page makes a room for up to four.', 'Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Credits upgrade guns. Scrap upgrades armour and, later on, makes cores.', 'A gun with three slots and a high grade is worth keeping, even if it looks weak at first.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Tap your equipped gun in Loadout to buy more ammo. Sidearms never run out.', 'Special rounds use the ammo you already have. Pick them in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.', 'A Reeler winds up before it throws. Step sideways and the hook misses. If it lands, shoot the Reeler to get free.', 'Survivors follow you. Clear the road first, then bring them through.', 'A survivor who is down can still be helped up. Stand next to them.', 'While the Choir is warded it cannot move. Take the cantors one by one.', 'Sniper rounds that kill keep going. Line them up.'];
+export const TIPS = ['Ammo is cheap for guns that fire fast. Slow guns and rare guns cost more to feed.', 'Kill 25 without a break and adrenaline makes you move, shoot and reload faster.', 'Open a gun in the Collection and tap Try it to shoot it at the range for free.', 'Play with friends: Friends on the Deploy page makes a room for up to four.', 'Gunfire wakes the infected. A Hushed gun does not.', 'Weak walls have yellow stripes on top. Shoot them to make a door. The horde does the same.', 'Shoot the Screamer first. Everything it calls is faster.', 'Riot infected block shots from the front. Get around them, or use a blast.', 'Stalkers hide in the dark. Keep the light on them and they slow down.', 'Red barrels chain. So do tightly packed infected.', 'Some of the horde goes around. Check behind you.', 'A squadmate can pick you up. You can pick them up too.', 'Credits upgrade guns and armour. Save your scrap: from level 20 it makes cores.', 'A gun with a high grade is worth keeping, even if it looks weak at first.', 'Wear 3 or 5 pieces of one armour set for its bonuses.', 'Kills with one kind of gun make you better with all guns of that kind.', 'Tap your equipped gun in Loadout to buy more ammo. Sidearms never run out.', 'Special rounds use the ammo you already have. Pick them in Loadout.', 'You carry two abilities. Skills unlock two more to choose from.', 'Supply drops land in blue smoke. Stand by the crate until it opens.', 'Brutes and marked infected can drop a power-up. Grab it before it fades.', 'A Reeler winds up before it throws. Step sideways and the hook misses. If it lands, shoot the Reeler to get free.', 'Survivors follow you. Clear the road first, then bring them through.', 'A survivor who is down can still be helped up. Stand next to them.', 'While the Choir is warded it cannot move. Take the cantors one by one.', 'Sniper rounds that kill keep going. Line them up.'];
