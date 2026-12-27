@@ -37,7 +37,7 @@ export class GameMap {
   canPut(cx, cy, w, h, pad = 0) { for (let j = cy - pad; j < cy + h + pad; j++) for (let i = cx - pad; i < cx + w + pad; i++) { if (i < 1 || j < 1 || i >= this.cw - 1 || j >= this.ch - 1) return false; if (this.f[j * this.cw + i]) return false; const t = (j >> 1) * this.tw + (i >> 1); if (this.t[t] || this.res[t]) return false; } return true; }
   // Paint, planks and litter that people walk over: moved out of the wall mesh so it can be drawn beneath them
   floorMesh() {
-    const v = this.stat.v, w = this.under.v; let o = 0; for (let i = 0; i < v.length; i += 27) { const z = Math.max(v[i + 2], v[i + 11], v[i + 20]), low = z < 3.5 || (z < 9 && !(this.f[this.cell((v[i] + v[i + 9] + v[i + 18]) / 3, (v[i + 1] + v[i + 10] + v[i + 19]) / 3)] & MOVE)); if (low) for (let q = 0; q < 27; q++) w.push(v[i + q]); else { for (let q = 0; q < 27; q++) v[o + q] = v[i + q]; o += 27; } } v.length = o;
+    const v = this.stat.v, U = this.under; let o = 0; for (let i = 0; i < v.length; i += 27) { const z = Math.max(v[i + 2], v[i + 11], v[i + 20]), low = z < 3.5 || (z < 9 && !(this.f[this.cell((v[i] + v[i + 9] + v[i + 18]) / 3, (v[i + 1] + v[i + 10] + v[i + 19]) / 3)] & MOVE)); if (low) { const w = U.room(27); for (let q = 0; q < 27; q++) w[U.n++] = v[i + q]; } else { for (let q = 0; q < 27; q++) v[o + q] = v[i + q]; o += 27; } } this.stat.n = o;
   }
   put(kind, cx, cy, rot = 0, o = {}, pad = 0) {
     const P = PROPS[kind], w = rot & 1 ? P.h : P.w, h = rot & 1 ? P.w : P.h; if (!o.force && !this.canPut(cx, cy, w, h, pad)) return null;
