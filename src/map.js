@@ -1,7 +1,7 @@
 // Map generation, collision, line of sight, light occlusion and the flow fields the horde follows.
 import { rng, clamp, TAU, dist2 } from './util.js';
 import { Mesh, M4, shade } from './mesh.js';
-import { PROPS, pine, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props.js';
+import { PROPS, pine, own, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props.js';
 import { RAYS } from './gl.js';
 import { PLACES } from './places.js';
 import { docks } from './docks.js';
@@ -44,7 +44,7 @@ export class GameMap {
     const x = (cx + w / 2) * C, y = (cy + h / 2) * C, a = rot * Math.PI / 2 + (o.jit ? (this.r() - .5) * o.jit : 0), id = this.things.length;
     if (!P.dec) for (let j = cy; j < cy + h; j++) for (let i = cx; i < cx + w; i++) { this.f[j * this.cw + i] = MOVE | (P.wall ? WALL | SHOT : P.hi ? WALL | SHOT : P.soft ? 0 : SHOT | LOW); if (P.hp) this.own[j * this.cw + i] = id; }
     const th = { id, kind, x, y, a, cx, cy, w, h, hp: P.hp || 0, max: P.hp || 0, dead: false, boom: P.boom, r: Math.max(w, h) * C / 2 };
-    if (P.dyn) { th.o = o; this.things.push(th); } else { const M = P.dec ? this.under : this.stat; M.push(M4.t(x, y, 0), M4.rz(a)); P.f(M, this.r, this.th.snow ? o : { ...o, bare: 1 }); M.pop().pop(); }
+    if (P.dyn) { th.o = o; this.things.push(th); } else { const M = P.dec ? this.under : this.stat; M.push(M4.t(x, y, 0), M4.rz(a)); P.f(M, own(this.r, kind, o, x, y), this.th.snow ? o : { ...o, bare: 1 }); M.pop().pop(); }
     if (P.lo) this.lows.push({ x, y, hw: w * C / 2 - 3, hh: h * C / 2 - 3, id: P.dyn ? id : -1 });
     if (P.fire) { this.fires.push({ x, y, s: 1 }); this.lights.push({ x, y, z: 26, r: 330, c: [1.5, .72, .25], fl: 'fire' }); }
     if (P.glow) this.lights.push({ x, y, z: 30, r: 150, c: [.22, .85, .38], fl: 'soft', id, ns: 1 });

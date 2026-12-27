@@ -1,5 +1,6 @@
 // Saltmouth: a container port at night. Quay, warehouses, a canal with bridges, and a moored ship you can walk onto.
-import { M4, shade } from './mesh.js';
+import { M4, shade, hash } from './mesh.js';
+import { tube, tile, cloth, turn as lathe } from './forms.js';
 import { PROPS, L_WALL, L_TOP, L_MET, L_WALL2, L_FLAT } from './props.js';
 
 const PAINT = [0x7d3426, 0x2f5a6b, 0x5b6b40, 0xa27a34, 0x7b7f80, 0x3a4a63, 0x8a4a26];
@@ -7,7 +8,11 @@ const PAINT = [0x7d3426, 0x2f5a6b, 0x5b6b40, 0xa27a34, 0x7b7f80, 0x3a4a63, 0x8a4
 export function container(m, r, x, y, T, H, v, col) {
   const L = 5 * T - 4, W = T - 3, c = shade(col, r.range(.86, 1.12)), d = shade(c, .62), e = r.chance(.5) ? 1 : -1; m.push(M4.t(x, y, 0), M4.rz(v ? Math.PI / 2 : 0)); m.style(L_WALL, .34).box(0, 0, H / 2 + 1, L - 4, W - 3, H - 3, c, 0); m.style(L_WALL, .3).box(0, 0, H - 1, L - 8, W - 8, 1.6, shade(c, 1.08), 0);
   m.style(L_MET, .4); for (const s of [-1, 1]) { m.box(0, s * (W / 2 - 1.6), H - .6, L, 3.4, 3.4, d, .4); m.box(0, s * (W / 2 - 1.2), 2.4, L, 3, 4.6, d, .4); m.box(s * (L / 2 - 1.6), 0, H - .6, 3.4, W, 3.4, d, .4); for (const q of [-1, 1]) { m.box(s * (L / 2 - 2), q * (W / 2 - 2), H / 2, 4.6, 4.6, H, d, .4); m.box(s * (L / 2 - 3), q * (W / 2 - 3), H + 1.4, 6.4, 6, 2, 0x34383b, .4); } }
-  for (const q of [-9, -3, 3, 9]) m.cyl([e * (L / 2 + .4), q, 3], [e * (L / 2 + .4), q, H - 3], .9, .9, 0xa7aaa6, 5); m.style(L_FLAT, .15); const k = r.int(0, 3); if (k === 0) m.box(r.range(-40, 40), 0, H + .1, 34, 9, .5, 0xc9c6b8, 0); else if (k === 1) for (const q of [-4, 4]) m.box(-e * 60, q, H + .1, 40, 3, .5, 0xc9c6b8, 0); if (r.chance(.45)) m.ell(r.range(-70, 70), r.range(-7, 7), H - .2, r.range(8, 20), r.range(5, 9), .7, 0x4a2a1a, 9); m.pop().pop();
+  // the doors: two leaves with locking bars, handles and hinges, and pockets for the forklift below
+  const X = e * (L / 2 + .6); for (const q of [-1, 1]) { m.style(L_MET, .4).box(X - e * .8, q * (W / 4 - 1), H / 2, 1.6, W / 2 - 4, H - 8, shade(c, .92), .3); for (const b of [3, 10]) { tube(m, [[X + e * .8, q * b, 3], [X + e * .8, q * b, H - 3]], .8, 0xa7aaa6, 5); m.box(X + e * 1.2, q * (b + 1.6), H * .42, 1, 5, 1.6, 0x8d9195, .2); for (const z of [6, H - 7]) m.box(X + e * .6, q * b, z, 1.8, 3, 2.4, d, .2); } for (const z of [8, H / 2, H - 9]) m.box(X, q * (W / 2 - 3.4), z, 2, 3, 3.4, d, .2); for (const u of [-24, 24]) m.style(L_FLAT, .05).box(u, q * (W / 2 + .4), 2.6, 15, .5, 3.2, 0x0c0e0f, 0); }
+  m.style(L_FLAT, .15); const k = r.int(0, 3); if (k === 0) { const u = r.range(-40, 40); tile(m, u, 0, H + .3, 34, 9, 0xc9c6b8); tile(m, u - 4, 1.4, H + .4, 22, 2, d); tile(m, u - 7, -2, H + .4, 16, 1.4, d); } else if (k === 1) for (const q of [-4, 4]) tile(m, -e * 60, q, H + .3, 40, 3, 0xc9c6b8);
+  if (r.chance(.45)) { const x0 = r.range(-70, 70), y0 = r.range(-7, 7), a = r.range(8, 20), b = r.range(5, 9), s = x0 * 3 + y; m.style(L_FLAT, .04); for (const [g, col, z] of [[1, 0x7a4a30, .3], [.62, 0x57301e, .4], [.3, 0x3a2016, .5]]) cloth(m, 15, 1, (u, v) => { const t = u * 6.28318, q = v * g * (.72 + hash(s + Math.round(u * 15) % 15 + g * 9) * .6); return [x0 + Math.cos(t) * a * q, y0 + Math.sin(t) * b * q, H + z]; }, col); }
+  for (const s of [-1, 1]) for (const q of [-1, 1]) m.style(L_FLAT, .1).box(s * (L / 2 - 3), q * (W / 2 - 3), H + 2.45, 2.8, 1.8, .2, 0x0b0c0d, 0); m.pop().pop();
 }
 
 export function docks(m, { house, rooms, T, C }) {
@@ -62,7 +67,7 @@ export function docks(m, { house, rooms, T, C }) {
     M.style(L_FLAT, .1); for (let x = 3; x < tw - 3; x += 2) for (const y of [S - 9.2]) { const k = m.ti(X(x), Y(y | 0)); if (!m.t[k] && !m.g[k]) line((X(x) + .5) * T, wy(y * T), 34, 3, 0x6a5a2a); }
     // boats, buoys and the sea beyond
     const boat = (x, y, a, o) => { M.push(M4.t(wx(x * T), wy(y * T), 0), M4.rz(a)); PROPS.boat.f(M, r, o); M.pop().pop(); }; boat(I + 1.5, top + 3.4, Math.PI / 2 + r.range(-.1, .1), { c: 0x2f5a6b }); boat(I + 4.4, top + r.range(9, 12), -Math.PI / 2 + r.range(-.2, .2), { c: 0x7d3426, up: r.chance(.5) }); if (A + L + 5 < tw - 1) boat(A + L + 5, S + 1.6, r.range(-.1, .1), { c: 0x5b6b40, big: 1 }); boat(r.int(8, 40), Q + 11.7, r.range(-.5, .5), { c: 0xa27a34 });
-    for (const [x, y] of [[A + L + 3, Q + 8], [A - 2, Q + 11], [I + 3, S + .9]]) { const bx = wx(x * T), by = wy(y * T); M.style(L_MET, .4).cyl([bx, by, 0], [bx, by, 7], 12, 10, 0x9c2f1c, 16); M.cyl([bx, by, 7], [bx, by, 26], 5, 2, 0x9c2f1c, 10); M.style(L_FLAT, 0).ell(bx, by, 28, 3, 3, 3, 0xff5030, 8); m.lights.push({ x: bx, y: by, z: 30, r: 210, c: [1.4, .16, .08], fl: 'pulse' }); }
+    for (const [x, y] of [[A + L + 3, Q + 8], [A - 2, Q + 11], [I + 3, S + .9]]) { const bx = wx(x * T), by = wy(y * T); M.push(M4.t(bx, by, 0)); M.style(L_MET, .4); lathe(M, [[0, 11], [2, 12.6, 0xd8d2c2], [5, 12.6, 0x9c2f1c], [8, 11], [9, 6], [24, 2.6], [26, 2.6]], 0x9c2f1c, 18); for (let q = 0; q < 4; q++) { const t = q * 1.5708; tube(M, [[Math.cos(t) * 10, Math.sin(t) * 10, 8], [Math.cos(t) * 3.4, Math.sin(t) * 3.4, 25]], .7, 0x5a1c12, 4); } M.style(L_FLAT, 0).ell(0, 0, 28, 3, 3, 3.4, 0xff5030, 10); M.pop(); m.lights.push({ x: bx, y: by, z: 30, r: 210, c: [1.4, .16, .08], fl: 'pulse' }); }
   };
 }
 void L_TOP;
