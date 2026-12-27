@@ -30,6 +30,7 @@ const TRACK = (p) => (t, a, c) => near(abs(a - H), .9, .06) || near(abs(a - H), 
 const HOODIE = (p) => (t, a, c) => near(t, .06, .06) ? [shade(c, .7), .04] : a > PI * 1.3 && a < PI * 1.7 && t > .2 && t < .42 ? [shade(c, .8), .03] : 0;
 
 export function zombie(type, v, mode, t) {
+  v %= ZTYPES[type].variants || 1;
   if (mode === 'dead') return corpse(type, v, t);
   const m = new Mesh(), w = t * PI * 2, atk = mode === 'atk', A = atk ? sin(t * PI) : 0, sw = atk ? 0 : sin(w), bob = atk ? 0 : abs(cos(w)) * 1.2;
   FOE[type](m, { v, w, atk, A, sw, bob, t, type }); return m;
