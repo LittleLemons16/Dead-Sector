@@ -6,7 +6,8 @@ export const MAXLVL = 100;
 export const G = (l) => Math.pow(1.10, l - 1);      // guns and infected health
 export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infected damage
 // Good gear and skills stack up faster than levels do, so the infected gain extra health from level 7 on and extra bite from level 11 on
-const late = (l) => Math.min(35, Math.max(0, l - 10)); export const TOUGH = (l) => 1 + Math.min(40, Math.max(0, l - 6)) * .052 + Math.max(0, l - 46) * .01, BITE = (l) => 1 + late(l) * .036;
+const late = (l) => Math.min(35, Math.max(0, l - 10)); export const HARDY = (l) => 1 + .55 * Math.min(1, Math.max(0, (l - 2) / 8)), FIERCE = (l) => 1 + .55 * Math.min(1, Math.max(0, (l - 2) / 9)); // ordinary infected only: extra health and extra bite, all of it from level 11 on
+export const TOUGH = (l) => 1 + Math.min(40, Math.max(0, l - 6)) * .052 + Math.max(0, l - 46) * .01, BITE = (l) => 1 + late(l) * .036;
 // A won match is worth about MATCH(l) experience. Early levels take
 // under one match, level 10 about one and a half, level 20 two and a half, level 35 four, and it keeps growing
 // The infected answer to how strong you are. m: your [gun damage, toughness] next to a plain soldier of your level. Only what is above

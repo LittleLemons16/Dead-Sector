@@ -92,13 +92,13 @@ for (const id in N) {
 export const VAR = [null, { n: 'Redline', d: 'Tuned past its limits. +14% damage and +10% fire rate. Its shots are red.', dmg: 1.14, rof: 1.1, mag: 1, c: '#e2352a' }, { n: 'Black', d: 'The best there is. +65% damage, +10% fire rate, +20% magazine, +5% critical chance and one more effect. It shoots white light through black smoke.', da: 'The best there is. +35% health and armour, and one more effect.', dmg: 1.65, rof: 1.1, mag: 1.2, crit: .05, arm: 1.35, c: '#b9bdc4' }, { n: 'Last Light', d: 'Only found on Extinction and Zero Hour. +30% damage, +8% fire rate, +20% magazine and one more effect. Its shots flash green, like the last second of a sunset.', dmg: 1.3, rof: 1.08, mag: 1.2, crit: .05, c: '#f2ead2' }, { n: 'Premium', d: 'Built to order. +25% damage, +10% fire rate and +25% magazine. It levels up with the soldier who carries it.', dmg: 1.25, rof: 1.1, mag: 1.25, crit: .05, c: '#e3b34c' }];
 // Guns only the shop sells, for credits. k: damage times this, so the dearer ones are the stronger ones, fx: built-in effects, s: which stats it comes with, always near the top of their range
 export const PREMLVL = 35, PREMIUM = {
-  mortal: { n: 'Widowmaker', c: 2000000, k: 1.22, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
-  razorback: { n: 'Hornet Queen', c: 2500000, k: 0.81, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
-  redoubt: { n: 'Kingsguard', c: 3000000, k: 0.89, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
-  overpass: { n: 'Long Goodbye', c: 3500000, k: 1.24, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
-  quadjack: { n: 'Four Winds', c: 4000000, k: 1.62, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
-  warhorse: { n: 'Iron Choir', c: 5000000, k: 1.36, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
-  popcorn: { n: 'New Year', c: 6000000, k: 1.18, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
+  mortal: { n: 'Widowmaker', c: 2000000, k: 1.30, fx: ['exec', 'boom'], s: ['dmg', 'crit', 'critd'] },
+  razorback: { n: 'Hornet Queen', c: 2500000, k: 0.96, fx: ['venom', 'frenzy'], s: ['dmg', 'rof', 'mag'] },
+  redoubt: { n: 'Kingsguard', c: 3000000, k: 1.06, fx: ['chain', 'shred'], s: ['dmg', 'crit', 'rel'] },
+  overpass: { n: 'Long Goodbye', c: 3500000, k: 1.35, fx: ['rico', 'boom'], s: ['dmg', 'critd', 'pierce'] },
+  quadjack: { n: 'Four Winds', c: 4000000, k: 1.65, fx: ['frost', 'ram'], s: ['dmg', 'rel', 'mag'] },
+  warhorse: { n: 'Iron Choir', c: 5000000, k: 1.70, fx: ['leech', 'lucky'], s: ['dmg', 'mag', 'acc'] },
+  popcorn: { n: 'New Year', c: 6000000, k: 0.89, fx: ['burn', 'twin'], s: ['dmg', 'rof', 'mag'] },
   coilgun: { n: 'Skyline', c: 7500000, k: 1.35, fx: ['chain', 'echo'], s: ['dmg', 'crit', 'pierce'] },
 };
 
