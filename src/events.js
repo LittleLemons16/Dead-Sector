@@ -8,7 +8,7 @@ import { TAU, clamp, rand, pick, dist2, rng } from './util.js';
 
 const FALL = 2.3, INBOUND = 4.6, OPEN = 3.4, STAY = 55;
 export const Events = {
-  newEvents() { this.civ = []; this.bst = {}; this.bstL = -99; this.sup = null; this.supN = 0; this.supT = this.cfg.type === 'endless' || this.cfg.attract ? 1e9 : rand(50, 72); },
+  newEvents() { this.civ = []; this.bst = {}; this.bstL = -99; this.sup = null; this.supN = 0; this.supT = /endless|rush/.test(this.cfg.type) || this.cfg.attract ? 1e9 : rand(50, 72); },
 
   // ---- power-ups
   boosted(k) { const b = this.bst[k]; return !!b && b.t > 0; },
@@ -33,7 +33,7 @@ export const Events = {
     if (near && s.st < 2 && Math.random() < dt * 9) this.fx.add('smoke' + (Math.random() * 2 | 0), s.x + rand(-6, 6) + 26, s.y + rand(-6, 6) - 16, 16, rand(4, 30), rand(-60, -26), 34, rand(1.2, 2.2), 12, 62, .2, .45, .75, .3, 0, 1, 1);
     if (s.st === 0) { s.z = clamp((INBOUND - s.t) / FALL, 0, 1); if (s.t >= INBOUND) { s.st = 1; s.t = 0; s.z = 0; this.sfx('boom2', s, 1, .7); this.shake(clamp(8 - Math.hypot(s.x - this.cam.x, s.y - this.cam.y) / 90, 0, 7)); this.fx.dust(s.x, s.y, 12); for (const z of this.near(s.x, s.y, 60)) this.hit(z, 260 * G(this.lvl), { a: p, kind: 'blast', dx: 0, dy: 0 }); this.noise(s.x, s.y, 760); this.pack(4 + (this.lvl / 8 | 0)); this.later(2.5, () => !this.over && this.pack(4 + (this.lvl / 8 | 0), { k: this.lvl > 1 ? 'runner' : undefined })); } }
     else if (s.st === 1) { const on = !!this.by(s.x, s.y, 60); s.k = clamp(s.k + (on ? dt : -dt * .4), 0, OPEN); if (on && dist2(p.x, p.y, s.x, s.y) < 60 * 60) this.use = { x: s.x, y: s.y, k: s.k / OPEN, l: 'Opening the supply drop' }; if (s.k >= OPEN) this.openSupply(s); else if (s.t > STAY && !on) { s.st = 3; s.t = 0; s.lamp.off = true; this.sfx('smash', s, .9); this.fx.dust(s.x, s.y, 8); this.say('They got to the supply drop first', 'bad'); } }
-    else if (s.t > 3 && s.st > 1 && !s.fin) { s.fin = 1; this.supT = this.cfg.type === 'endless' || this.supN > 1 ? 1e9 : rand(80, 115); } /* one more in a long mission */ else if (s.fin && (this.supT -= dt) <= 0) { this.sup = null; this.supT = 0; }
+    else if (s.t > 3 && s.st > 1 && !s.fin) { s.fin = 1; this.supT = /endless|rush/.test(this.cfg.type) || this.supN > 1 ? 1e9 : rand(80, 115); } /* one more in a long mission */ else if (s.fin && (this.supT -= dt) <= 0) { this.sup = null; this.supT = 0; }
   },
   openSupply(s) {
     s.st = 2; s.t = 0; s.lamp.c = [.3, .36, .42]; s.lamp.r = 170; save.st.sup = (save.st.sup || 0) + 1; this.conAdd('sup'); this.sfx('equip', s, 1, .6); this.sfx('good', s, .7); this.fx.add('ring', s.x, s.y, 10, 0, 0, 0, .5, 20, 170, .4, 1, 1.7, .8, 1);

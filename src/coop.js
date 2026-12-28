@@ -5,7 +5,7 @@ import * as Link from './link.js';
 import { ZED, CLASSES, NADES, TURRETS, wavePay } from './data.js';
 import { save, man, eqItems, soldierStats, gunStats } from './items.js';
 import { TAU, clamp, damp, rng, lerp, angDiff, turnTo, dist2 } from './util.js';
-const { Room, send, fast } = Link, P = Game.prototype, VER = 10, KN = ['bullet', 'blast', 'fire', 'poison', 'shock', 'cold', 'self'], KZ = Object.keys(ZED), HOLD = .11;
+const { Room, send, fast } = Link, P = Game.prototype, VER = 11, KN = ['bullet', 'blast', 'fire', 'poison', 'shock', 'cold', 'self'], KZ = Object.keys(ZED), HOLD = .11;
 const r2 = (v) => Math.round(v * 100) / 100, r0 = (v) => Math.round(v), at = (g, pid) => g.actors.find((a) => a.pid === pid);
 const pack = (o) => { const q = {}; for (const k in o) { const v = o[k]; if (v === undefined || v === null || typeof v === 'function' || k === 'sent' || k === 'tgt') continue; q[k] = typeof v === 'number' ? r2(v) : Array.isArray(v) ? v.map((x) => typeof x === 'number' ? r2(x) : x) : v; } return q; };
 // ---------------------------------------------------------------- the room
@@ -41,7 +41,7 @@ export const launch = (cfg) => { if (Co.app.going) return; const seed = 1 + (Mat
 function begin(cfg, seed) { off(); const g = Co.app.g; Co.on = true; Co.seed = seed; Co.last = performance.now(); Co.held = false; Co.box = []; g.co = Room.role; Object.assign(g, BOTH, Room.role === 'host' ? HOST : GUEST); g.netInit(); const a = Co.app; a.ui.close && a.ui.close(); document.querySelector('#hq').hidden = true; document.querySelector('#title').hidden = true; return a.start(cfg).then(() => { if (Room.role === 'guest') send(0, ['loaded']); }); }
 // Take everything co-op back out of the game
 export function off() { const g = Co.app && Co.app.g; if (!g || !g.co) return; for (const k of new Set([...Object.keys(BOTH), ...Object.keys(HOST), ...Object.keys(GUEST)])) delete g[k]; g.co = null; for (const k of FXN) delete g.fx[k]; Co.on = false; Co.need = null; if (g.actors) g.actors = g.actors.filter((a) => !a.net); }
-export const quit = () => { if (Room.role === 'guest') send(0, ['bye']); else if (Room.role === 'host' && Co.on && !Co.app.g.over) send(null, ['over', false, 'The host left the mission']); };
+export const quit = () => { if (Room.role === 'guest') send(0, ['bye']); else if (Room.role === 'host' && Co.on && !Co.app.g.over) send(null, ['over', false, 'The host left the mission', 1]); };
 export const close = () => { quit(); off(); Link.leave(); };
 const FXN = ['blood', 'pool', 'gibs', 'dust', 'sparks', 'chips', 'add'];
 
@@ -107,7 +107,7 @@ const HOST = {
   sfx(n, o, v, r, g) { P.sfx.call(this, n, o, v, r, g); if (this.pub && !this.quiet && this.out.length < 60) this.out.push(['sfx', n, r0(o.x), r0(o.y), r2(v === undefined ? 1 : v), r2(r || 1), g || 0]); },
   update(dt) {
     this.stop = 0; if (Co.need && (Co.need.size && performance.now() < Co.until)) { Co.held = true; return; } if (Co.held) { Co.held = false; } Co.need = null; P.update.call(this, dt); this.stop = 0; this.scan();
-    for (const e of this.ev) if (!e.sent) { e.sent = 1; if (e.k === 'wave' || e.k === 'phase' || e.k === 'perk' || e.k === 'clear') this.out.push(['ev', e]); } this.nt -= dt; if (this.nt > 0) return; this.nt = 1 / 15; const nw = []; for (const z of this.zeds) if (!z.sent) { z.sent = 1; nw.push([z.id, KZ.indexOf(z.k), z.v, r2(z.s), r0(z.max), r2(z.r), z.mk || 0, r2(z.dmg), r0(z.x), r0(z.y), z.cantor ? 1 : 0, z.base ? z.base.id : 0]); } if (nw.length) send(null, ['new', nw]); if (this.out.length) { for (let i = 0; i < this.out.length; i += 60) send(null, ['ev+', this.out.slice(i, i + 60)]); this.out = []; }
+    for (const e of this.ev) if (!e.sent) { e.sent = 1; if (e.k === 'wave' || e.k === 'rush' || e.k === 'phase' || e.k === 'perk' || e.k === 'clear') this.out.push(['ev', e]); } this.nt -= dt; if (this.nt > 0) return; this.nt = 1 / 15; const nw = []; for (const z of this.zeds) if (!z.sent) { z.sent = 1; nw.push([z.id, KZ.indexOf(z.k), z.v, r2(z.s), r0(z.max), r2(z.r), z.mk || 0, r2(z.dmg), r0(z.x), r0(z.y), z.cantor ? 1 : 0, z.base ? z.base.id : 0]); } if (nw.length) send(null, ['new', nw]); if (this.out.length) { for (let i = 0; i < this.out.length; i += 60) send(null, ['ev+', this.out.slice(i, i + 60)]); this.out = []; }
     for (const a of this.actors) if (a.net && a.dl) { const d = a.dl; if (Math.abs(d[0]) + Math.abs(d[1]) > .5 || Math.abs(d[2]) + Math.abs(d[3]) > 4 || d[4]) { send(a.pid, ['push', ...d.map(r2)]); a.dl = null; } }
     fast(null, this.snap()); if ((this.pt = (this.pt || 0) - 1) <= 0) { for (const a of this.actors) if (away(a, 30)) Link.kick(a.pid); if (this.p.down) this.coDown(); this.pt = 3; this.share(); }
   },
@@ -182,7 +182,7 @@ const GUEST = {
   },
   netMsg(pid, m) {
     if (m[0] === 'ev+') { for (const e of m[1]) this.netEv(e); return; } if (m[0] === 'new') { for (const q of m[1]) { const k = KZ[q[1]]; if (!k || this.ids.has(q[0])) continue; const z = P.spawn.call(this, k, q[8], q[9], { set: { id: q[0], v: q[2], s: q[3], max: q[4], hp: q[4], r: q[5], mk: q[6] || undefined, dmg: q[7], x: q[8], y: q[9], cantor: q[10] ? 1 : undefined, base: q[11] ? this.ids.get(q[11]) || { hp: 1 } : undefined } }); if (!q[6]) z.mk = undefined; this.ids.set(z.id, z); } return; }
-    if (m[0] === 'hurt') { if (!this.over) P.hurt.call(this, this.p, m[1], m[2], m[3], m[4]); } else if (m[0] === 'push') { const p = this.p; if (!p.down) { p.x += clamp(m[1], -80, 80); p.y += clamp(m[2], -80, 80); p.vx += m[3]; p.vy += m[4]; if (m[5]) p.slowT = m[5]; this.m.collide(p, p.r); } } else if (m[0] === 'up') { if (this.p.down) P.up.call(this, this.p, m[1]); } else if (m[0] === 'cast') this.recast(m); else if (m[0] === 'over') { if (!this.over) P.finish.call(this, m[1], m[2]); } else if (m[0] === 'gone') { const a = at(this, m[1]); if (a && a.net) { this.actors.splice(this.actors.indexOf(a), 1); this.tur = this.tur.filter((t) => t.a !== a); this.say(a.n + ' left', 'bad'); } } else if (m[0] === 'st') this.netState(m[1]);
+    if (m[0] === 'hurt') { if (!this.over) P.hurt.call(this, this.p, m[1], m[2], m[3], m[4]); } else if (m[0] === 'push') { const p = this.p; if (!p.down) { p.x += clamp(m[1], -80, 80); p.y += clamp(m[2], -80, 80); p.vx += m[3]; p.vy += m[4]; if (m[5]) p.slowT = m[5]; this.m.collide(p, p.r); } } else if (m[0] === 'up') { if (this.p.down) P.up.call(this, this.p, m[1]); } else if (m[0] === 'cast') this.recast(m); else if (m[0] === 'over') { if (!this.over) { P.finish.call(this, m[1], m[2]); if (m[3]) this.over.safe = 1; } } else if (m[0] === 'gone') { const a = at(this, m[1]); if (a && a.net) { this.actors.splice(this.actors.indexOf(a), 1); this.tur = this.tur.filter((t) => t.a !== a); this.say(a.n + ' left', 'bad'); } } else if (m[0] === 'st') this.netState(m[1]);
   },
   netEv(e) {
     const p = this.p; switch (e[0]) {
@@ -192,7 +192,7 @@ const GUEST = {
       case 'drop': this.nd = 1; P.drop.call(this, e[1], e[2], e[3], e[4] || undefined); this.nd = 0; return; case 'spoils': this.nd = 1; P.spoils.call(this, e[1], e[2]); this.nd = 0; return;
       case 'turx': { const t = this.tur.find((q) => q.a.pid === e[1] && dist2(q.x, q.y, e[2], e[3]) < 900); if (t) t.hp = 0; return; }
       case 'smash': { const t = this.m.things[e[1]]; if (t && !t.dead) { this.m.smash(t); this.dirtyAO = 1; this.fx.chips(t.x, t.y, [.5, .38, .24], 16); this.fx.dust(t.x, t.y, 6, [.5, .45, .38], 1.3); P.sfx.call(this, 'smash', t, .8); } return; }
-      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += wavePay(v.n - 1); } if (v.k === 'clear') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); } this.ev.push(v); }
+      case 'ev': { const v = e[1]; if (v.k === 'phase') return P.onPhase.call(this, { k: '' }, v.ph); if (v.k === 'wave') { this.wave = v.n; if (v.n > 1) this.haul.cr += wavePay(v.n - 1); } if (v.k === 'clear') { p.nades = Math.min(p.nadeM + 2, p.nades + 1); this.mile(this.wave); } if (v.k === 'rush') this.bossIn(v.b); this.ev.push(v); }
     }
   },
   netState(S) {

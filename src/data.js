@@ -243,7 +243,7 @@ export const MISSIONS = [
 ];
 // How fast the infected walk at a level: slow at first, full speed from level 14
 export const PACE = (l) => Math.min(1, .74 + l * .019);
-export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' } };
+export const TYPES = { hold: { n: 'Hold out', d: 'Protect the generator' }, nests: { n: 'Purge', d: 'Destroy the nests' }, escort: { n: 'Escort', d: 'Keep the rover alive' }, escape: { n: 'Escape', d: 'Power up and get out' }, rescue: { n: 'Rescue', d: 'Bring them out alive' }, boss: { n: 'Boss', d: 'Kill it' }, endless: { n: 'Endless', d: 'Survive the waves' }, rush: { n: 'Boss rush', d: 'Kill them all' } };
 // A won mission on Normal pays about 500 + 480 credits per level. Shop prices are set against that
 export const AMMOC = [60, 70]; // price of a full load of ammo: a fixed part, and a part for each soldier level. Times the numbers below
 export const AMMOT = [.8, .9, 1, 1.15, 1.35, 1.6], AMMOB = 1.15, AMMOP = 1.6; // by rarity, more for Black guns, and Premium guns
@@ -269,6 +269,10 @@ export const NIGHTLVL = 35; // the soldier level Nightmare and harder open at
 // The first difficulty with Black Strongboxes in the draw. The first clear of a mission there, and on each harder one, always has one
 export const BLACKD = 2;
 // Endless mode: choose one between waves
+// Boss rush: the order, and the strongbox you leave with after beating this many
+export const RUSH = ['foreman', 'antler', 'choir', 'dredger', 'undertow', 'surgeon', 'ironclad'], RUSHBOX = [[1, 'steel'], [3, 'titanium'], [5, 'molybdenum'], [7, 'iridium']];
+// Endless: staying after wave 10, 20, 30... adds this share to the credits you carry at the next one, and its boss drops at least this box (wave 20 first)
+export const MILE = .2, MILEBOX = ['molybdenum', 'iridium', 'neodymium', 'promethium', 'thulium'];
 export const wavePay = (w) => 28 + w * 15; // credits for clearing an endless wave, the same for everyone in a room
 export const BOSSW = 10, PERKW = 5; // endless: a boss every so many waves, and a pick of three small upgrades
 export const PERKS = [

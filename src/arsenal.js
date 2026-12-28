@@ -120,4 +120,11 @@ export const SETS = [
   st('Static', 34, [1, 1], 0x3b6272, 2, '-10% ability recharge', { cd: 10 }, '+35% ability power', { abp: 35 }), st('Colossus', 39, [1.2, 1.35], 0x51575c, 3, '+10% health', { hp: 10 }, '+15 armour', { arm: 15 }), st('Revenant', 44, [1.05, 1.05], 0x5a2f3a, 3, '+10% damage', { dmg: 10 }, 'Get back up once per mission, and heal 1% per kill', { wind: 45, vamp: 1 }),
   // hard: only found on the two hardest difficulties
   { ...st('Ashen', 50, [1.2, 1.25], 0x8f8a80, 3, '+15% damage', { dmg: 15 }, '+12% fire rate and +10% critical chance', { rof: 12, crit: 10 }), hard: 1 }, { ...st('Halo', 50, [1.3, 1.45], 0xd8cfae, 2, '+18% health', { hp: 18 }, '+1% health per second and -20% ability recharge', { regen: 1, cd: 20 }), hard: 1 },
+  // deep: something to hunt for at high levels. Only Epic or better pieces, from any strongbox, and five of them change how you play (src/kits.js)
+  { ...st('Wildfire', 50, [1.1, 1.05], 0xa8431f, 1, '+25% fire, poison and cold damage', { dot: 25 }, 'Hits also burn for 35%. Anything that dies burning sets the ones around it on fire', { ammoBurn: 35, wild: 1 }), deep: 1 },
+  { ...st('Handler', 54, [1.15, 1.1], 0x556b35, 2, '+25% turret damage', { tur: 25 }, 'A second turret of your kind walks along with you, all the time', { pet: 1 }), deep: 1 },
+  { ...st('Thunderhead', 58, [1.1, 1.1], 0x2f5f86, 1, '+8% fire rate', { rof: 8 }, 'Every tenth kill calls lightning down on five more', { bolts: 1 }), deep: 1 },
+  { ...st('Winterkill', 62, [1.25, 1.3], 0xa9c7cf, 3, '+15 armour', { arm: 15 }, 'Infected that get close to you freeze solid', { ice: 1 }), deep: 1 },
+  { ...st('Powderkeg', 66, [1.15, 1.2], 0x8a6a1c, 2, '+15% reload speed', { rel: 15 }, 'Reloading a nearly empty gun sets off a blast around you', { keg: 1 }), deep: 1 },
+  { ...st('Last Light', 70, [1.2, 1.15], 0x6b1d1d, 0, '+10% damage', { dmg: 10 }, 'The more health you are missing, the harder you hit, up to +75% damage', { last: 75 }), deep: 1 },
 ];

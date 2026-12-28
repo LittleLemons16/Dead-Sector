@@ -1,6 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Saves: only the owner can see or change theirs
     match /saves/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -8,6 +9,24 @@ service cloud.firestore {
         && request.resource.data.t is int
         && request.resource.data.s is string
         && request.resource.data.s.size() < 500000;
+    }
+    // The leaderboard: everyone who is logged in can read it, and each player can only write their own line
+    match /scores/{uid} {
+      function num(d, k, lo, hi) { return !(k in d) || (d[k] is int && d[k] >= lo && d[k] <= hi); }
+      function good(d) {
+        return d.keys().hasAll(['n', 'c', 'l'])
+          && d.keys().hasOnly(['n', 'c', 'l', 'w', 'r', 'foreman', 'antler', 'choir', 'dredger', 'undertow', 'surgeon', 'ironclad'])
+          && d.n is string && d.n.matches('[A-Za-z0-9 _-]{3,14}')
+          && d.c in ['assault', 'medic', 'heavy'] && num(d, 'l', 1, 100)
+          && num(d, 'w', 1, 999) && num(d, 'r', 900, 360000)
+          && num(d, 'foreman', 60, 60000) && num(d, 'antler', 60, 60000) && num(d, 'choir', 60, 60000)
+          && num(d, 'dredger', 60, 60000) && num(d, 'undertow', 60, 60000) && num(d, 'surgeon', 60, 60000)
+          && num(d, 'ironclad', 60, 60000);
+      }
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 50;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && good(request.resource.data);
     }
   }
 }

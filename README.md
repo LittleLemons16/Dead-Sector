@@ -12,11 +12,13 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - A Collection with every gun in every rarity and version, its numbers and where to get it. Strongboxes show their odds.
 - Weapons and armour come only from strongboxes, one item in each. There are nine kinds, from Steel to Black. The boss at the end of a mission drops them, and the shop sells only Molybdenum and Iridium, at a high price that grows with your level. Harder missions drop more.
 - Eight premium guns in the shop, for credits only, from level 35. They cost millions, level up with you, and each has its own model, sound and shots.
-- 65 pieces of armour in 13 sets, with bonuses for wearing three or five of a set, and 16 armour effects.
+- 105 pieces of armour in 21 sets, with bonuses for wearing three or five of a set. Six sets start at level 50 and change how you play: fire that spreads, a turret that walks with you, lightning, frost, a blast when you reload, and one that hits harder the closer you are to going down. There are also 16 armour effects.
 - 10 grenades, 9 turrets and 9 kinds of ammunition, all unlocked by playing.
 - Each class is its own soldier, starting at level 1 with their own missions, credits, scrap and ammo. Only the stash of gear is shared.
 - Sixteen kinds of infected, some of which grab you, play dead, shield the others or throw them at you. Groups of them wait in the rooms until they see you, hear you or get shot. Med packs are rare. Some are marked with a trait: swift, thick, mending or volatile.
-- Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more. A boss comes every ten waves, and every five waves you pick a small upgrade.
+- Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more. A boss comes every ten waves, and every five waves you pick a small upgrade. After each boss you leave with everything, or stay for more and risk half of it.
+- Boss rush: all seven bosses, one after another. The strongbox gets better the further you get.
+- A leaderboard for people who are logged in: best endless wave, fastest boss rush and fastest kill of each boss.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.
 - Five difficulties, from Normal to Zero Hour. Nightmare and up open at level 35 and are the only place Black Strongboxes drop. The harder ones add random twists such as blackout or frenzy, and the top two have gear found nowhere else. Soldiers go to level 100.
 - Ammo has its own price for every gun: cheap for guns that fire fast, more for slow guns and for rarer ones.
@@ -94,7 +96,9 @@ Accounts use the free tier of Firebase. They are switched on. To use a project o
 | `src/soldier.js` | The three soldiers: armour, helmets, gloves, boots, poses |
 | `src/items.js` | Loot rolls, stats, upgrades, saving |
 | `src/link.js`, `src/coop.js` | Co-op: connecting the players; keeping their games in step |
-| `src/cloud.js`, `src/config.js`, `firestore.rules` | Accounts and the online save |
+| `src/rush.js`, `src/kits.js` | Boss rush and the endless choice, and what the level 50 and up sets do |
+| `src/board.js` | The leaderboard page |
+| `src/cloud.js`, `src/config.js`, `firestore.rules` | Accounts, the online save and the leaderboard |
 | `src/ui.js`, `src/icons.js`, `src/input.js` | Menus, HUD, icons, controls |
 | `src/audio.js`, `src/fx.js` | Sound, music, particles |
 | `app.webmanifest`, `sw.js`, `icon-*.png` | Home screen install and offline play |

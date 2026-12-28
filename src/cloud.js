@@ -28,7 +28,7 @@ export const signUp = (e, p) => enter('signUp', e, p), logIn = (e, p) => enter('
 export const forgot = (email) => post('sendOobCode', { requestType: 'PASSWORD_RESET', email: email.trim() }).catch((e) => { if (e.code !== 'EMAIL_NOT_FOUND') throw e; });
 const drop = () => { clearTimeout(timer); me = tok = other = null; keep(); set('off'); };
 export async function logOut() { if (!other) await sync(); drop(); }
-export async function erase() { const t = await token(), u = me.uid; clearTimeout(timer); await post('delete', { idToken: t }); await call(DOC + u, { method: 'DELETE', headers: { authorization: 'Bearer ' + t } }).catch(() => { }); drop(); }
+export async function erase() { const t = await token(), u = me.uid; clearTimeout(timer); await post('delete', { idToken: t }); await call(API + DOCS + '/scores/' + u, { method: 'DELETE', headers: { authorization: 'Bearer ' + t } }).catch(() => { }); await call(DOC + u, { method: 'DELETE', headers: { authorization: 'Bearer ' + t } }).catch(() => { }); drop(); }
 
 // ---------------------------------------------------------------- the online copy
 async function read() { try { const d = await call(DOC + me.uid, { headers: { authorization: 'Bearer ' + await token() } }), f = d.fields || {}; return { u: d.updateTime, t: +((f.t || {}).integerValue || 0), s: (f.s || {}).stringValue || '' }; } catch (e) { if (e.http === 404) return null; throw e; } }
@@ -54,6 +54,22 @@ export function sync() {
   return busy = step().then(() => { if (me) set(other ? 'clash' : 'on'); }, (e) => { if (!me) return; if (e.expired) set('expired'); else { set('offline'); timer = setTimeout(sync, 30000); } }).then(() => { busy = null; if (again === 1 && me) { again = false; return sync(); } });
 }
 export function choose(mine) { const o = other; other = null; if (!o || !me) return; if (mine) { me.base = o.R.u; me.at = 0; keep(); } else take(o.R, o.s); return sync(); }
+// ---------------------------------------------------------------- the leaderboard
+// One line per player: a made-up name, their soldier and their best numbers. Never the email. 'off' means the new rules are not in Firebase yet
+const BOSS = ['foreman', 'antler', 'choir', 'dredger', 'undertow', 'surgeon', 'ironclad'], LINE = DOCS + '/scores/'; let shown = {};
+export const NAME = /^[A-Za-z0-9 _-]{3,14}$/;
+const line = () => { const s = It.save, L = s.lb, m = It.man(), o = {}, put = (k, v, lo, hi) => { if (v >= lo && v <= hi) o[k] = { integerValue: String(Math.round(v)) }; }; if (!L || !s.nick || !NAME.test(s.nick)) return null; put('w', L.w, 1, 999); put('r', L.r, 900, 360000); for (const k of BOSS) put(k, L.b[k], 60, 60000); if (!Object.keys(o).length) return null; return { n: { stringValue: s.nick }, c: { stringValue: m.cls }, l: { integerValue: String(m.lvl) }, ...o }; };
+const denied = (e) => { if (e.http === 403) e.off = 1; throw e; };
+export async function sendScore() {
+  if (!ready || !me || other) return; const f = line(), txt = f && JSON.stringify(f), who = me; if (!f || who.sc === txt) return;
+  await call(API + LINE + who.uid, { method: 'PATCH', headers: { authorization: 'Bearer ' + await token(), 'content-type': 'application/json' }, body: JSON.stringify({ fields: f }) }).catch(denied); if (me === who) { me.sc = txt; keep(); shown = {}; }
+}
+export async function dropScore() { await call(API + LINE + me.uid, { method: 'DELETE', headers: { authorization: 'Bearer ' + await token() } }).catch(denied); me.sc = ''; keep(); shown = {}; }
+// The best lines for one column, kept for a minute so looking around costs nothing
+export async function board(col) {
+  const c = shown[col]; if (c && Date.now() - c.at < 60000) return c.L; const D = await call(API + DOCS + ':runQuery', { method: 'POST', headers: { authorization: 'Bearer ' + await token(), 'content-type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: col }, direction: col === 'w' ? 'DESCENDING' : 'ASCENDING' }], limit: 25 } }) }).catch(denied);
+  const L = (Array.isArray(D) ? D : []).filter((q) => q.document).map(({ document: d }) => { const f = d.fields || {}, n = (k) => +((f[k] || {}).integerValue || 0); return { me: d.name.endsWith('/' + me.uid), n: String((f.n || {}).stringValue || '').slice(0, 14), c: (f.c || {}).stringValue, l: n('l'), v: n(col) }; }); shown[col] = { at: Date.now(), L }; return L;
+}
 // The game is being hidden or closed: send what we have right now, without waiting for anything
 export function flush() { if (!ready || !me || other || busy || !me.base || !tok || Date.now() > exp || It.save.t === me.at) return; clearTimeout(timer); const who = me; busy = write(me.base, 1).catch(() => { }).then(() => { busy = null; if (me === who) set(me.at === It.save.t ? 'on' : 'offline'); }); }
 export function start() {
