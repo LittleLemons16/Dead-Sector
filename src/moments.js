@@ -20,7 +20,7 @@ function burst(cv, col, n) {
 
 export const Moments = {
   // ---------------------------------------------------------------- a boss walks in
-  meetBoss(e) { const M = $('#meet'), cut = !Co.active() && this.app.g.cine > 0; this.meetOff(); M.firstChild.textContent = e.n; M.lastChild.textContent = e.t; M.className = cut ? 'cut' : ''; M.hidden = false; if (cut) { document.body.classList.add('cine'); this.mt1 = setTimeout(() => document.body.classList.remove('cine'), 1600); } this.mt2 = setTimeout(() => { M.hidden = true; }, 3100); this.app.inp.buzz(60); },
+  meetBoss(e) { const M = $('#meet'), cut = !Co.active() && this.app.g.cine > 0; this.meetOff(); M.firstChild.textContent = e.n; M.firstChild.style.color = e.r ? RAR[e.r].c : ''; M.lastChild.textContent = e.t; M.className = cut ? 'cut' : ''; M.hidden = false; if (cut) { document.body.classList.add('cine'); this.mt1 = setTimeout(() => document.body.classList.remove('cine'), 1600); } this.mt2 = setTimeout(() => { M.hidden = true; }, 3100); this.app.inp.buzz(60); },
   meetOff() { clearTimeout(this.mt1); clearTimeout(this.mt2); $('#meet').hidden = true; document.body.classList.remove('cine'); },
 
   // ---------------------------------------------------------------- strongboxes

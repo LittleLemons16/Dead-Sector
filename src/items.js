@@ -71,7 +71,8 @@ const blackItem = (l, r) => { const t = slotFor(l); return t === 'gun' ? makeGun
 // One strongbox, one item
 export function openCrate(kind, lvl) { const w = oddsAt(CRATES[kind].f, lvl), r = weighted([0, 1, 2, 3, 4, 5], (q) => w[q]); return kind === 'black' ? blackItem(clamp(lvl, 1, MAXLVL), r) : itemOf(lvl, r); }
 // Which kind a boss drops. luck: chance out of 100 that it is one kind better
-export function rollBox(luck = 0, black = false) { if (black && Math.random() * 100 < CRATES.black.w) return 'black'; const K = Object.keys(CRATES).filter((k) => k !== 'black'), i = K.indexOf(weighted(K, (k) => CRATES[k].w)); return K[Math.min(K.length - 1, i + (Math.random() * 100 < luck ? 1 : 0))]; }
+// up: over 1 when a rare boss drops it, which makes every better kind likelier
+export function rollBox(luck = 0, black = false, up = 1) { if (black && Math.random() * 100 < CRATES.black.w * up * up) return 'black'; const K = Object.keys(CRATES).filter((k) => k !== 'black'), i = K.indexOf(weighted(K, (k) => CRATES[k].w * up ** K.indexOf(k))); return K[Math.min(K.length - 1, i + (Math.random() * 100 < luck ? 1 : 0))]; }
 
 export const PARTS = ['helmet', 'vest', 'gloves', 'pants', 'boots'], setOf = (it) => it.k === undefined ? clamp(it.l / 12 | 0, 0, 3) : it.k;
 export const itemName = (it) => it.t === 'gun' ? it.v === 4 ? PREMIUM[it.g].n : (it.v ? VAR[it.v].n + ' ' : '') + GUNS[it.g].n : (it.v ? VAR[it.v].n + ' ' : '') + SETS[setOf(it)].n + ' ' + ARMOR[it.t].n;

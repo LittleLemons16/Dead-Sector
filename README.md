@@ -17,6 +17,7 @@ A top-down zombie shooter that runs in the browser on phone, PC and controller. 
 - Each class is its own soldier, starting at level 1 with their own missions, credits, scrap and ammo. Only the stash of gear is shared.
 - Sixteen kinds of infected, some of which grab you, play dead, shield the others or throw them at you. Groups of them wait in the rooms until they see you, hear you or get shot. Med packs are rare. Some are marked with a trait: swift, thick, mending or volatile.
 - Endless waves that get harder every time, with surprises: lights out, only runners, double credits and more. A boss comes every ten waves, and every five waves you pick a small upgrade. After each boss you leave with everything, or stay for more and risk half of it.
+- Six boss rarities, from Standard to Relic. Rarer bosses start to turn up at higher levels, are tougher and drop better strongboxes.
 - Boss rush: all seven bosses, one after another. The strongbox gets better the further you get.
 - A leaderboard for people who are logged in: best endless wave, fastest boss rush and fastest kill of each boss.
 - Goals and contracts that pay credits and scrap, a guide to every infected, and your records.

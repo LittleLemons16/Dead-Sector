@@ -195,6 +195,8 @@ export const MARKS = {
   mending: { n: 'Mending', d: 'Heals itself and every infected near it.', c: [.45, 1.7, .6], hp: 2, spd: 1 }, volatile: { n: 'Volatile', d: 'Bursts a moment after it dies. Step back.', c: [1.9, .32, .2], hp: 1.6, spd: 1.08 },
 };
 // What each infected does and how to beat it, for the Infected page
+// What a boss is called on screen: its rarity, unless it is a plain one, and its name
+export const bossName = (z) => { const n = z.end ? z.k === 'brute' ? 'Huge Brute' : 'The ' + ZED[z.k].n : ZED[z.k].n; return z.br ? RAR[z.br].n + ' ' + n.replace(/^The /, '') : n; };
 export const ABOUT = {
   shambler: 'Slow, but never alone. Do not let a crowd close around you.', runner: 'Fast and weak. Shoot these before the slow ones.', crawler: 'Low and quick, and comes in pairs.', spitter: 'Spits acid from far away. Keep moving, then go for it.', bloater: 'Bursts into gas when it dies. Pop it inside a crowd, far from you.',
   screamer: 'Calls runners and makes everything faster. Shoot it first.', riot: 'Its shield stops bullets from the front until it breaks. Keep shooting, or get around it or use a blast.', stalker: 'Almost invisible in the dark. Your light slows it down.', burner: 'Leaves fire where it walks. Fire does nothing to it, cold hits twice as hard.', carrier: 'Four crawlers climb out when it dies. Keep a full magazine.',
@@ -267,6 +269,13 @@ export const CTIER = { steel: 0, titanium: 1, molybdenum: 1, iridium: 2, neodymi
 export const SPOILS = [1, 2, 2, 3, 3];
 export const NIGHTLVL = 35; // the soldier level Nightmare and harder open at
 // The first difficulty with Black Strongboxes in the draw. The first clear of a mission there, and on each harder one, always has one
+// Bosses come in the same six rarities as gear. lv: the soldier level it starts to turn up at, w: how often, hp and dmg: how much tougher,
+// box: how far its strongboxes lean to the better kinds, pack: how many infected it brings along
+export const BOSSR = [
+  { lv: 1, w: 50, hp: 1, dmg: 1, box: 1, pack: 0 }, { lv: 8, w: 26, hp: 1.15, dmg: 1.08, box: 1.2, pack: 0 }, { lv: 18, w: 14, hp: 1.3, dmg: 1.18, box: 1.4, pack: 3 },
+  { lv: 30, w: 6.5, hp: 1.6, dmg: 1.4, box: 1.65, pack: 5 }, { lv: 45, w: 2.5, hp: 2.1, dmg: 1.7, box: 1.95, pack: 7 }, { lv: 60, w: 1, hp: 2.7, dmg: 2.1, box: 2.3, pack: 9 },
+];
+export const bossOdds = (l) => { const W = BOSSR.map((q) => l >= q.lv ? q.w : 0), s = W.reduce((a, b) => a + b); return W.map((v) => v / s); };
 export const BLACKD = 2;
 // Endless mode: choose one between waves
 // Boss rush: the order, and the strongbox you leave with after beating this many
