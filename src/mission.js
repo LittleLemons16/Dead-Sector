@@ -1,5 +1,5 @@
 // What the squad is there to do: objectives, the spawn director, loot, endless waves and rewards.
-import { GUNS, BOSSR, bossOdds, bossName, BOXMAP, NIGHTLVL, DIFFS, SPOILS, BLACKD, SETS, ZED, G, HG, TOUGH, BITE, FIERCE, MARKS, EVENTS, BOSSW, RUSH, PERKW, MISSIONS, CLASSES, winXp, wavePay, RANKB } from './data.js';
+import { GUNS, BOSSR, bossOdds, bossName, BOXMAP, NIGHTLVL, DIFFS, SPOILS, BLACKD, BLACK1, SETS, ZED, G, HG, TOUGH, BITE, FIERCE, MARKS, EVENTS, BOSSW, RUSH, PERKW, MISSIONS, CLASSES, winXp, wavePay, RANKB } from './data.js';
 import { endBoss } from './strange.js';
 import { contracts, weekNo } from './contracts.js';
 import { rushBox, lb } from './rush.js';
@@ -126,7 +126,7 @@ export const Mission = {
     const c = this.cfg, E = c.type === 'endless', q = Math.max(0, E ? Math.min(4, (this.wave / 6 | 0) - 1) : c.diff || 0), n = SPOILS[q], X = save.bx, luck = (this.p.S.luck || 0) + (this.tw.bloodmoon ? 30 : 0), up = BOSSR[br].box;
     if (c.daily && save.daily !== c.daily && X.d !== c.daily) { X.d = c.daily; return [this.atLeast(rollBox(luck, false, up), 'iridium')]; } if (c.weekNo && save.week !== c.weekNo && X.w !== c.weekNo) { X.w = c.weekNo; return [this.atLeast(rollBox(luck, false, up), 'neodymium')]; }
     const main = !E && !c.daily && !c.weekNo, id = c.id + '.' + q, first = main && !(save.done[c.id] || [])[q] && !X[id]; if (first) X[id] = 1;
-    const night = main && q >= BLACKD && man().lvl >= NIGHTLVL, L = Array.from({ length: n }, () => rollBox(luck, night, up)); if (E && L.length) L[0] = this.atLeast(L[0], this.mileBox(this.wave)); if (night && first) L[n - 1] = 'black'; return L;
+    const night = main && q >= BLACKD && man().lvl >= NIGHTLVL, L = Array.from({ length: n }, () => rollBox(luck, night, up)); if (E && L.length) L[0] = this.atLeast(L[0], this.mileBox(this.wave)); if (night && first && Math.random() < BLACK1) L[n - 1] = 'black'; return L;
   },
   spoils(x, y, br = 0) {
     for (const c of this.crateList(br)) this.drop('crate', x, y, { c }); const d = this.cfg.diff || 0; if (d >= 3 && this.cfg.type !== 'endless' && Math.random() < (d > 3 ? .6 : .35)) { const l = clamp(man().lvl, 1, 100), r = capR(Math.random() < .3 ? 5 : 4, l); if (r > 2) this.drop('item', x, y, { it: Math.random() < .55 ? makeGun(l, r, undefined, 3) : makeArmor(l, r, undefined, Math.random() < .5 ? HARD[0] : HARD[1]) }); } this.sfx('rar3', this.p, .6);

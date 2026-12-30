@@ -289,3 +289,8 @@ body:has(:is(#hq,#title):not([hidden])) #ov{background:#101211}
 @media(max-width:600px) and (orientation:landscape){.nds{gap:3px}.nd{padding-inline:2px}.nd b{letter-spacing:-.6px}}
 /* ---- training: the button to press */
 .glow{animation:glow 1.1s ease-in-out infinite;z-index:3}@keyframes glow{0%,100%{box-shadow:0 0 0 2px var(--gold)}50%{box-shadow:0 0 0 7px rgba(224,178,78,.42),0 0 22px 4px rgba(224,178,78,.5)}}@media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 4px var(--gold)}}
+/* Black gear sits on black, whatever its rarity */
+.it[style*="--bk"],.sq[style*="--bk"],.gcd[style*="--bk"],.hd[style*="--bk"],.card[style*="--bk"],.bench[style*="--bk"] .bl .im{background:#000;box-shadow:inset 0 0 0 1px #3d403e}
+.agun img:not([src]){visibility:hidden}
+/* An ability that is running right now */
+#hud .act{background:#ece7da;color:#14110d}#hud .act span{background:#14110d;color:#ece7da}

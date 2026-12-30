@@ -9,7 +9,7 @@ export const HG = (l) => Math.pow(1.075, l - 1);    // player health and infecte
 const late = (l) => Math.min(35, Math.max(0, l - 10)); export const HARDY = (l) => 1 + .55 * Math.min(1, Math.max(0, (l - 2) / 8)), FIERCE = (l) => 1 + .55 * Math.min(1, Math.max(0, (l - 2) / 9)); // ordinary infected only: extra health and extra bite, all of it from level 11 on
 export const TOUGH = (l) => 1 + Math.min(40, Math.max(0, l - 6)) * .052 + Math.max(0, l - 46) * .01, BITE = (l) => 1 + late(l) * .036;
 // A won match is worth about MATCH(l) experience. Early levels take
-// under one match, level 10 about one and a half, level 20 two and a half, level 35 four, and it keeps growing
+// about one match, level 10 about two and a half, level 20 four and a half, level 35 seven and a half, and it keeps growing
 // The infected answer to how strong you are. m: your [gun damage, toughness] next to a plain soldier of your level. Only what is above
 // ordinary gear counts, and only part of it, so better gear always helps. Returns [their health, their damage]
 export const FAIR = [(l) => 1 + .075 * (l - 1), (l) => .85 + .0145 * l], CASH = .7; // CASH: share of what an infected is worth that is paid out
@@ -18,15 +18,16 @@ export const THREAT = (m, l) => { const [o, a] = m.map((v, i) => Math.min(4, Mat
 export const BOXKILL = .0004, BOXMAP = .08;
 const MATCH = (l) => 420 + 630 * l; // Past the top level XP goes into ranks: the same soldier, a little stronger, and a strongbox for every one
 export const RANKS = ['Corporal', 'Sergeant', 'Staff Sergeant', 'Master Sergeant', 'First Sergeant', 'Sergeant Major', 'Warrant Officer', 'Chief Warrant', 'Lieutenant', 'First Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'Brigadier', 'Major General', 'Lieutenant General', 'General', 'Marshal', 'Last Marshal'], RANKB = (r) => r > 19 ? 'nantonium' : r > 15 ? 'thulium' : r > 10 ? 'promethium' : r > 5 ? 'neodymium' : 'iridium', RANKUP = .5;
-export const rankXp = () => MATCH(MAXLVL) * 8;
-export const xpFor = (l) => Math.round(MATCH(l) * (.6 + .1 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
+export const rankXp = () => MATCH(MAXLVL) * 24;
+export const xpFor = (l) => Math.round(MATCH(l) * (.5 + .2 * l) / 10) * 10, winXp = (l) => 120 + 180 * l;
 
 // m: damage and health. With the bonuses and effects each one comes with, every step up is worth about a quarter more
 // w: how often it drops on Normal, out of 100
 // lv: the soldier level a rarity starts at
+export const REDLVL = 35; // Relic gear and Redline guns start here, on every difficulty
 export const RAR = [
   { n: 'Standard', c: '#cfcabb', m: 1, st: 0, lv: 1, w: 55 }, { n: 'Tuned', c: '#5fae57', m: 1.15, st: 1, lv: 1, w: 27 }, { n: 'Rare', c: '#4a8fd6', m: 1.21, st: 2, lv: 1, w: 12.5 },
-  { n: 'Epic', c: '#a45fe0', m: 1.38, st: 3, lv: 10, w: 4.3 }, { n: 'Legendary', c: '#f0962e', m: 1.54, st: 3, lv: 20, w: 1 }, { n: 'Relic', c: '#e2352a', m: 1.7, st: 4, lv: 30, w: .2 },
+  { n: 'Epic', c: '#a45fe0', m: 1.38, st: 3, lv: 10, w: 4.3 }, { n: 'Legendary', c: '#f0962e', m: 1.54, st: 3, lv: 20, w: 1 }, { n: 'Relic', c: '#e2352a', m: 1.7, st: 4, lv: REDLVL, w: .2 },
 ];
 // dmg per bullet at level 1, rof shots per second
 export const GUNS = {
@@ -130,7 +131,7 @@ export const ASTAT = { hp: ['Health', 4, 10, '%'], arm: ['Armour', 2, 5, ''], sp
 // ---------------------------------------------------------------- classes
 export const CLASSES = {
   assault: { n: 'Assault', who: 'Juno Vale', line: 'Fast, loud, first through the door.', hp: 1.14, spd: 1.06, start: 'vanguard',
-    ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 55% faster, move faster and never reload.' }, { id: 'airstrike', n: 'Fire Mission', sk: 'ab2', cd: 48, d: 'Calls a line of shells down in front of you.' }, { id: 'hotzone', n: 'Hot Zone', cd: 34, sk: 'ab3', d: 'A ring of fire bursts out around you and burns for 7 seconds.' }, { id: 'slow', n: 'Dead Time', cd: 44, sk: 'ab4', d: 'Slows every infected to a crawl for 5 seconds.' }] },
+    ab: [{ id: 'overdrive', n: 'Overdrive', cd: 26, d: 'For 7 seconds you fire 75% faster, move faster and never reload. Rounds come straight from your spare ammo.' }, { id: 'airstrike', n: 'Fire Mission', sk: 'ab2', cd: 48, d: 'Calls a line of shells down in front of you.' }, { id: 'hotzone', n: 'Hot Zone', cd: 34, sk: 'ab3', d: 'A ring of fire bursts out around you and burns for 7 seconds.' }, { id: 'slow', n: 'Dead Time', cd: 44, sk: 'ab4', d: 'Slows every infected to a crawl for 5 seconds.' }] },
   medic: { n: 'Medic', who: 'Pax Oduya', line: 'Keeps everyone standing.', hp: 1.02, spd: 1.02, start: 'wasp',
     ab: [{ id: 'field', n: 'Nano Field', cd: 28, d: 'Drops a healing field for 9 seconds. Infected inside it are slowed.' }, { id: 'purge', n: 'Purge Wave', sk: 'ab2', cd: 40, d: 'A shockwave that throws the horde back, poisons it and heals the squad.' }, { id: 'shot', n: 'Adrenaline Shot', cd: 34, sk: 'ab3', d: 'Heals you by half, then 7 seconds of +35% damage and faster feet.' }, { id: 'plague', n: 'Plague Cloud', cd: 38, sk: 'ab4', d: 'Launches a huge toxic cloud that lasts 8 seconds.' }] },
   heavy: { n: 'Heavy', who: 'Boone Karras', line: 'Slow to arrive. Slower to leave.', hp: 1.45, spd: .92, start: 'mule',
@@ -139,7 +140,7 @@ export const CLASSES = {
 // [id, name, what one rank does, max rank, stats per rank, points needed in the branch]
 export const TREES = {
   assault: [
-    ['Gunfighter', [['a1', 'Steady Hands', '+4% damage', 5, { dmg: 4 }, 0], ['a2', 'Quick Hands', '+6% reload speed', 5, { rel: 6 }, 2], ['a3', 'Rapid Drill', '+3% fire rate', 5, { rof: 3 }, 4], ['a4', 'Hollow Points', '+2% critical chance', 5, { crit: 2 }, 7], ['a6', 'Deadeye', '+10% critical damage', 5, { critd: 10 }, 9], ['a5', 'Adrenal Loop', 'Kills extend Overdrive by 0.4 seconds', 1, { loop: 1 }, 12], ['a7', 'Killing Spree', 'Each kill adds 1.5% damage for 5 seconds, up to 30%', 1, { streak: 1 }, 18]]],
+    ['Gunfighter', [['a1', 'Steady Hands', '+4% damage', 5, { dmg: 4 }, 0], ['a2', 'Quick Hands', '+6% reload speed', 5, { rel: 6 }, 2], ['a3', 'Rapid Drill', '+3% fire rate', 5, { rof: 3 }, 4], ['a4', 'Hollow Points', '+2% critical chance', 5, { crit: 2 }, 7], ['a6', 'Deadeye', '+10% critical damage', 5, { critd: 10 }, 9], ['a5', 'Adrenal Loop', 'Kills extend Overdrive by 0.4 seconds, up to 4 seconds each time', 1, { loop: 1 }, 12], ['a7', 'Killing Spree', 'Each kill adds 1.5% damage for 5 seconds, up to 30%', 1, { streak: 1 }, 18]]],
     ['Demolition', [['b1', 'Big Bang', '+10% grenade damage, and half that for explosive guns', 5, { nade: 10 }, 0], ['b2', 'Fire Mission', 'Unlocks the Fire Mission ability. More ranks: +25% power', 3, { ab2: 25 }, 2], ['b3', 'Deep Pockets', '+1 grenade', 3, { nadeN: 1 }, 4], ['b4', 'Shrapnel', '+7% blast radius', 5, { blast: 7 }, 7], ['b6', 'Hot Zone', 'Unlocks the Hot Zone ability. More ranks: +25% power', 3, { ab3: 25 }, 9], ['b5', 'Chain Reaction', 'Infected killed by explosions can explode too', 1, { react: 1 }, 12], ['b7', 'Hot Shrapnel', 'Your explosions set infected on fire', 1, { hotsh: 1 }, 18]]],
     ['Pointman', [['c1', 'Fitness', '+5% health', 5, { hp: 5 }, 0], ['c2', 'Light Step', '+2% move speed', 5, { spd: 2 }, 2], ['c3', 'Squad Leader', '+8% squad damage. Playing solo, +2% damage of your own instead', 5, { squad: 8 }, 4], ['c4', 'Scrounger', '+5% chance that a boss drops a better strongbox, and +10% ammo found', 5, { luck: 5, ammo: 10 }, 7], ['c6', 'Dead Time', 'Unlocks the Dead Time ability. More ranks: +1 second', 3, { ab4: 25 }, 9], ['c5', 'Refuse to Die', 'Once per mission, get back up by yourself', 1, { wind: 40 }, 12], ['c7', 'Run and Gun', 'Firing no longer slows you, and 10% of hits miss you', 1, { rungun: 1 }, 18]]],
   ],
@@ -150,7 +151,7 @@ export const TREES = {
   ],
   heavy: [
     ['Ironclad', [['a1', 'Thick Skin', '+7% health', 5, { hp: 7 }, 0], ['a2', 'Plating', '+3 armour', 5, { arm: 3 }, 2], ['a3', 'Bulwark Mk II', '+1.5 seconds on Bulwark', 3, { bul: 1.5 }, 4], ['a4', 'Sure Footed', 'Heavy guns slow you 20% less', 5, { foot: 20 }, 7], ['a6', 'Stampede', 'Unlocks the Stampede ability. More ranks: +25% power', 3, { ab3: 25 }, 9], ['a5', 'Dug In', 'Take 25% less damage while firing', 1, { dug: 1 }, 12], ['a7', 'Last Stand', '+35% damage while you are below 40% health', 1, { stand: 35 }, 18]]],
-    ['Suppression', [['b1', 'Belt Fed', '+9% magazine', 5, { mag: 9 }, 0], ['b2', 'Lead Weather', '+4% damage', 5, { dmg: 4 }, 2], ['b3', 'Pinned', 'Hits slow infected by 5%', 5, { pin: 5 }, 4], ['b4', 'Greased', '+3% fire rate', 5, { rof: 3 }, 7], ['b6', 'Penetrator', 'Bullets go through 1 more body', 2, { pierce: 1 }, 9], ['b5', 'Meat Grinder', 'After 2 seconds of firing, +30% fire rate', 1, { grind: 1 }, 12], ['b7', 'Self-Feeding', 'Each kill puts 3% of a magazine back in your gun', 1, { feed: 3 }, 18]]],
+    ['Suppression', [['b1', 'Belt Fed', '+9% magazine', 5, { mag: 9 }, 0], ['b2', 'Lead Weather', '+4% damage', 5, { dmg: 4 }, 2], ['b3', 'Pinned', 'Hits slow infected by 5%', 5, { pin: 5 }, 4], ['b4', 'Greased', '+3% fire rate', 5, { rof: 3 }, 7], ['b6', 'Penetrator', 'Bullets go through 1 more body', 2, { pierce: 1 }, 9], ['b5', 'Meat Grinder', 'After 2 seconds of firing, +30% fire rate', 1, { grind: 1 }, 12], ['b7', 'Self-Feeding', 'Each kill loads 3% of a magazine from your spare ammo', 1, { feed: 3 }, 18]]],
     ['Ordnance', [['c1', 'Barrage', 'Unlocks the Barrage ability. More ranks: +25% power', 3, { ab2: 25 }, 0], ['c2', 'High Yield', '+9% grenade damage, and half that for explosive guns', 5, { nade: 9 }, 2], ['c3', 'Overclock', '+8% turret damage', 5, { tur: 8 }, 4], ['c4', 'Wide Blast', '+7% blast radius', 5, { blast: 7 }, 7], ['c6', 'Minefield', 'Unlocks the Minefield ability. More ranks: +25% power', 3, { ab4: 25 }, 9], ['c5', 'Rolling Thunder', 'Explosive kills take 0.5 seconds off abilities', 1, { roll: 1 }, 12], ['c7', 'Double Charge', 'Grenades go off twice', 1, { twice: 1 }, 18]]],
   ],
 };
@@ -188,6 +189,10 @@ export const ZED = {
   surgeon: { n: 'The Surgeon', hp: 21500, dmg: 24, spd: 116, r: 38, xp: 950, cr: 1500, w: 60, atk: 94, at: .9, boss: 1 },
   ironclad: { n: 'The Ironclad', hp: 25500, dmg: 30, spd: 46, r: 52, xp: 1500, cr: 2500, w: 400, atk: 108, at: 1.2, boss: 1 },
 };
+// On Nightmare and harder some of the infected have changed: a look of their own, more health and more damage.
+// of: which one it replaces, v: which of its looks, share: how many of them
+export const NIGHT = { hp: 1.35, dmg: 1.2, of: { shambler: [2, 3], runner: [1], brute: [0] }, share: .4 };
+export const NIGHTZ = { nightA: ['Flayed', 'A shambler with its skin gone and its bones grown out.'], nightB: ['Ashen', 'A shambler burnt hard, armoured in its own bone.'], nightC: ['Pale Runner', 'Fast, with a row of spines down its back.'], nightD: ['Thorned Brute', 'Every brute on Nightmare is one of these.'] };
 export const BOSSOF = { streets: 'foreman', pines: 'antler', lab: 'choir', docks: 'dredger', camp: 'surgeon' };
 // Marked infected: an ordinary one with a trait, a coloured ring and better loot
 export const MARKS = {
@@ -256,12 +261,12 @@ export const CRATES = {
   steel: { s: 'Steel', w: 45, f: [58, 33, 9, 0, 0, 0], col: [0x73787b, 0xd6dadb] },
   titanium: { s: 'Titanium', w: 20, f: [22, 46, 29, 3, 0, 0], col: [0x8fa6b3, 0x3fa9d8] },
   molybdenum: { s: 'Molybdenum', w: 15, f: [0, 40, 49, 11, 0, 0], c: [2500, 2500], col: [0x4c6a52, 0x7fd08a] },
-  iridium: { s: 'Iridium', w: 10, f: [0, 18, 58, 22, 2, 0], c: [5000, 5000], col: [0x35598c, 0x7db8ff] },
-  neodymium: { s: 'Neodymium', w: 5.5, f: [0, 0, 54, 38, 7.5, .5], col: [0x5f3f8c, 0xc79bff] },
-  promethium: { s: 'Promethium', w: 3.1, f: [0, 0, 25, 57, 16.5, 1.5], col: [0x9c5424, 0xffb14d] },
-  thulium: { s: 'Thulium', w: 1, f: [0, 0, 0, 58, 37, 5], col: [0x8c2a2a, 0xff8a7a] },
+  iridium: { s: 'Iridium', w: 10, f: [0, 18, 57, 22, 2, 1], c: [5000, 5000], col: [0x35598c, 0x7db8ff] },
+  neodymium: { s: 'Neodymium', w: 5.5, f: [0, 0, 53, 37.5, 7.5, 2], col: [0x5f3f8c, 0xc79bff] },
+  promethium: { s: 'Promethium', w: 3.1, f: [0, 0, 24, 56, 16.5, 3.5], col: [0x9c5424, 0xffb14d] },
+  thulium: { s: 'Thulium', w: 1, f: [0, 0, 0, 56, 37, 7], col: [0x8c2a2a, 0xff8a7a] },
   nantonium: { s: 'Nantonium', w: .4, f: [0, 0, 0, 15, 62, 23], col: [0xc09a35, 0xfff0b0] },
-  black: { s: 'Black', w: .5, f: [0, 0, 0, 62, 30, 8], col: [0x1c1e22, 0xd3301f] },
+  black: { s: 'Black', w: .35, f: [0, 0, 0, 62, 30, 8], col: [0x1c1e22, 0xd3301f] },
 };
 for (const k in CRATES) CRATES[k].n = CRATES[k].s + ' Strongbox';
 export const CTIER = { steel: 0, titanium: 1, molybdenum: 1, iridium: 2, neodymium: 3, promethium: 3, thulium: 4, nantonium: 5, black: 5 }; // the colour each one glows in
@@ -276,7 +281,7 @@ export const BOSSR = [
   { lv: 30, w: 6.5, hp: 1.6, dmg: 1.4, box: 1.65, pack: 5 }, { lv: 45, w: 2.5, hp: 2.1, dmg: 1.7, box: 1.95, pack: 7 }, { lv: 60, w: 1, hp: 2.7, dmg: 2.1, box: 2.3, pack: 9 },
 ];
 export const bossOdds = (l) => { const W = BOSSR.map((q) => l >= q.lv ? q.w : 0), s = W.reduce((a, b) => a + b); return W.map((v) => v / s); };
-export const BLACKD = 2;
+export const BLACKD = 2, BLACK1 = .6; // BLACK1: the chance of one the first time a mission is cleared on Nightmare or harder
 // Endless mode: choose one between waves
 // Boss rush: the order, and the strongbox you leave with after beating this many
 export const RUSH = ['foreman', 'antler', 'choir', 'dredger', 'undertow', 'surgeon', 'ironclad'], RUSHBOX = [[1, 'steel'], [3, 'titanium'], [5, 'molybdenum'], [7, 'iridium']];

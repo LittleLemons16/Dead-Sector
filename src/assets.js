@@ -30,6 +30,13 @@ export class Atlas {
     for (let v = 0; v < Z.variants; v++) { const g = [.33, 1, 1, v * 1.7 + 1], w = [], a = [], d = []; const wn = Z.wn || WALKN, an = Z.an || ATKN; for (let i = 0; i < WALKN; i++) w.push(i * wn % WALKN ? w[i - 1] : this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'walk', i / WALKN), g, Z.cx)); for (let i = 0; i < an; i++) a.push(this.cell(sh, Z.cell, Z.ext, zombie(k, v, 'atk', (i + 1) / (an + 1)), g, Z.cx)); while (a.length < ATKN) a.push(a[0]); const big = Z.ext > 45; if (!k.endsWith('x')) for (const t of [.2, .8]) d.push(this.cell(sh, Z.cell, big ? Z.ext * 1.25 : 38, zombie(k, v, 'dead', t), [.335, 1, 1, v * 1.7 + 1])); o.walk.push(w); o.atk.push(a); o.dead.push(d); } if (Z.lie) o.lie = [0, 1].map((t) => this.cell(sh, Z.cell, 38, zombie(k, 0, 'lie', t), [.33, 1, 1, 1], -3)); detail.k = 1;
   }
   boss(k) { [this.big.x, this.big.y, this.big.h] = this.bigMark; if (this.bossK === k) return; for (const b in ZTYPES) if (ZTYPES[b].ext > 60) delete this.z[b]; if (k) this.bakeZ(this.big, k); if (k === 'undertow') this.bakeZ(this.big, 'limb'); this.bossK = k; }
+  // Nightmare: some looks are painted over with the changed ones, in the same places on the sheet, and back again afterwards
+  *night(on) {
+    if (!!this.nite === !!on) return; this.nite = on ? 1 : 0; for (const [k, b, v] of [['nightA', 'shambler', 2], ['nightB', 'shambler', 3], ['nightC', 'runner', 1], ['nightD', 'brute', 0]]) {
+      const Z = ZTYPES[b], o = this.z[b], n = on ? k : b, q = on ? 0 : v, g = [.33, 1, 1, v * 1.7 + 1], big = Z.ext > 45, put = (c, ext, mesh, gr, cx) => { this.r.bake(mesh, c.l, Math.round(c.u * N - 1), Math.round(c.v * N - 1), Z.cell, ext, gr, cx, 0, 0); mesh.free(); }; detail.k = big ? .85 : .7;
+      o.walk[v].forEach((c, i) => put(c, Z.ext, zombie(n, q, 'walk', i / WALKN), g, Z.cx)); o.atk[v].forEach((c, i) => put(c, Z.ext, zombie(n, q, 'atk', (i + 1) / (ATKN + 1)), g, Z.cx)); o.dead[v].forEach((c, i) => put(c, big ? Z.ext * 1.25 : 38, zombie(n, q, 'dead', [.2, .8][i]), [.335, 1, 1, v * 1.7 + 1], 0)); detail.k = 1; yield;
+    }
+  }
   // Everyone in the squad, with the guns they carry on this mission.
   // Alone, on a sharp screen, there is room to draw your soldier much finer
   resetHeroes(hd) { this.hd = hd; this.hero.reset(); this.heroes.clear(); }
